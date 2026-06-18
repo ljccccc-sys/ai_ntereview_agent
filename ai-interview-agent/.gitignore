@@ -1,0 +1,60 @@
+# ==================== Node / Vue ====================
+node_modules/
+dist/
+.nuxt
+.output
+.vite
+*.local
+
+# ==================== Python ====================
+__pycache__/
+*.py[cod]
+*.egg-info/
+.egg
+.mypy_cache
+.pytest_cache
+htmlcov
+.coverage*
+coverage.xml
+venv/
+env/
+env3.*
+Pipfile.lock
+poetry.lock
+
+# ==================== IDE / Editor ====================
+.idea
+.vscode
+*.sw?
+*~
+.DS_Store
+
+# ==================== Environment ====================
+.env
+.env.*
+!.env.example
+
+# ==================== Build / Deploy ====================
+build/
+dist/
+site/
+docs_build
+site_build
+docs.zip
+archive.zip
+.netlify
+
+# ==================== Database / Logs ====================
+*.db
+*.sqlite3
+logs/
+log.txt
+
+# ==================== Misc ====================
+celerybeat-schedule.db
+.ipynb_checkpoints
+.cache
+shell/
+mcp/
+.mcp.json
+.claude
