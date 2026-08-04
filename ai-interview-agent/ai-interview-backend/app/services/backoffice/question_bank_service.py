@@ -4,6 +4,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.question_bank import QuestionBank
 from app.services.common.embedding import embed_text, embed_texts, embed_texts_sync
+from app.utils.text_normalizer import normalize_text
+from app.utils.union_find import UnionFind
 
 logger = logging.getLogger(__name__)
 
@@ -199,6 +201,191 @@ class QuestionBankService:
         total = asyncio.run(_run())
         return {"total_reindexed": total}
 
+    # ── 去重 ─────────────────────────────────────────────────────────────
+
+    DEDUP_SEMANTIC_THRESHOLD = 0.15  # cosine_distance < 0.15 即 similarity > 0.85（保守阈值）
+
+    @staticmethod
+    async def check_duplicates(
+        db: AsyncSession,
+        items: list[dict],
+        use_semantic: bool = False,
+    ) -> dict:
+        """
+        检查一批候选题目与数据库的重复情况。
+        返回 {"to_insert": [...], "skipped_items": [...], "skipped_count": int}
+        """
+        # 加载所有已有题目的规范化文本
+        existing = (await db.execute(select(QuestionBank))).scalars().all()
+        existing_map: dict[str, int] = {}  # normalized_text -> id
+        existing_objs: dict[int, QuestionBank] = {}
+        for q in existing:
+            norm = normalize_text(q.question)
+            existing_map[norm] = q.id
+            existing_objs[q.id] = q
+
+        to_insert: list[dict] = []
+        skipped_items: list[dict] = []
+        seen_in_batch: set[str] = set()
+
+        for idx, item in enumerate(items):
+            norm = normalize_text(item["question"])
+
+            if norm in existing_map:
+                skipped_items.append({
+                    "index": idx,
+                    "question": item["question"][:80],
+                    "reason": "exact_match",
+                    "duplicate_of_id": existing_map[norm],
+                })
+                continue
+
+            if norm in seen_in_batch:
+                skipped_items.append({
+                    "index": idx,
+                    "question": item["question"][:80],
+                    "reason": "internal_duplicate",
+                    "duplicate_of_id": None,
+                })
+                continue
+
+            to_insert.append(item)
+            seen_in_batch.add(norm)
+
+        # 语义检测：对通过精确匹配的题目再用向量搜索查一遍
+        if use_semantic and to_insert:
+            for idx, item in enumerate(list(to_insert)):
+                try:
+                    query_vec = await embed_text(item["question"])
+                except Exception:
+                    continue
+
+                # 用原始文本检索最相近的已有题目
+                stmt = (
+                    select(QuestionBank.id, QuestionBank.question)
+                    .where(
+                        QuestionBank.is_active == True,
+                        QuestionBank.embedding.is_not(None),
+                        QuestionBank.embedding.cosine_distance(query_vec) < QuestionBankService.DEDUP_SEMANTIC_THRESHOLD,
+                    )
+                    .order_by(QuestionBank.embedding.cosine_distance(query_vec))
+                    .limit(3)
+                )
+                similar = (await db.execute(stmt)).all()
+                if similar:
+                    to_insert.remove(item)
+                    skipped_items.append({
+                        "index": items.index(item),
+                        "question": item["question"][:80],
+                        "reason": "semantic_similarity",
+                        "duplicate_of_id": similar[0][0],
+                        "similar_to": similar[0][1][:80],
+                    })
+
+        return {
+            "to_insert": to_insert,
+            "skipped_items": skipped_items,
+            "skipped_count": len(skipped_items),
+        }
+
+    @staticmethod
+    async def scan_duplicate_groups(db: AsyncSession) -> list[dict]:
+        """
+        全量扫描题库，返回所有重复分组（仅扫描启用中的题目）。
+        第一阶段：精确匹配分组；第二阶段：语义相似度聚类（并查集）。
+        """
+        all_qs = (await db.execute(
+            select(QuestionBank)
+            .where(QuestionBank.is_active == True)
+            .order_by(QuestionBank.id)
+        )).scalars().all()
+
+        if len(all_qs) < 2:
+            return []
+
+        # Phase 1: 精确匹配分组
+        norm_groups: dict[str, list[QuestionBank]] = {}
+        for q in all_qs:
+            norm = normalize_text(q.question)
+            norm_groups.setdefault(norm, []).append(q)
+
+        exact_groups = [g for g in norm_groups.values() if len(g) > 1]
+        grouped_ids: set[int] = set()
+        for g in exact_groups:
+            for q in g:
+                grouped_ids.add(q.id)
+
+        # Phase 2: 语义相似度聚类（对未分组的题目）
+        remaining = [q for q in all_qs if q.id not in grouped_ids and q.embedding is not None]
+        semantic_groups: list[list[QuestionBank]] = []
+
+        if len(remaining) >= 2:
+            uf = UnionFind([q.id for q in remaining])
+            id_to_q = {q.id: q for q in remaining}
+
+            for i in range(len(remaining)):
+                qi = remaining[i]
+                stmt = (
+                    select(QuestionBank.id)
+                    .where(
+                        QuestionBank.id != qi.id,
+                        QuestionBank.embedding.is_not(None),
+                        QuestionBank.embedding.cosine_distance(qi.embedding) < QuestionBankService.DEDUP_SEMANTIC_THRESHOLD,
+                    )
+                )
+                neighbors = (await db.execute(stmt)).scalars().all()
+                for nid in neighbors:
+                    if nid in uf.parent:
+                        uf.union(qi.id, nid)
+
+            for root, members in uf.groups().items():
+                if len(members) > 1:
+                    semantic_groups.append([id_to_q[mid] for mid in members])
+
+        # 构建返回结果
+        groups: list[dict] = []
+        group_id = 0
+
+        for g in exact_groups:
+            group_id += 1
+            groups.append(_build_dedup_group(group_id, "exact", g))
+
+        for g in semantic_groups:
+            group_id += 1
+            groups.append(_build_dedup_group(group_id, "semantic", g))
+
+        return groups
+
+    @staticmethod
+    async def execute_dedup(db: AsyncSession, group_decisions: list[dict]) -> dict:
+        """
+        执行去重：将每组的 remove_ids 对应题目软删除（is_active=False + 打标签）。
+        """
+        groups_processed = 0
+        total_removed = 0
+
+        for decision in group_decisions:
+            keep_id = decision["keep_id"]
+            remove_ids = decision["remove_ids"]
+            if not remove_ids:
+                continue
+
+            for rid in remove_ids:
+                q = await db.get(QuestionBank, rid)
+                if q is None:
+                    continue
+                q.is_active = False
+                tags = list(q.tags or [])
+                if f"deprecated_duplicate_of_{keep_id}" not in tags:
+                    tags.append(f"deprecated_duplicate_of_{keep_id}")
+                q.tags = tags
+                total_removed += 1
+
+            groups_processed += 1
+
+        await db.commit()
+        return {"groups_processed": groups_processed, "total_removed": total_removed}
+
     # ── 检索 ─────────────────────────────────────────────────────────────
 
     @staticmethod
@@ -310,3 +497,35 @@ class QuestionBankService:
             "by_difficulty": {row[0]: row[1] for row in by_difficulty},
             "top_used": [{"id": r[0], "question": r[1][:50], "use_count": r[2]} for r in top_used],
         }
+
+
+def _build_dedup_group(group_id: int, match_type: str, questions: list[QuestionBank]) -> dict:
+    """构建一个去重分组的返回数据，自动确定 keep_suggestion（use_count 高、创建早的优先）"""
+    sorted_qs = sorted(questions, key=lambda q: (-q.use_count, q.created_at))
+    keep = sorted_qs[0]
+
+    items = []
+    for q in sorted_qs:
+        item = {
+            "id": q.id,
+            "question": q.question,
+            "use_count": q.use_count,
+            "is_active": q.is_active,
+            "created_at": q.created_at.isoformat() if q.created_at else None,
+            "category": q.category,
+            "position_tag": q.position_tag,
+            "difficulty": q.difficulty,
+        }
+        if match_type == "semantic" and q.id != keep.id and keep.embedding is not None and q.embedding is not None:
+            item["similarity"] = round(1.0 - float(keep.embedding.cosine_distance(q.embedding)), 3)
+        elif match_type == "exact":
+            item["similarity"] = 1.0
+        items.append(item)
+
+    return {
+        "group_id": group_id,
+        "match_type": match_type,
+        "items": items,
+        "keep_suggestion_id": keep.id,
+        "remove_suggestion_ids": [q.id for q in sorted_qs[1:]],
+    }

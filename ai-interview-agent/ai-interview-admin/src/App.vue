@@ -17,6 +17,9 @@
         <router-link to="/question-bank" active-class="active">
           <span class="nav-icon">📚</span> 题库管理
         </router-link>
+        <router-link to="/question-feedback" active-class="active">
+          <span class="nav-icon">💬</span> 题目反馈
+        </router-link>
         <router-link to="/knowledge" active-class="active">
           <span class="nav-icon">📄</span> 文档管理
         </router-link>

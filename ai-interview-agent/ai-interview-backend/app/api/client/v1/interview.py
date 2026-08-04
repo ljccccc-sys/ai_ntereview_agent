@@ -4,7 +4,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.session import get_db
 from app.api.client.deps import get_current_user
 from app.schemas.client.interview import InterviewStart, AnswerSubmit
+from app.schemas.backoffice.question_feedback import QuestionFeedbackCreate
 from app.services.client.interview_service import interview_service
+from app.services.backoffice.question_feedback_service import QuestionFeedbackService
 from app.schemas.response import ApiResponse
 from app.models.user import User
 
@@ -69,6 +71,28 @@ async def submit_answer_stream(
             "X-Accel-Buffering": "no"
         }
     )
+
+
+@router.post("/{interview_id}/feedback")
+async def submit_feedback(
+    interview_id: int,
+    data: QuestionFeedbackCreate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """对面试中的某道题目提交质疑/反馈"""
+    fb = await QuestionFeedbackService.create(
+        db,
+        user_id=current_user.id,
+        data={
+            "interview_id": interview_id,
+            "question_bank_id": data.question_bank_id,
+            "question_text": data.question_text,
+            "feedback_type": data.feedback_type,
+            "content": data.content,
+        },
+    )
+    return ApiResponse.success({"id": fb.id}, message="反馈已提交")
 
 
 @router.get("/{interview_id}/report")

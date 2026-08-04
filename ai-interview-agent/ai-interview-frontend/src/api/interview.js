@@ -65,3 +65,7 @@ export function getInterviews() {
 export function deleteInterview(interviewId) {
   return api.delete(`/interviews/${interviewId}`)
 }
+
+export function submitQuestionFeedback(interviewId, data) {
+  return api.post(`/interviews/${interviewId}/feedback`, data)
+}

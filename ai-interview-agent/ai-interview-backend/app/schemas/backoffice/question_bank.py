@@ -80,3 +80,52 @@ class QuestionBankRetrievedItem(BaseModel):
     key_points: Optional[List[str]] = None
     similarity: float
     source: str = "from_bank"
+
+
+# ── 去重相关 ───────────────────────────────────────────────────────────
+
+class QuestionBankCheckDuplicateRequest(BaseModel):
+    """单题重复检查请求"""
+    question: str = Field(..., min_length=1, description="要检查的题面文本")
+
+
+class DedupGroupDecision(BaseModel):
+    """单个去重组的决策"""
+    keep_id: int
+    remove_ids: list[int] = Field(..., min_length=1)
+
+
+class QuestionBankDedupExecuteRequest(BaseModel):
+    """执行去重请求"""
+    groups: list[DedupGroupDecision] = Field(..., min_length=1)
+
+
+class DedupSkippedItem(BaseModel):
+    """被跳过的题目信息"""
+    index: int
+    question: str
+    reason: str  # "exact_match" | "internal_duplicate" | "semantic_similarity"
+    duplicate_of_id: Optional[int] = None
+    similar_to: Optional[str] = None
+
+
+class DedupGroupItem(BaseModel):
+    """去重组中的单个题目"""
+    id: int
+    question: str
+    use_count: int
+    is_active: bool
+    created_at: Optional[str] = None
+    category: str
+    position_tag: str
+    difficulty: str
+    similarity: Optional[float] = None
+
+
+class DedupGroup(BaseModel):
+    """一个去重组"""
+    group_id: int
+    match_type: str  # "exact" | "semantic"
+    items: list[DedupGroupItem]
+    keep_suggestion_id: int
+    remove_suggestion_ids: list[int]

@@ -1,0 +1,13 @@
+{
+  "attempts": 1,
+  "checkpoint_id": "",
+  "final_answer": "",
+  "last_tool": "",
+  "resume_status": "no-checkpoint",
+  "run_id": "run_20260707-224141-f3411f",
+  "status": "running",
+  "stop_reason": "",
+  "task_id": "task_20260707-224141-d0514e",
+  "tool_steps": 0,
+  "user_request": "\u8bf7\u4f60\u5e2e\u6211\u5ba1\u67e5\u4e00\u4e0b\u8be5\u9879\u76ee\u7684\u4e00\u4e9b\u8fb9\u754c\u95ee\u9898"
+}

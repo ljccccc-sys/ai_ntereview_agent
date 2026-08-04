@@ -12,6 +12,7 @@ const routes = [
   { path: '/question-bank', name: 'QuestionBank', component: () => import('../views/QuestionBank.vue'), meta: { auth: true } },
   { path: '/question-bank/test', name: 'QuestionBankTest', component: () => import('../views/QuestionBankTest.vue'), meta: { auth: true } },
   { path: '/question-bank/import', name: 'QuestionBankImport', component: () => import('../views/QuestionBankImport.vue'), meta: { auth: true } },
+  { path: '/question-feedback', name: 'QuestionFeedback', component: () => import('../views/QuestionFeedback.vue'), meta: { auth: true } },
 
   // 知识文档管理
   { path: '/knowledge', name: 'Knowledge', component: () => import('../views/Knowledge.vue'), meta: { auth: true } },

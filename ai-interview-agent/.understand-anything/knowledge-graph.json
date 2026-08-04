@@ -1,0 +1,3413 @@
+{
+  "version": "1.0.0",
+  "kind": "codebase",
+  "project": {
+    "name": "ai-interview-agent",
+    "languages": [
+      "markdown",
+      "json",
+      "html",
+      "javascript",
+      "vue",
+      "unknown",
+      "config",
+      "python",
+      "yaml"
+    ],
+    "frameworks": [
+      "FastAPI",
+      "Vue3",
+      "SQLAlchemy",
+      "Celery",
+      "LangChain",
+      "pgvector"
+    ],
+    "description": "AI 智能面试系统 — 基于 RAG + LLM 的在线面试平台。支持简历上传解析、向量化题库出题、AI 实时对话评估、岗位匹配分析。",
+    "analyzedAt": "2026-07-01T02:08:38.719Z",
+    "gitCommitHash": "unknown"
+  },
+  "nodes": [
+    {
+      "id": "n-1",
+      "name": "部署教程.md",
+      "type": "file",
+      "summary": "markdown | 670行 | docs",
+      "tags": [
+        "markdown",
+        "docs"
+      ],
+      "complexity": "complex",
+      "filePath": "部署教程.md"
+    },
+    {
+      "id": "n-2",
+      "name": "工程化能力.md",
+      "type": "file",
+      "summary": "markdown | 206行 | docs",
+      "tags": [
+        "markdown",
+        "docs"
+      ],
+      "complexity": "moderate",
+      "filePath": "工程化能力.md"
+    },
+    {
+      "id": "n-3",
+      "name": "面试要点.md",
+      "type": "file",
+      "summary": "markdown | 382行 | docs",
+      "tags": [
+        "markdown",
+        "docs"
+      ],
+      "complexity": "complex",
+      "filePath": "面试要点.md"
+    },
+    {
+      "id": "n-4",
+      "name": "说明.txt",
+      "type": "file",
+      "summary": "txt | 4行 | docs",
+      "tags": [
+        "txt",
+        "docs"
+      ],
+      "complexity": "simple",
+      "filePath": "题库和知识库文档（用于后台上传）/说明.txt"
+    },
+    {
+      "id": "n-5",
+      "name": "python_ai_application_questions_20.json",
+      "type": "file",
+      "summary": "json | 182行 | config",
+      "tags": [
+        "json",
+        "config"
+      ],
+      "complexity": "moderate",
+      "filePath": "题库和知识库文档（用于后台上传）/python_ai_application_questions_20.json"
+    },
+    {
+      "id": "n-6",
+      "name": "python_backend_questions_20.json",
+      "type": "file",
+      "summary": "json | 182行 | config",
+      "tags": [
+        "json",
+        "config"
+      ],
+      "complexity": "moderate",
+      "filePath": "题库和知识库文档（用于后台上传）/python_backend_questions_20.json"
+    },
+    {
+      "id": "n-7",
+      "name": "Python知识库文档.md",
+      "type": "file",
+      "summary": "markdown | 121行 | docs",
+      "tags": [
+        "markdown",
+        "docs"
+      ],
+      "complexity": "moderate",
+      "filePath": "题库和知识库文档（用于后台上传）/Python知识库文档.md"
+    },
+    {
+      "id": "n-8",
+      "name": "项目深度解读与面试问答.md",
+      "type": "file",
+      "summary": "markdown | 632行 | docs",
+      "tags": [
+        "markdown",
+        "docs"
+      ],
+      "complexity": "complex",
+      "filePath": "项目深度解读与面试问答.md"
+    },
+    {
+      "id": "n-9",
+      "name": "项目RAG实现原理.md",
+      "type": "file",
+      "summary": "markdown | 613行 | docs",
+      "tags": [
+        "markdown",
+        "docs"
+      ],
+      "complexity": "complex",
+      "filePath": "项目RAG实现原理.md"
+    },
+    {
+      "id": "n-10",
+      "name": "index.html",
+      "type": "file",
+      "summary": "html | 12行 | markup",
+      "tags": [
+        "html",
+        "markup"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-admin/index.html"
+    },
+    {
+      "id": "n-11",
+      "name": "package.json",
+      "type": "file",
+      "summary": "json | 21行 | config",
+      "tags": [
+        "json",
+        "config"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-admin/package.json"
+    },
+    {
+      "id": "n-12",
+      "name": "index.js",
+      "type": "file",
+      "summary": "javascript | 56行 | code",
+      "tags": [
+        "javascript",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-admin/src/api/index.js"
+    },
+    {
+      "id": "n-13",
+      "name": "request.js",
+      "type": "file",
+      "summary": "javascript | 34行 | code",
+      "tags": [
+        "javascript",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-admin/src/api/request.js"
+    },
+    {
+      "id": "n-14",
+      "name": "App.vue",
+      "type": "file",
+      "summary": "vue | 184行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-admin/src/App.vue"
+    },
+    {
+      "id": "n-15",
+      "name": "main.js",
+      "type": "file",
+      "summary": "javascript | 10行 | code",
+      "tags": [
+        "javascript",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-admin/src/main.js"
+    },
+    {
+      "id": "n-16",
+      "name": "index.js",
+      "type": "file",
+      "summary": "javascript | 33行 | code",
+      "tags": [
+        "javascript",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-admin/src/router/index.js"
+    },
+    {
+      "id": "n-17",
+      "name": "auth.js",
+      "type": "file",
+      "summary": "javascript | 25行 | code",
+      "tags": [
+        "javascript",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-admin/src/stores/auth.js"
+    },
+    {
+      "id": "n-18",
+      "name": "style.css",
+      "type": "file",
+      "summary": "css | 21行 | markup",
+      "tags": [
+        "css",
+        "markup"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-admin/src/style.css"
+    },
+    {
+      "id": "n-19",
+      "name": "Dashboard.vue",
+      "type": "file",
+      "summary": "vue | 63行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-admin/src/views/Dashboard.vue"
+    },
+    {
+      "id": "n-20",
+      "name": "InterviewDetail.vue",
+      "type": "file",
+      "summary": "vue | 87行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-admin/src/views/InterviewDetail.vue"
+    },
+    {
+      "id": "n-21",
+      "name": "Interviews.vue",
+      "type": "file",
+      "summary": "vue | 96行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-admin/src/views/Interviews.vue"
+    },
+    {
+      "id": "n-22",
+      "name": "Knowledge.vue",
+      "type": "file",
+      "summary": "vue | 265行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-admin/src/views/Knowledge.vue"
+    },
+    {
+      "id": "n-23",
+      "name": "KnowledgeDetail.vue",
+      "type": "file",
+      "summary": "vue | 107行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-admin/src/views/KnowledgeDetail.vue"
+    },
+    {
+      "id": "n-24",
+      "name": "KnowledgeTest.vue",
+      "type": "file",
+      "summary": "vue | 103行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-admin/src/views/KnowledgeTest.vue"
+    },
+    {
+      "id": "n-25",
+      "name": "Login.vue",
+      "type": "file",
+      "summary": "vue | 60行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-admin/src/views/Login.vue"
+    },
+    {
+      "id": "n-26",
+      "name": "PositionTemplate.vue",
+      "type": "file",
+      "summary": "vue | 330行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "complex",
+      "filePath": "ai-interview-admin/src/views/PositionTemplate.vue"
+    },
+    {
+      "id": "n-27",
+      "name": "QuestionBank.vue",
+      "type": "file",
+      "summary": "vue | 327行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "complex",
+      "filePath": "ai-interview-admin/src/views/QuestionBank.vue"
+    },
+    {
+      "id": "n-28",
+      "name": "QuestionBankImport.vue",
+      "type": "file",
+      "summary": "vue | 118行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-admin/src/views/QuestionBankImport.vue"
+    },
+    {
+      "id": "n-29",
+      "name": "QuestionBankTest.vue",
+      "type": "file",
+      "summary": "vue | 131行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-admin/src/views/QuestionBankTest.vue"
+    },
+    {
+      "id": "n-30",
+      "name": "Users.vue",
+      "type": "file",
+      "summary": "vue | 86行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-admin/src/views/Users.vue"
+    },
+    {
+      "id": "n-31",
+      "name": "vite.config.js",
+      "type": "file",
+      "summary": "javascript | 16行 | code",
+      "tags": [
+        "javascript",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-admin/vite.config.js"
+    },
+    {
+      "id": "n-32",
+      "name": ".dockerignore",
+      "type": "file",
+      "summary": "unknown | 53行 | infra",
+      "tags": [
+        "unknown",
+        "infra"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/.dockerignore"
+    },
+    {
+      "id": "n-33",
+      "name": ".env",
+      "type": "file",
+      "summary": "config | 85行 | config",
+      "tags": [
+        "config",
+        "config"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/.env"
+    },
+    {
+      "id": "n-34",
+      "name": ".env.example",
+      "type": "file",
+      "summary": "config | 85行 | config",
+      "tags": [
+        "config",
+        "config"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/.env.example"
+    },
+    {
+      "id": "n-35",
+      "name": "alembic.ini",
+      "type": "file",
+      "summary": "config | 82行 | config",
+      "tags": [
+        "config",
+        "config"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/alembic.ini"
+    },
+    {
+      "id": "n-36",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/api/__init__.py"
+    },
+    {
+      "id": "n-37",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/api/backoffice/__init__.py"
+    },
+    {
+      "id": "n-38",
+      "name": "deps.py",
+      "type": "file",
+      "summary": "python | 30行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/api/backoffice/deps.py"
+    },
+    {
+      "id": "n-39",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/api/backoffice/v1/__init__.py"
+    },
+    {
+      "id": "n-40",
+      "name": "admin.py",
+      "type": "file",
+      "summary": "python | 207行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/api/backoffice/v1/admin.py"
+    },
+    {
+      "id": "n-41",
+      "name": "auth.py",
+      "type": "file",
+      "summary": "python | 48行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/api/backoffice/v1/auth.py"
+    },
+    {
+      "id": "n-42",
+      "name": "aws.py",
+      "type": "file",
+      "summary": "python | 21行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/api/backoffice/v1/aws.py"
+    },
+    {
+      "id": "n-43",
+      "name": "interviews.py",
+      "type": "file",
+      "summary": "python | 111行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/api/backoffice/v1/interviews.py"
+    },
+    {
+      "id": "n-44",
+      "name": "knowledge.py",
+      "type": "file",
+      "summary": "python | 289行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/api/backoffice/v1/knowledge.py"
+    },
+    {
+      "id": "n-45",
+      "name": "position_template.py",
+      "type": "file",
+      "summary": "python | 138行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/api/backoffice/v1/position_template.py"
+    },
+    {
+      "id": "n-46",
+      "name": "question_bank.py",
+      "type": "file",
+      "summary": "python | 234行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/api/backoffice/v1/question_bank.py"
+    },
+    {
+      "id": "n-47",
+      "name": "users.py",
+      "type": "file",
+      "summary": "python | 94行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/api/backoffice/v1/users.py"
+    },
+    {
+      "id": "n-48",
+      "name": "waiting_list.py",
+      "type": "file",
+      "summary": "python | 64行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/api/backoffice/v1/waiting_list.py"
+    },
+    {
+      "id": "n-49",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/api/client/__init__.py"
+    },
+    {
+      "id": "n-50",
+      "name": "deps.py",
+      "type": "file",
+      "summary": "python | 33行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/api/client/deps.py"
+    },
+    {
+      "id": "n-51",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/api/client/v1/__init__.py"
+    },
+    {
+      "id": "n-52",
+      "name": "auth.py",
+      "type": "file",
+      "summary": "python | 227行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/api/client/v1/auth.py"
+    },
+    {
+      "id": "n-53",
+      "name": "aws.py",
+      "type": "file",
+      "summary": "python | 25行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/api/client/v1/aws.py"
+    },
+    {
+      "id": "n-54",
+      "name": "config.py",
+      "type": "file",
+      "summary": "python | 62行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/api/client/v1/config.py"
+    },
+    {
+      "id": "n-55",
+      "name": "demo.py",
+      "type": "file",
+      "summary": "python | 15行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/api/client/v1/demo.py"
+    },
+    {
+      "id": "n-56",
+      "name": "interview.py",
+      "type": "file",
+      "summary": "python | 144行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/api/client/v1/interview.py"
+    },
+    {
+      "id": "n-57",
+      "name": "position_agent.py",
+      "type": "file",
+      "summary": "python | 102行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/api/client/v1/position_agent.py"
+    },
+    {
+      "id": "n-58",
+      "name": "resume.py",
+      "type": "file",
+      "summary": "python | 58行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/api/client/v1/resume.py"
+    },
+    {
+      "id": "n-59",
+      "name": "waiting_list.py",
+      "type": "file",
+      "summary": "python | 66行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/api/client/v1/waiting_list.py"
+    },
+    {
+      "id": "n-60",
+      "name": "docs_export.py",
+      "type": "file",
+      "summary": "python | 91行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/api/docs_export.py"
+    },
+    {
+      "id": "n-61",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/common/__init__.py"
+    },
+    {
+      "id": "n-62",
+      "name": "language.py",
+      "type": "file",
+      "summary": "python | 52行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/common/language.py"
+    },
+    {
+      "id": "n-63",
+      "name": "log_consumer.py",
+      "type": "file",
+      "summary": "python | 76行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/common/log_consumer.py"
+    },
+    {
+      "id": "n-64",
+      "name": "release.py",
+      "type": "file",
+      "summary": "python | 14行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/common/release.py"
+    },
+    {
+      "id": "n-65",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/configs/__init__.py"
+    },
+    {
+      "id": "n-66",
+      "name": "backoffice_swagger_config.py",
+      "type": "file",
+      "summary": "python | 151行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/configs/backoffice_swagger_config.py"
+    },
+    {
+      "id": "n-67",
+      "name": "client_swagger_config.py",
+      "type": "file",
+      "summary": "python | 188行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/configs/client_swagger_config.py"
+    },
+    {
+      "id": "n-68",
+      "name": "docs_apps.py",
+      "type": "file",
+      "summary": "python | 167行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/configs/docs_apps.py"
+    },
+    {
+      "id": "n-69",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/core/__init__.py"
+    },
+    {
+      "id": "n-70",
+      "name": "celery_app.py",
+      "type": "file",
+      "summary": "python | 47行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/core/celery_app.py"
+    },
+    {
+      "id": "n-71",
+      "name": "config.py",
+      "type": "file",
+      "summary": "python | 118行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/core/config.py"
+    },
+    {
+      "id": "n-72",
+      "name": "log_config.py",
+      "type": "file",
+      "summary": "python | 291行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/core/log_config.py"
+    },
+    {
+      "id": "n-73",
+      "name": "security.py",
+      "type": "file",
+      "summary": "python | 71行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/core/security.py"
+    },
+    {
+      "id": "n-74",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/db/__init__.py"
+    },
+    {
+      "id": "n-75",
+      "name": "base.py",
+      "type": "file",
+      "summary": "python | 61行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/db/base.py"
+    },
+    {
+      "id": "n-76",
+      "name": "models.py",
+      "type": "file",
+      "summary": "python | 3行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/db/models.py"
+    },
+    {
+      "id": "n-77",
+      "name": "session.py",
+      "type": "file",
+      "summary": "python | 33行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/db/session.py"
+    },
+    {
+      "id": "n-78",
+      "name": "db_exceptions.py",
+      "type": "file",
+      "summary": "python | 53行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/exceptions/db_exceptions.py"
+    },
+    {
+      "id": "n-79",
+      "name": "http_exceptions.py",
+      "type": "file",
+      "summary": "python | 61行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/exceptions/http_exceptions.py"
+    },
+    {
+      "id": "n-80",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 16行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/models/__init__.py"
+    },
+    {
+      "id": "n-81",
+      "name": "admin.py",
+      "type": "file",
+      "summary": "python | 30行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/models/admin.py"
+    },
+    {
+      "id": "n-82",
+      "name": "base.py",
+      "type": "file",
+      "summary": "python | 10行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/models/base.py"
+    },
+    {
+      "id": "n-83",
+      "name": "interview_message.py",
+      "type": "file",
+      "summary": "python | 18行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/models/interview_message.py"
+    },
+    {
+      "id": "n-84",
+      "name": "interview.py",
+      "type": "file",
+      "summary": "python | 25行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/models/interview.py"
+    },
+    {
+      "id": "n-85",
+      "name": "knowledge.py",
+      "type": "file",
+      "summary": "python | 35行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/models/knowledge.py"
+    },
+    {
+      "id": "n-86",
+      "name": "position_template.py",
+      "type": "file",
+      "summary": "python | 28行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/models/position_template.py"
+    },
+    {
+      "id": "n-87",
+      "name": "question_bank.py",
+      "type": "file",
+      "summary": "python | 23行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/models/question_bank.py"
+    },
+    {
+      "id": "n-88",
+      "name": "resume.py",
+      "type": "file",
+      "summary": "python | 20行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/models/resume.py"
+    },
+    {
+      "id": "n-89",
+      "name": "token.py",
+      "type": "file",
+      "summary": "python | 30行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/models/token.py"
+    },
+    {
+      "id": "n-90",
+      "name": "user.py",
+      "type": "file",
+      "summary": "python | 38行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/models/user.py"
+    },
+    {
+      "id": "n-91",
+      "name": "waiting_list.py",
+      "type": "file",
+      "summary": "python | 15行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/models/waiting_list.py"
+    },
+    {
+      "id": "n-92",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/route/__init__.py"
+    },
+    {
+      "id": "n-93",
+      "name": "route.py",
+      "type": "file",
+      "summary": "python | 187行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/route/route.py"
+    },
+    {
+      "id": "n-94",
+      "name": "router_registry.py",
+      "type": "file",
+      "summary": "python | 165行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/route/router_registry.py"
+    },
+    {
+      "id": "n-95",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schedule/__init__.py"
+    },
+    {
+      "id": "n-96",
+      "name": "celery_job.py",
+      "type": "file",
+      "summary": "python | 79行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schedule/celery_job.py"
+    },
+    {
+      "id": "n-97",
+      "name": "job.py",
+      "type": "file",
+      "summary": "python | 22行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schedule/job.py"
+    },
+    {
+      "id": "n-98",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schedule/jobs/__init__.py"
+    },
+    {
+      "id": "n-99",
+      "name": "demo.py",
+      "type": "file",
+      "summary": "python | 42行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schedule/jobs/demo.py"
+    },
+    {
+      "id": "n-100",
+      "name": "email_tasks.py",
+      "type": "file",
+      "summary": "python | 116行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/schedule/jobs/email_tasks.py"
+    },
+    {
+      "id": "n-101",
+      "name": "knowledge_tasks.py",
+      "type": "file",
+      "summary": "python | 62行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schedule/jobs/knowledge_tasks.py"
+    },
+    {
+      "id": "n-102",
+      "name": "schedule.py",
+      "type": "file",
+      "summary": "python | 137行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/schedule/schedule.py"
+    },
+    {
+      "id": "n-103",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schemas/__init__.py"
+    },
+    {
+      "id": "n-104",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schemas/backoffice/__init__.py"
+    },
+    {
+      "id": "n-105",
+      "name": "admin.py",
+      "type": "file",
+      "summary": "python | 44行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schemas/backoffice/admin.py"
+    },
+    {
+      "id": "n-106",
+      "name": "auth.py",
+      "type": "file",
+      "summary": "python | 34行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schemas/backoffice/auth.py"
+    },
+    {
+      "id": "n-107",
+      "name": "knowledge.py",
+      "type": "file",
+      "summary": "python | 60行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schemas/backoffice/knowledge.py"
+    },
+    {
+      "id": "n-108",
+      "name": "position_template.py",
+      "type": "file",
+      "summary": "python | 68行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schemas/backoffice/position_template.py"
+    },
+    {
+      "id": "n-109",
+      "name": "question_bank.py",
+      "type": "file",
+      "summary": "python | 82行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schemas/backoffice/question_bank.py"
+    },
+    {
+      "id": "n-110",
+      "name": "waiting_list.py",
+      "type": "file",
+      "summary": "python | 48行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schemas/backoffice/waiting_list.py"
+    },
+    {
+      "id": "n-111",
+      "name": "base.py",
+      "type": "file",
+      "summary": "python | 113行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/schemas/base.py"
+    },
+    {
+      "id": "n-112",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schemas/client/__init__.py"
+    },
+    {
+      "id": "n-113",
+      "name": "auth.py",
+      "type": "file",
+      "summary": "python | 160行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/schemas/client/auth.py"
+    },
+    {
+      "id": "n-114",
+      "name": "interview.py",
+      "type": "file",
+      "summary": "python | 52行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schemas/client/interview.py"
+    },
+    {
+      "id": "n-115",
+      "name": "position_agent.py",
+      "type": "file",
+      "summary": "python | 14行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schemas/client/position_agent.py"
+    },
+    {
+      "id": "n-116",
+      "name": "resume.py",
+      "type": "file",
+      "summary": "python | 18行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schemas/client/resume.py"
+    },
+    {
+      "id": "n-117",
+      "name": "user.py",
+      "type": "file",
+      "summary": "python | 35行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schemas/client/user.py"
+    },
+    {
+      "id": "n-118",
+      "name": "paginator.py",
+      "type": "file",
+      "summary": "python | 193行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/schemas/paginator.py"
+    },
+    {
+      "id": "n-119",
+      "name": "response.py",
+      "type": "file",
+      "summary": "python | 131行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/schemas/response.py"
+    },
+    {
+      "id": "n-120",
+      "name": "waiting_list.py",
+      "type": "file",
+      "summary": "python | 38行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/schemas/waiting_list.py"
+    },
+    {
+      "id": "n-121",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 1行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/scripts/__init__.py"
+    },
+    {
+      "id": "n-122",
+      "name": "seed_admin.py",
+      "type": "file",
+      "summary": "python | 33行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/scripts/seed_admin.py"
+    },
+    {
+      "id": "n-123",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/services/__init__.py"
+    },
+    {
+      "id": "n-124",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/services/backoffice/__init__.py"
+    },
+    {
+      "id": "n-125",
+      "name": "admin.py",
+      "type": "file",
+      "summary": "python | 219行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/services/backoffice/admin.py"
+    },
+    {
+      "id": "n-126",
+      "name": "auth.py",
+      "type": "file",
+      "summary": "python | 115行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/services/backoffice/auth.py"
+    },
+    {
+      "id": "n-127",
+      "name": "knowledge_service.py",
+      "type": "file",
+      "summary": "python | 204行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/services/backoffice/knowledge_service.py"
+    },
+    {
+      "id": "n-128",
+      "name": "position_template_service.py",
+      "type": "file",
+      "summary": "python | 113行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/services/backoffice/position_template_service.py"
+    },
+    {
+      "id": "n-129",
+      "name": "question_bank_service.py",
+      "type": "file",
+      "summary": "python | 312行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "complex",
+      "filePath": "ai-interview-backend/app/services/backoffice/question_bank_service.py"
+    },
+    {
+      "id": "n-130",
+      "name": "waiting_list.py",
+      "type": "file",
+      "summary": "python | 131行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/services/backoffice/waiting_list.py"
+    },
+    {
+      "id": "n-131",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/services/client/__init__.py"
+    },
+    {
+      "id": "n-132",
+      "name": "ai_service.py",
+      "type": "file",
+      "summary": "python | 477行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "complex",
+      "filePath": "ai-interview-backend/app/services/client/ai_service.py"
+    },
+    {
+      "id": "n-133",
+      "name": "auth.py",
+      "type": "file",
+      "summary": "python | 369行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "complex",
+      "filePath": "ai-interview-backend/app/services/client/auth.py"
+    },
+    {
+      "id": "n-134",
+      "name": "email_templates.py",
+      "type": "file",
+      "summary": "python | 91行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/services/client/email_templates.py"
+    },
+    {
+      "id": "n-135",
+      "name": "interview_service.py",
+      "type": "file",
+      "summary": "python | 625行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "complex",
+      "filePath": "ai-interview-backend/app/services/client/interview_service.py"
+    },
+    {
+      "id": "n-136",
+      "name": "position_agent_service.py",
+      "type": "file",
+      "summary": "python | 202行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/services/client/position_agent_service.py"
+    },
+    {
+      "id": "n-137",
+      "name": "position_agent_tools.py",
+      "type": "file",
+      "summary": "python | 320行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "complex",
+      "filePath": "ai-interview-backend/app/services/client/position_agent_tools.py"
+    },
+    {
+      "id": "n-138",
+      "name": "redis_verification.py",
+      "type": "file",
+      "summary": "python | 90行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/services/client/redis_verification.py"
+    },
+    {
+      "id": "n-139",
+      "name": "resume_service.py",
+      "type": "file",
+      "summary": "python | 150行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/services/client/resume_service.py"
+    },
+    {
+      "id": "n-140",
+      "name": "waiting_list.py",
+      "type": "file",
+      "summary": "python | 207行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/services/client/waiting_list.py"
+    },
+    {
+      "id": "n-141",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/services/common/__init__.py"
+    },
+    {
+      "id": "n-142",
+      "name": "email_brevo.py",
+      "type": "file",
+      "summary": "python | 78行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/services/common/email_brevo.py"
+    },
+    {
+      "id": "n-143",
+      "name": "email_smtp.py",
+      "type": "file",
+      "summary": "python | 346行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "complex",
+      "filePath": "ai-interview-backend/app/services/common/email_smtp.py"
+    },
+    {
+      "id": "n-144",
+      "name": "email.py",
+      "type": "file",
+      "summary": "python | 188行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/app/services/common/email.py"
+    },
+    {
+      "id": "n-145",
+      "name": "embedding.py",
+      "type": "file",
+      "summary": "python | 69行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/services/common/embedding.py"
+    },
+    {
+      "id": "n-146",
+      "name": "redis.py",
+      "type": "file",
+      "summary": "python | 55行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/services/common/redis.py"
+    },
+    {
+      "id": "n-147",
+      "name": "thread_pool.py",
+      "type": "file",
+      "summary": "python | 18行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/services/common/thread_pool.py"
+    },
+    {
+      "id": "n-148",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/app/utils/__init__.py"
+    },
+    {
+      "id": "n-149",
+      "name": "utils.py",
+      "type": "file",
+      "summary": "python | 418行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "complex",
+      "filePath": "ai-interview-backend/app/utils/utils.py"
+    },
+    {
+      "id": "n-150",
+      "name": "celery_worker.py",
+      "type": "file",
+      "summary": "python | 4行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/celery_worker.py"
+    },
+    {
+      "id": "n-151",
+      "name": "docker-compose-linux-x86_64",
+      "type": "file",
+      "summary": "unknown | 202800行 | code",
+      "tags": [
+        "unknown",
+        "code"
+      ],
+      "complexity": "complex",
+      "filePath": "ai-interview-backend/docker-compose-linux-x86_64"
+    },
+    {
+      "id": "n-152",
+      "name": "docker-compose.dev.yml",
+      "type": "file",
+      "summary": "yaml | 73行 | infra",
+      "tags": [
+        "yaml",
+        "infra"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/docker-compose.dev.yml"
+    },
+    {
+      "id": "n-153",
+      "name": "docker-compose.prod.yml",
+      "type": "file",
+      "summary": "yaml | 78行 | infra",
+      "tags": [
+        "yaml",
+        "infra"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/docker-compose.prod.yml"
+    },
+    {
+      "id": "n-154",
+      "name": "docker-compose.yml",
+      "type": "file",
+      "summary": "yaml | 143行 | infra",
+      "tags": [
+        "yaml",
+        "infra"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/docker-compose.yml"
+    },
+    {
+      "id": "n-155",
+      "name": "Dockerfile",
+      "type": "file",
+      "summary": "dockerfile | 60行 | infra",
+      "tags": [
+        "dockerfile",
+        "infra"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/Dockerfile"
+    },
+    {
+      "id": "n-156",
+      "name": "Dockerfile.dev",
+      "type": "file",
+      "summary": "dockerfile | 58行 | infra",
+      "tags": [
+        "dockerfile",
+        "infra"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/Dockerfile.dev"
+    },
+    {
+      "id": "n-157",
+      "name": "main.py",
+      "type": "file",
+      "summary": "python | 20行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/main.py"
+    },
+    {
+      "id": "n-158",
+      "name": "env.py",
+      "type": "file",
+      "summary": "python | 88行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/migrations/env.py"
+    },
+    {
+      "id": "n-159",
+      "name": "README",
+      "type": "file",
+      "summary": "unknown | 0行 | code",
+      "tags": [
+        "unknown",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/migrations/README"
+    },
+    {
+      "id": "n-160",
+      "name": "script.py.mako",
+      "type": "file",
+      "summary": "mako | 28行 | code",
+      "tags": [
+        "mako",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/migrations/script.py.mako"
+    },
+    {
+      "id": "n-161",
+      "name": "b4acc268ebc3_add_phone_country_code_field.py",
+      "type": "file",
+      "summary": "python | 32行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/migrations/versions/b4acc268ebc3_add_phone_country_code_field.py"
+    },
+    {
+      "id": "n-162",
+      "name": "c7f982abaaf0_add_waiting_list_table.py",
+      "type": "file",
+      "summary": "python | 49行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/migrations/versions/c7f982abaaf0_add_waiting_list_table.py"
+    },
+    {
+      "id": "n-163",
+      "name": "d1e2f3a4b5c6_add_knowledge_base_tables.py",
+      "type": "file",
+      "summary": "python | 115行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/migrations/versions/d1e2f3a4b5c6_add_knowledge_base_tables.py"
+    },
+    {
+      "id": "n-164",
+      "name": "e2f3a4b5c6d7_add_position_templates.py",
+      "type": "file",
+      "summary": "python | 53行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/migrations/versions/e2f3a4b5c6d7_add_position_templates.py"
+    },
+    {
+      "id": "n-165",
+      "name": "e69999560f4f_init_table.py",
+      "type": "file",
+      "summary": "python | 101行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/migrations/versions/e69999560f4f_init_table.py"
+    },
+    {
+      "id": "n-166",
+      "name": "ebf112457011_add_user_registration_fields.py",
+      "type": "file",
+      "summary": "python | 42行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/migrations/versions/ebf112457011_add_user_registration_fields.py"
+    },
+    {
+      "id": "n-167",
+      "name": "f3a4b5c6d7e8_add_resume_interview_tables.py",
+      "type": "file",
+      "summary": "python | 92行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/migrations/versions/f3a4b5c6d7e8_add_resume_interview_tables.py"
+    },
+    {
+      "id": "n-168",
+      "name": "requirements.txt",
+      "type": "file",
+      "summary": "txt | 72行 | docs",
+      "tags": [
+        "txt",
+        "docs"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/requirements.txt"
+    },
+    {
+      "id": "n-169",
+      "name": "password_reset.html",
+      "type": "file",
+      "summary": "html | 139行 | markup",
+      "tags": [
+        "html",
+        "markup"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/resources/emails/auth/password_reset.html"
+    },
+    {
+      "id": "n-170",
+      "name": "registration_verification.html",
+      "type": "file",
+      "summary": "html | 121行 | markup",
+      "tags": [
+        "html",
+        "markup"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/resources/emails/auth/registration_verification.html"
+    },
+    {
+      "id": "n-171",
+      "name": "waiting_list_admin_notification.html",
+      "type": "file",
+      "summary": "html | 212行 | markup",
+      "tags": [
+        "html",
+        "markup"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/resources/emails/auth/waiting_list_admin_notification.html"
+    },
+    {
+      "id": "n-172",
+      "name": "waiting_list_verification.html",
+      "type": "file",
+      "summary": "html | 233行 | markup",
+      "tags": [
+        "html",
+        "markup"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/resources/emails/auth/waiting_list_verification.html"
+    },
+    {
+      "id": "n-173",
+      "name": "welcome.html",
+      "type": "file",
+      "summary": "html | 188行 | markup",
+      "tags": [
+        "html",
+        "markup"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/resources/emails/auth/welcome.html"
+    },
+    {
+      "id": "n-174",
+      "name": "create_first_admin.py",
+      "type": "file",
+      "summary": "python | 63行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/scripts/create_first_admin.py"
+    },
+    {
+      "id": "n-175",
+      "name": "deploy.sh",
+      "type": "file",
+      "summary": "shell | 61行 | script",
+      "tags": [
+        "shell",
+        "script"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/scripts/deploy.sh"
+    },
+    {
+      "id": "n-176",
+      "name": "seed_position_templates.py",
+      "type": "file",
+      "summary": "python | 168行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-backend/scripts/seed_position_templates.py"
+    },
+    {
+      "id": "n-177",
+      "name": "__init__.py",
+      "type": "file",
+      "summary": "python | 0行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/tests/__init__.py"
+    },
+    {
+      "id": "n-178",
+      "name": "test_example.py",
+      "type": "file",
+      "summary": "python | 36行 | code",
+      "tags": [
+        "python",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-backend/tests/test_example.py"
+    },
+    {
+      "id": "n-179",
+      "name": "index.html",
+      "type": "file",
+      "summary": "html | 12行 | markup",
+      "tags": [
+        "html",
+        "markup"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-frontend/index.html"
+    },
+    {
+      "id": "n-180",
+      "name": "package.json",
+      "type": "file",
+      "summary": "json | 21行 | config",
+      "tags": [
+        "json",
+        "config"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-frontend/package.json"
+    },
+    {
+      "id": "n-181",
+      "name": "auth.js",
+      "type": "file",
+      "summary": "javascript | 13行 | code",
+      "tags": [
+        "javascript",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-frontend/src/api/auth.js"
+    },
+    {
+      "id": "n-182",
+      "name": "interview.js",
+      "type": "file",
+      "summary": "javascript | 67行 | code",
+      "tags": [
+        "javascript",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-frontend/src/api/interview.js"
+    },
+    {
+      "id": "n-183",
+      "name": "positionAgent.js",
+      "type": "file",
+      "summary": "javascript | 18行 | code",
+      "tags": [
+        "javascript",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-frontend/src/api/positionAgent.js"
+    },
+    {
+      "id": "n-184",
+      "name": "request.js",
+      "type": "file",
+      "summary": "javascript | 48行 | code",
+      "tags": [
+        "javascript",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-frontend/src/api/request.js"
+    },
+    {
+      "id": "n-185",
+      "name": "resume.js",
+      "type": "file",
+      "summary": "javascript | 19行 | code",
+      "tags": [
+        "javascript",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-frontend/src/api/resume.js"
+    },
+    {
+      "id": "n-186",
+      "name": "user.js",
+      "type": "file",
+      "summary": "javascript | 24行 | code",
+      "tags": [
+        "javascript",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-frontend/src/api/user.js"
+    },
+    {
+      "id": "n-187",
+      "name": "App.vue",
+      "type": "file",
+      "summary": "vue | 114行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-frontend/src/App.vue"
+    },
+    {
+      "id": "n-188",
+      "name": "main.js",
+      "type": "file",
+      "summary": "javascript | 10行 | code",
+      "tags": [
+        "javascript",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-frontend/src/main.js"
+    },
+    {
+      "id": "n-189",
+      "name": "index.js",
+      "type": "file",
+      "summary": "javascript | 30行 | code",
+      "tags": [
+        "javascript",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-frontend/src/router/index.js"
+    },
+    {
+      "id": "n-190",
+      "name": "auth.js",
+      "type": "file",
+      "summary": "javascript | 64行 | code",
+      "tags": [
+        "javascript",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-frontend/src/stores/auth.js"
+    },
+    {
+      "id": "n-191",
+      "name": "style.css",
+      "type": "file",
+      "summary": "css | 77行 | markup",
+      "tags": [
+        "css",
+        "markup"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-frontend/src/style.css"
+    },
+    {
+      "id": "n-192",
+      "name": "Dashboard.vue",
+      "type": "file",
+      "summary": "vue | 144行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-frontend/src/views/Dashboard.vue"
+    },
+    {
+      "id": "n-193",
+      "name": "Interview.vue",
+      "type": "file",
+      "summary": "vue | 339行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "complex",
+      "filePath": "ai-interview-frontend/src/views/Interview.vue"
+    },
+    {
+      "id": "n-194",
+      "name": "Login.vue",
+      "type": "file",
+      "summary": "vue | 154行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-frontend/src/views/Login.vue"
+    },
+    {
+      "id": "n-195",
+      "name": "PositionMatch.vue",
+      "type": "file",
+      "summary": "vue | 388行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "complex",
+      "filePath": "ai-interview-frontend/src/views/PositionMatch.vue"
+    },
+    {
+      "id": "n-196",
+      "name": "Profile.vue",
+      "type": "file",
+      "summary": "vue | 202行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-frontend/src/views/Profile.vue"
+    },
+    {
+      "id": "n-197",
+      "name": "Register.vue",
+      "type": "file",
+      "summary": "vue | 80行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-frontend/src/views/Register.vue"
+    },
+    {
+      "id": "n-198",
+      "name": "Report.vue",
+      "type": "file",
+      "summary": "vue | 208行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "moderate",
+      "filePath": "ai-interview-frontend/src/views/Report.vue"
+    },
+    {
+      "id": "n-199",
+      "name": "ResumeUpload.vue",
+      "type": "file",
+      "summary": "vue | 441行 | code",
+      "tags": [
+        "vue",
+        "code"
+      ],
+      "complexity": "complex",
+      "filePath": "ai-interview-frontend/src/views/ResumeUpload.vue"
+    },
+    {
+      "id": "n-200",
+      "name": "vite.config.js",
+      "type": "file",
+      "summary": "javascript | 21行 | code",
+      "tags": [
+        "javascript",
+        "code"
+      ],
+      "complexity": "simple",
+      "filePath": "ai-interview-frontend/vite.config.js"
+    },
+    {
+      "id": "n-201",
+      "name": "AI面试项目问答清单.md",
+      "type": "file",
+      "summary": "markdown | 408行 | docs",
+      "tags": [
+        "markdown",
+        "docs"
+      ],
+      "complexity": "complex",
+      "filePath": "AI面试项目问答清单.md"
+    },
+    {
+      "id": "n-202",
+      "name": "AI面试助手项目学习笔记.md",
+      "type": "file",
+      "summary": "markdown | 1109行 | docs",
+      "tags": [
+        "markdown",
+        "docs"
+      ],
+      "complexity": "complex",
+      "filePath": "AI面试助手项目学习笔记.md"
+    },
+    {
+      "id": "n-203",
+      "name": "AI应用工程化能力.md",
+      "type": "file",
+      "summary": "markdown | 206行 | docs",
+      "tags": [
+        "markdown",
+        "docs"
+      ],
+      "complexity": "moderate",
+      "filePath": "AI应用工程化能力.md"
+    },
+    {
+      "id": "n-204",
+      "name": "README.md",
+      "type": "file",
+      "summary": "markdown | 310行 | docs",
+      "tags": [
+        "markdown",
+        "docs"
+      ],
+      "complexity": "complex",
+      "filePath": "README.md"
+    },
+    {
+      "id": "n-205",
+      "name": "Interview 页面",
+      "type": "module",
+      "summary": "AI 面试核心交互页面：实时对话、题目展示、回答提交、SSE 流式评估",
+      "tags": [
+        "Vue3",
+        "SSE"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-206",
+      "name": "ResumeUpload 页面",
+      "type": "module",
+      "summary": "简历上传页面：PDF 文件上传、目标岗位选择、AI 解析进度",
+      "tags": [
+        "Vue3",
+        "PDF解析"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-207",
+      "name": "Report 页面",
+      "type": "module",
+      "summary": "面试评估报告页面：总分、各题得分、技能雷达图、AI 建议",
+      "tags": [
+        "Vue3",
+        "报告"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-208",
+      "name": "Dashboard 页面",
+      "type": "module",
+      "summary": "用户仪表板：面试记录列表、简历管理、快速开始面试入口",
+      "tags": [
+        "Vue3",
+        "仪表板"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-209",
+      "name": "PositionMatch 页面",
+      "type": "module",
+      "summary": "岗位匹配分析：简历 vs 岗位要求，技能差距分析图",
+      "tags": [
+        "Vue3",
+        "Agent"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-210",
+      "name": "QuestionBank 页面",
+      "type": "module",
+      "summary": "题库管理：题目 CRUD、分类筛选、批量导入导出",
+      "tags": [
+        "Vue3",
+        "题库"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-211",
+      "name": "Knowledge 页面",
+      "type": "module",
+      "summary": "知识库管理：文档上传、索引状态监控、检索测试",
+      "tags": [
+        "Vue3",
+        "知识库"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-212",
+      "name": "Interviews 页面",
+      "type": "module",
+      "summary": "面试记录管理：所有候选人面试列表、详情查看",
+      "tags": [
+        "Vue3",
+        "面试管理"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-213",
+      "name": "Users 页面",
+      "type": "module",
+      "summary": "用户管理：候选人账号管理、面试历史和统计数据",
+      "tags": [
+        "Vue3",
+        "用户管理"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-214",
+      "name": "PositionTemplate 页面",
+      "type": "module",
+      "summary": "岗位模板配置：预设岗位、技能要求、出题策略",
+      "tags": [
+        "Vue3",
+        "岗位模板"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-215",
+      "name": "InterviewService",
+      "type": "service",
+      "summary": "AI 面试核心编排：RAG 出题 → 逐题对话 → AI 评估 → 生成报告。三级兜底策略保证题目质量。",
+      "tags": [
+        "RAG",
+        "面试",
+        "DeepSeek"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "n-216",
+      "name": "ResumeService",
+      "type": "service",
+      "summary": "简历处理：PDF 文本提取 → AI 结构化解析（技能/经验/学历）→ 向量化存储",
+      "tags": [
+        "简历",
+        "PDF",
+        "AI解析"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "n-217",
+      "name": "AIService",
+      "type": "service",
+      "summary": "DeepSeek LLM 统一调用封装：chat()、chatStream()、extractJson()。所有 AI 能力的底层入口。",
+      "tags": [
+        "DeepSeek",
+        "LLM",
+        "流式"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "n-218",
+      "name": "QuestionBankService",
+      "type": "service",
+      "summary": "题库检索服务：pgvector 向量相似度搜索 + 岗位标签过滤 + 难度筛选",
+      "tags": [
+        "题库",
+        "pgvector",
+        "向量检索"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "n-219",
+      "name": "KnowledgeService",
+      "type": "service",
+      "summary": "知识库索引服务：文档分块、Embedding 向量化、检索问答、答案评分",
+      "tags": [
+        "知识库",
+        "Embedding",
+        "LangChain"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "n-220",
+      "name": "EmbeddingService",
+      "type": "service",
+      "summary": "DashScope Embedding 封装：单条/批量文本向量化，支持同步（Celery）和异步（API）调用",
+      "tags": [
+        "Embedding",
+        "DashScope"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "n-221",
+      "name": "PositionAgentService",
+      "type": "service",
+      "summary": "岗位匹配 Agent：简历评估 → 岗位匹配度 → 技能差距 → 学习建议（Tools 模式）",
+      "tags": [
+        "Agent",
+        "岗位匹配",
+        "Tools"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "n-222",
+      "name": "AuthService",
+      "type": "service",
+      "summary": "用户认证：邮箱注册、登录、JWT 双令牌签发、验证码验证",
+      "tags": [
+        "JWT",
+        "认证",
+        "安全"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "n-223",
+      "name": "EmailService",
+      "type": "service",
+      "summary": "邮件服务：SMTP + Brevo (Sendinblue) 双通道发送",
+      "tags": [
+        "邮件",
+        "SMTP",
+        "Brevo"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "n-224",
+      "name": "CeleryWorker",
+      "type": "service",
+      "summary": "异步任务队列：知识库向量化、邮件批量发送、定时清理任务",
+      "tags": [
+        "Celery",
+        "异步",
+        "定时"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "n-225",
+      "name": "RAG 智能出题",
+      "type": "concept",
+      "summary": "简历解析 + 向量检索题库 → LLM 选题/微调/补全 → 个性化面试题。三级兜底：AI选题 > AI补全 > 完全AI生成。",
+      "tags": [
+        "RAG",
+        "向量检索",
+        "题库",
+        "DeepSeek"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "n-226",
+      "name": "AI 实时面试评估",
+      "type": "concept",
+      "summary": "DeepSeek LLM 一对一面试模拟：实时追问、多维评分、SSE 流式返回评估。流程：开始→问答→完成→报告。",
+      "tags": [
+        "AI面试",
+        "SSE",
+        "DeepSeek",
+        "实时评估"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "n-227",
+      "name": "简历智能解析",
+      "type": "concept",
+      "summary": "PDF上传 → pdfplumber提取文本 → LLM结构化提取（技能/经验/学历/项目）→ 向量化匹配题库",
+      "tags": [
+        "简历",
+        "PDF",
+        "技能提取"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "n-228",
+      "name": "知识库 RAG",
+      "type": "concept",
+      "summary": "文档上传 → LangChain分块 → DashScope Embedding(1024维) → pgvector存储 → 向量检索QA",
+      "tags": [
+        "知识库",
+        "Embedding",
+        "LangChain",
+        "pgvector"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "n-229",
+      "name": "岗位匹配 Agent",
+      "type": "concept",
+      "summary": "Agent+Tools 模式：简历评估→岗位匹配度→技能差距分析→学习建议。Function Calling 驱动。",
+      "tags": [
+        "Agent",
+        "岗位匹配",
+        "Function Calling"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "n-230",
+      "name": "JWT 双令牌认证",
+      "type": "concept",
+      "summary": "Access Token(30min) + Refresh Token(7天)。区分 client/backoffice 权限 scope。bcrypt 密码哈希。",
+      "tags": [
+        "JWT",
+        "认证",
+        "安全",
+        "权限"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "n-231",
+      "name": "异步任务队列",
+      "type": "concept",
+      "summary": "Celery + Redis：邮件发送、知识库向量化、定时清理。支持 Celery Beat 定时调度。",
+      "tags": [
+        "Celery",
+        "Redis",
+        "异步",
+        "定时"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "n-232",
+      "name": "User 模型",
+      "type": "table",
+      "summary": "用户表：email、hashed_password、full_name、phone、country_code、avatar_url",
+      "tags": [
+        "SQLAlchemy",
+        "用户"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-233",
+      "name": "Interview 模型",
+      "type": "table",
+      "summary": "面试表：user_id、resume_id、difficulty、status、questions_data(JSONB)、overall_score、report",
+      "tags": [
+        "SQLAlchemy",
+        "面试"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-234",
+      "name": "Resume 模型",
+      "type": "table",
+      "summary": "简历表：user_id、file_url、parsed_data(JSONB 技能/经验/学历)、analysis_report",
+      "tags": [
+        "SQLAlchemy",
+        "简历"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-235",
+      "name": "KnowledgeDocument 模型",
+      "type": "table",
+      "summary": "知识文档表：title、file_type、category、tags(JSONB)、chunk_count、status(pending/indexing/indexed)",
+      "tags": [
+        "SQLAlchemy",
+        "知识库"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-236",
+      "name": "KnowledgeChunk 模型",
+      "type": "table",
+      "summary": "知识分块表：document_id、content、embedding(Vector 1024维)、metadata(JSONB)",
+      "tags": [
+        "SQLAlchemy",
+        "pgvector",
+        "向量"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-237",
+      "name": "Admin 模型",
+      "type": "table",
+      "summary": "管理员表：email、hashed_password、role(super_admin/admin)",
+      "tags": [
+        "SQLAlchemy",
+        "管理员"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-238",
+      "name": "Settings 配置",
+      "type": "config",
+      "summary": "Pydantic Settings：数据库、Redis、Celery、JWT、S3、DeepSeek、DashScope、邮件等全部配置项",
+      "tags": [
+        "Pydantic",
+        "配置",
+        "环境变量"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-239",
+      "name": "Database Session",
+      "type": "config",
+      "summary": "SQLAlchemy async engine + session factory，支持 pgvector 扩展",
+      "tags": [
+        "SQLAlchemy",
+        "PostgreSQL",
+        "异步"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-240",
+      "name": "Redis Client",
+      "type": "config",
+      "summary": "Redis 异步客户端：缓存、Celery broker、验证码临时存储",
+      "tags": [
+        "Redis",
+        "缓存",
+        "异步"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-241",
+      "name": "JWT Security",
+      "type": "config",
+      "summary": "JWT 令牌创建/验证/哈希：Access Token + Refresh Token，scope 权限区分",
+      "tags": [
+        "JWT",
+        "安全",
+        "bcrypt"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-242",
+      "name": "Logging Config",
+      "type": "config",
+      "summary": "结构化日志配置：JSON 格式、日志收集与消费线程",
+      "tags": [
+        "日志",
+        "结构化"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-243",
+      "name": "DeepSeek API",
+      "type": "resource",
+      "summary": "LLM 推理服务 — 面试对话生成、题目微调、简历解析、评估报告、岗位匹配",
+      "tags": [
+        "LLM",
+        "DeepSeek",
+        "外部服务"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-244",
+      "name": "DashScope (阿里云)",
+      "type": "resource",
+      "summary": "Embedding 向量化服务 — text-embedding-v3 模型，1024 维向量输出",
+      "tags": [
+        "Embedding",
+        "阿里云",
+        "外部服务"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-245",
+      "name": "PostgreSQL + pgvector",
+      "type": "resource",
+      "summary": "主数据库 + 向量扩展 — 存储所有业务数据 + 知识库向量索引",
+      "tags": [
+        "数据库",
+        "pgvector",
+        "外部服务"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-246",
+      "name": "Redis",
+      "type": "resource",
+      "summary": "缓存 + Celery 消息代理 + 验证码临时存储",
+      "tags": [
+        "缓存",
+        "消息队列",
+        "外部服务"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-247",
+      "name": "AWS S3",
+      "type": "resource",
+      "summary": "对象存储 — 上传文件（简历PDF、知识库文档、用户头像）",
+      "tags": [
+        "对象存储",
+        "AWS",
+        "外部服务"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "n-248",
+      "name": "Brevo (Sendinblue)",
+      "type": "resource",
+      "summary": "邮件发送服务 API — 注册验证码、通知邮件批量发送",
+      "tags": [
+        "邮件",
+        "Brevo",
+        "外部服务"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-dep-n-56-n-135",
+      "source": "n-56",
+      "target": "n-135",
+      "type": "depends_on"
+    },
+    {
+      "id": "e-dep-n-58-n-139",
+      "source": "n-58",
+      "target": "n-139",
+      "type": "depends_on"
+    },
+    {
+      "id": "e-dep-n-52-n-133",
+      "source": "n-52",
+      "target": "n-133",
+      "type": "depends_on"
+    },
+    {
+      "id": "e-dep-n-93-n-71",
+      "source": "n-93",
+      "target": "n-71",
+      "type": "depends_on"
+    },
+    {
+      "id": "e-dep-n-93-n-146",
+      "source": "n-93",
+      "target": "n-146",
+      "type": "depends_on"
+    },
+    {
+      "id": "e-dep-n-93-n-147",
+      "source": "n-93",
+      "target": "n-147",
+      "type": "depends_on"
+    },
+    {
+      "id": "e-dep-n-157-n-93",
+      "source": "n-157",
+      "target": "n-93",
+      "type": "depends_on"
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer-frontend",
+      "name": "用户前端 (Vue 3)",
+      "description": "Vue 3 面试候选人端 — 简历上传、AI 面试、评估报告、岗位匹配、个人中心",
+      "nodeIds": [
+        "n-179",
+        "n-180",
+        "n-181",
+        "n-182",
+        "n-183",
+        "n-184",
+        "n-185",
+        "n-186",
+        "n-187",
+        "n-188",
+        "n-189",
+        "n-190",
+        "n-191",
+        "n-192",
+        "n-193",
+        "n-194",
+        "n-195",
+        "n-196",
+        "n-197",
+        "n-198",
+        "n-199",
+        "n-200",
+        "n-205",
+        "n-206",
+        "n-207",
+        "n-208",
+        "n-209"
+      ]
+    },
+    {
+      "id": "layer-admin",
+      "name": "管理后台 (Vue 3)",
+      "description": "Vue 3 管理后台 — 题库管理、知识库索引、面试记录查看、用户管理、岗位模板配置",
+      "nodeIds": [
+        "n-10",
+        "n-11",
+        "n-12",
+        "n-13",
+        "n-14",
+        "n-15",
+        "n-16",
+        "n-17",
+        "n-18",
+        "n-19",
+        "n-20",
+        "n-21",
+        "n-22",
+        "n-23",
+        "n-24",
+        "n-25",
+        "n-26",
+        "n-27",
+        "n-28",
+        "n-29",
+        "n-30",
+        "n-31",
+        "n-210",
+        "n-211",
+        "n-212",
+        "n-213",
+        "n-214"
+      ]
+    },
+    {
+      "id": "layer-api-gateway",
+      "name": "API 网关层 (FastAPI)",
+      "description": "路由注册中心、全局异常处理、CORS 中间件、API 文档分离（client/backoffice）",
+      "nodeIds": [
+        "n-65",
+        "n-66",
+        "n-67",
+        "n-68",
+        "n-78",
+        "n-79",
+        "n-92",
+        "n-93",
+        "n-94",
+        "n-119",
+        "n-157"
+      ]
+    },
+    {
+      "id": "layer-client-api",
+      "name": "客户端 API",
+      "description": "面向面试候选人的 REST API：面试会话、简历上传、用户认证",
+      "nodeIds": [
+        "n-49",
+        "n-50",
+        "n-51",
+        "n-52",
+        "n-53",
+        "n-54",
+        "n-55",
+        "n-56",
+        "n-57",
+        "n-58",
+        "n-59"
+      ]
+    },
+    {
+      "id": "layer-backoffice-api",
+      "name": "后台管理 API",
+      "description": "面向 HR/管理员的 REST API：题库 CRUD、知识库管理、面试数据、用户管理",
+      "nodeIds": [
+        "n-37",
+        "n-38",
+        "n-39",
+        "n-40",
+        "n-41",
+        "n-42",
+        "n-43",
+        "n-44",
+        "n-45",
+        "n-46",
+        "n-47",
+        "n-48"
+      ]
+    },
+    {
+      "id": "layer-business",
+      "name": "业务服务层",
+      "description": "核心业务逻辑：AI 面试编排、RAG 出题、简历解析、岗位匹配、知识库索引、邮件服务",
+      "nodeIds": [
+        "n-123",
+        "n-124",
+        "n-125",
+        "n-126",
+        "n-127",
+        "n-128",
+        "n-129",
+        "n-130",
+        "n-131",
+        "n-132",
+        "n-133",
+        "n-134",
+        "n-135",
+        "n-136",
+        "n-137",
+        "n-138",
+        "n-139",
+        "n-140",
+        "n-141",
+        "n-142",
+        "n-143",
+        "n-144",
+        "n-145",
+        "n-146",
+        "n-147",
+        "n-215",
+        "n-216",
+        "n-217",
+        "n-218",
+        "n-219",
+        "n-220",
+        "n-221",
+        "n-222",
+        "n-223",
+        "n-224",
+        "n-225",
+        "n-226",
+        "n-227",
+        "n-228",
+        "n-229",
+        "n-230",
+        "n-231"
+      ]
+    },
+    {
+      "id": "layer-data-models",
+      "name": "数据模型层",
+      "description": "SQLAlchemy ORM 模型：User、Interview、Resume、KnowledgeDocument、KnowledgeChunk",
+      "nodeIds": [
+        "n-80",
+        "n-81",
+        "n-82",
+        "n-83",
+        "n-84",
+        "n-85",
+        "n-86",
+        "n-87",
+        "n-88",
+        "n-89",
+        "n-90",
+        "n-91",
+        "n-232",
+        "n-233",
+        "n-234",
+        "n-235",
+        "n-236",
+        "n-237"
+      ]
+    },
+    {
+      "id": "layer-infrastructure",
+      "name": "基础设施层",
+      "description": "PostgreSQL+pgvector、Redis、Celery、JWT 认证、S3 存储、邮件、日志、定时任务",
+      "nodeIds": [
+        "n-61",
+        "n-62",
+        "n-63",
+        "n-64",
+        "n-69",
+        "n-70",
+        "n-71",
+        "n-72",
+        "n-73",
+        "n-74",
+        "n-75",
+        "n-76",
+        "n-77",
+        "n-95",
+        "n-96",
+        "n-97",
+        "n-98",
+        "n-99",
+        "n-100",
+        "n-101",
+        "n-102",
+        "n-148",
+        "n-149",
+        "n-238",
+        "n-239",
+        "n-240",
+        "n-241",
+        "n-242",
+        "n-243",
+        "n-244",
+        "n-245",
+        "n-246",
+        "n-247",
+        "n-248"
+      ]
+    },
+    {
+      "id": "layer-docs",
+      "name": "项目文档",
+      "description": "部署教程、RAG 实现原理、面试要点、工程化能力说明",
+      "nodeIds": [
+        "n-1",
+        "n-2",
+        "n-3",
+        "n-7",
+        "n-8",
+        "n-9",
+        "n-201",
+        "n-202",
+        "n-203",
+        "n-204"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "项目概览",
+      "description": "AI 智能面试系统 — 基于 RAG+LLM 的全流程在线面试平台。Vue3+FastAPI+PostgreSQL/pgvector+DeepSeek。",
+      "nodeIds": []
+    },
+    {
+      "order": 2,
+      "title": "API 网关层",
+      "description": "FastAPI 应用生命周期管理、双 API 文档系统（client/backoffice）、全局异常处理和 CORS 中间件。",
+      "nodeIds": [
+        "n-65",
+        "n-66",
+        "n-67",
+        "n-68",
+        "n-78",
+        "n-79"
+      ]
+    },
+    {
+      "order": 3,
+      "title": "数据模型层",
+      "description": "SQLAlchemy ORM 数据模型：User、Interview、Resume、KnowledgeDocument、KnowledgeChunk(pgvector)、Admin。",
+      "nodeIds": [
+        "n-80",
+        "n-81",
+        "n-82",
+        "n-83",
+        "n-84",
+        "n-85",
+        "n-86",
+        "n-87"
+      ]
+    },
+    {
+      "order": 4,
+      "title": "业务服务层 — RAG 出题",
+      "description": "面试出题核心链路：简历解析→构造检索query→pgvector向量召回→LLM选题/微调/补全。三级兜底保证题目质量。",
+      "nodeIds": [
+        "n-123",
+        "n-125",
+        "n-126"
+      ]
+    },
+    {
+      "order": 5,
+      "title": "业务服务层 — AI 面试",
+      "description": "DeepSeek LLM 一对一面试模拟：开始面试→逐题问答(SSE流式)→AI实时评估→生成多维度报告。",
+      "nodeIds": [
+        "n-124"
+      ]
+    },
+    {
+      "order": 6,
+      "title": "业务服务层 — 知识库 RAG",
+      "description": "文档上传→LangChain分块(chunk_size=500/overlap=50)→DashScope Embedding(1024维)→pgvector存储→向量检索QA。",
+      "nodeIds": [
+        "n-127",
+        "n-128"
+      ]
+    },
+    {
+      "order": 7,
+      "title": "用户前端 (Vue 3)",
+      "description": "面试候选人端：简历上传→AI解析→开始面试→实时对话→查看评估报告→岗位匹配分析。",
+      "nodeIds": [
+        "n-179",
+        "n-180",
+        "n-181",
+        "n-182",
+        "n-183",
+        "n-184"
+      ]
+    },
+    {
+      "order": 8,
+      "title": "管理后台 (Vue 3)",
+      "description": "HR/管理员端：题库管理(CRUD+批量导入)→知识库索引→面试数据查看→用户管理→岗位模板配置。",
+      "nodeIds": [
+        "n-10",
+        "n-11",
+        "n-12",
+        "n-13",
+        "n-14",
+        "n-15"
+      ]
+    },
+    {
+      "order": 9,
+      "title": "基础设施层",
+      "description": "PostgreSQL+pgvector、Redis缓存/消息代理、Celery异步任务队列、JWT双令牌认证、AWS S3存储、Brevo邮件、结构化日志。",
+      "nodeIds": [
+        "n-61",
+        "n-62",
+        "n-63",
+        "n-64",
+        "n-69",
+        "n-70",
+        "n-71",
+        "n-72"
+      ]
+    },
+    {
+      "order": 10,
+      "title": "外部服务依赖",
+      "description": "DeepSeek(LLM推理)、DashScope(Embedding向量化)、PostgreSQL+pgvector(向量数据库)、Redis(缓存/消息)、AWS S3(文件存储)、Brevo(邮件)。",
+      "nodeIds": [
+        "n-243",
+        "n-244",
+        "n-245",
+        "n-246",
+        "n-247",
+        "n-248"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "20260707-224101-c87865",
+  "created_at": "2026-07-07T14:41:01.759252+00:00",
+  "workspace_root": "G:\\ai-interview-agent",
+  "history": [
+    {
+      "role": "user",
+      "content": "\u8bf7\u4f60\u5e2e\u6211\u5ba1\u67e5\u4e00\u4e0b\u8be5\u9879\u76ee\u7684\u4e00\u4e9b\u8fb9\u754c\u95ee\u9898",
+      "created_at": "2026-07-07T14:41:41.624176+00:00"
+    }
+  ],
+  "memory": {
+    "working": {
+      "task_summary": "\u8bf7\u4f60\u5e2e\u6211\u5ba1\u67e5\u4e00\u4e0b\u8be5\u9879\u76ee\u7684\u4e00\u4e9b\u8fb9\u754c\u95ee\u9898",
+      "recent_files": []
+    },
+    "episodic_notes": [],
+    "file_summaries": {},
+    "task": "\u8bf7\u4f60\u5e2e\u6211\u5ba1\u67e5\u4e00\u4e0b\u8be5\u9879\u76ee\u7684\u4e00\u4e9b\u8fb9\u754c\u95ee\u9898",
+    "files": [],
+    "notes": [],
+    "next_note_index": 0,
+    "durable_topics": []
+  },
+  "checkpoints": {
+    "current_id": "",
+    "items": {}
+  },
+  "runtime_identity": {
+    "session_id": "20260707-224101-c87865",
+    "cwd": "G:\\ai-interview-agent",
+    "model": "deepseek-v4-pro",
+    "model_client": "AnthropicCompatibleModelClient",
+    "approval_policy": "ask",
+    "read_only": false,
+    "max_steps": 6,
+    "max_new_tokens": 512,
+    "feature_flags": {
+      "memory": true,
+      "relevant_memory": true,
+      "context_reduction": true,
+      "prompt_cache": true
+    },
+    "shell_env_allowlist": [
+      "HOME",
+      "LANG",
+      "LC_ALL",
+      "LC_CTYPE",
+      "LOGNAME",
+      "PATH",
+      "PWD",
+      "SHELL",
+      "TERM",
+      "TMPDIR",
+      "TMP",
+      "TEMP",
+      "USER"
+    ],
+    "workspace_fingerprint": "c468f255a4bbf35d7a9c70c1716b35df1030c7b39f63ab027ae5c2367aa5c44d",
+    "tool_signature": "4426765ffaaf28349778456b4696f3dae2f5ff87eb4b74ad4e8c4e86ee0437fb"
+  },
+  "resume_state": {
+    "status": "no-checkpoint",
+    "stale_paths": [],
+    "runtime_identity_mismatch_fields": [],
+    "stale_summary_invalidations": 0
+  }
+}

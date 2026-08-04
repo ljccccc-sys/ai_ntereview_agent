@@ -18,7 +18,14 @@ from app.schemas.backoffice.question_bank import (
     QuestionBankTestRetrieve,
     QuestionBankResponse,
     QuestionBankRetrievedItem,
+    QuestionBankCheckDuplicateRequest,
+    QuestionBankDedupExecuteRequest,
 )
+from app.schemas.backoffice.question_feedback import (
+    QuestionFeedbackReview,
+    QuestionFeedbackApply,
+)
+from app.services.backoffice.question_feedback_service import QuestionFeedbackService
 from app.services.backoffice.question_bank_service import QuestionBankService
 
 logger = logging.getLogger(__name__)
@@ -81,9 +88,20 @@ async def create_question(
     db: AsyncSession = Depends(get_db),
     current_admin: Admin = Depends(get_current_admin),
 ):
-    """新增题目（保存后自动向量化）"""
+    """新增题目（自动去重检查）"""
     data = payload.model_dump()
     data["created_by"] = current_admin.id
+
+    dedup_result = await QuestionBankService.check_duplicates(db, [data], use_semantic=False)
+    if dedup_result["skipped_count"] > 0:
+        dup = dedup_result["skipped_items"][0]
+        return ApiResponse.failed(
+            message=f"题目已存在（重复原因: {dup['reason']}），请勿重复添加",
+            body_code=2001,
+            http_code=409,
+            data=dup,
+        )
+
     q = await QuestionBankService.create(db, data)
     return ApiResponse.success(_to_response(q), message="创建成功")
 
@@ -98,6 +116,116 @@ async def get_question_stats(
     """题库统计（总数、按分类/难度分布、热门题）"""
     stats = await QuestionBankService.get_stats(db)
     return ApiResponse.success(stats)
+
+
+# ── 去重端点 ──────────────────────────────────────────────────────────
+
+@router.post("/dedup-scan")
+async def dedup_scan(
+    db: AsyncSession = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+):
+    """全量扫描题库，返回所有重复分组"""
+    groups = await QuestionBankService.scan_duplicate_groups(db)
+    total_dup = sum(len(g["items"]) - 1 for g in groups)
+    return ApiResponse.success({
+        "total_groups": len(groups),
+        "total_duplicate_count": total_dup,
+        "groups": groups,
+    })
+
+
+@router.post("/dedup-execute")
+async def dedup_execute(
+    payload: QuestionBankDedupExecuteRequest,
+    db: AsyncSession = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+):
+    """执行去重（软删除标记为重复的题目）"""
+    decisions = [g.model_dump() for g in payload.groups]
+    result = await QuestionBankService.execute_dedup(db, decisions)
+    return ApiResponse.success(
+        result,
+        message=f"已处理 {result['groups_processed']} 组，共移除 {result['total_removed']} 条重复题目",
+    )
+
+
+@router.post("/check-duplicate")
+async def check_duplicate(
+    payload: QuestionBankCheckDuplicateRequest,
+    db: AsyncSession = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+):
+    """检查单道题目是否与题库重复"""
+    result = await QuestionBankService.check_duplicates(
+        db,
+        [{"question": payload.question}],
+        use_semantic=False,
+    )
+    return ApiResponse.success({
+        "is_duplicate": result["skipped_count"] > 0,
+        "duplicates": result["skipped_items"],
+    })
+
+
+# ── 题目反馈审核 ─────────────────────────────────────────────────────
+
+@router.get("/feedback")
+async def list_feedback(
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    status: Optional[str] = Query(None),
+    db: AsyncSession = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+):
+    """反馈列表（分页 + 状态筛选）"""
+    result = await QuestionFeedbackService.get_list(db, page=page, size=per_page, status=status)
+    return ApiResponse.success(result)
+
+
+@router.get("/feedback/{feedback_id}")
+async def get_feedback(
+    feedback_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+):
+    """反馈详情"""
+    fb = await QuestionFeedbackService.get_by_id(db, feedback_id)
+    if not fb:
+        return ApiResponse.failed("反馈不存在", body_code=404, http_code=404)
+    return ApiResponse.success(fb)
+
+
+@router.patch("/feedback/{feedback_id}/review")
+async def review_feedback(
+    feedback_id: int,
+    payload: QuestionFeedbackReview,
+    db: AsyncSession = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+):
+    """审核反馈（标记状态 + 备注）"""
+    ok = await QuestionFeedbackService.review(
+        db, feedback_id, current_admin.id, payload.status, payload.admin_notes
+    )
+    if not ok:
+        return ApiResponse.failed("反馈不存在", body_code=404, http_code=404)
+    return ApiResponse.success(message="审核完成")
+
+
+@router.post("/feedback/{feedback_id}/apply")
+async def apply_feedback(
+    feedback_id: int,
+    payload: QuestionFeedbackApply,
+    db: AsyncSession = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+):
+    """应用反馈到题库（修改题目）"""
+    ok = await QuestionFeedbackService.apply_and_fix(
+        db, feedback_id, current_admin.id, payload.model_dump(exclude_unset=True)
+    )
+    if not ok:
+        return ApiResponse.failed("反馈不存在或未关联题库题目", body_code=400)
+    return ApiResponse.success(message="题目已更新，反馈已标记为已解决")
 
 
 @router.get("/{question_id}")
@@ -170,29 +298,35 @@ async def batch_import_questions(
     current_admin: Admin = Depends(get_current_admin),
 ):
     """
-    批量导入题目。先全部入库（embedding=NULL），再后台异步向量化。
+    批量导入题目（自动去重，跳过重复题），再后台异步向量化。
     """
     from app.models.question_bank import QuestionBank
 
+    # 去重检查
+    items_data = [item.model_dump() for item in payload.items]
+    dedup_result = await QuestionBankService.check_duplicates(db, items_data, use_semantic=False)
+
+    # 仅插入非重复项
     inserted_ids = []
-    for item in payload.items:
-        q = QuestionBank(
-            **item.model_dump(),
-            created_by=current_admin.id,
-        )
+    for item_data in dedup_result["to_insert"]:
+        item_data["created_by"] = current_admin.id
+        q = QuestionBank(**item_data)
         db.add(q)
         await db.flush()
         inserted_ids.append(q.id)
     await db.commit()
 
-    # 后台批量向量化（走 Celery，避免阻塞请求）
-    from app.schedule.jobs.knowledge_tasks import batch_embed_questions_task
-    batch_embed_questions_task.delay(inserted_ids)
+    # 后台向量化
+    if inserted_ids:
+        from app.schedule.jobs.knowledge_tasks import batch_embed_questions_task
+        batch_embed_questions_task.delay(inserted_ids)
 
-    return ApiResponse.success(
-        {"inserted_count": len(inserted_ids), "ids": inserted_ids},
-        message=f"已导入 {len(inserted_ids)} 题，向量化任务已提交",
-    )
+    return ApiResponse.success({
+        "inserted_count": len(inserted_ids),
+        "skipped_count": dedup_result["skipped_count"],
+        "ids": inserted_ids,
+        "skipped_items": dedup_result["skipped_items"],
+    }, message=f"导入 {len(inserted_ids)} 题，跳过 {dedup_result['skipped_count']} 条重复题")
 
 
 # ── 8. 全量重建 ────────────────────────────────────────────────────────

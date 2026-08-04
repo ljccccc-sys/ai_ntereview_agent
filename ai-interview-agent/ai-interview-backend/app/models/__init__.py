@@ -8,10 +8,11 @@ from .interview_message import InterviewMessage
 from .knowledge import KnowledgeDocument, KnowledgeChunk
 from .question_bank import QuestionBank
 from .position_template import PositionTemplate
+from .question_feedback import QuestionFeedback
 
 __all__ = [
     "User", "Token", "Admin", "WaitingList",
     "Resume", "Interview", "InterviewMessage",
     "KnowledgeDocument", "KnowledgeChunk", "QuestionBank",
-    "PositionTemplate",
+    "PositionTemplate", "QuestionFeedback",
 ]

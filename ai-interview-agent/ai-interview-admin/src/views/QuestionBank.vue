@@ -7,6 +7,9 @@
         <router-link to="/question-bank/import"><button class="btn-secondary">📥 批量导入</button></router-link>
         <button class="btn-secondary" @click="reindexAll">🔄 全量重建</button>
         <button class="btn-primary" @click="openCreate">+ 新增题目</button>
+        <button class="btn-warning" @click="dedupScan" :disabled="dedupScanning">
+          {{ dedupScanning ? '扫描中...' : '🔍 去重扫描' }}
+        </button>
       </div>
     </div>
 
@@ -113,6 +116,59 @@
       </div>
     </div>
 
+    <!-- 去重扫描弹窗 -->
+    <div v-if="showDedupModal" class="modal-mask" @click.self="showDedupModal = false">
+      <div class="modal" style="width:800px">
+        <div class="modal-header">
+          <h2>🔍 去重扫描结果</h2>
+          <button class="close-btn" @click="showDedupModal = false">×</button>
+        </div>
+        <div class="modal-body">
+          <div v-if="!dedupGroups.length" style="text-align:center;padding:40px 0;color:#6b7280">
+            未发现重复题目
+          </div>
+          <div v-else>
+            <div class="dedup-summary">
+              共发现 <b>{{ dedupStats?.total_groups || 0 }}</b> 组重复，
+              涉及 <b>{{ dedupStats?.total_duplicate_count || 0 }}</b> 条重复题目
+            </div>
+            <div v-for="g in dedupGroups" :key="g.group_id" class="dedup-group">
+              <div class="group-header">
+                <span :class="['badge', g.match_type === 'exact' ? 'badge-blue' : 'badge-yellow']">
+                  {{ g.match_type === 'exact' ? '精确匹配' : '语义相似' }}
+                </span>
+                <span class="group-count">{{ g.items.length }} 题</span>
+              </div>
+              <div v-for="item in g.items" :key="item.id"
+                   :class="['dedup-item', item.id === g.keep_suggestion_id ? 'keep' : 'remove']">
+                <div class="item-status">
+                  <span v-if="item.id === g.keep_suggestion_id" class="tag-keep">保留</span>
+                  <span v-else class="tag-remove">移除</span>
+                </div>
+                <div class="item-content">
+                  <div class="item-title">{{ item.question }}</div>
+                  <div class="item-meta">
+                    <span>{{ item.category }}</span>
+                    <span>{{ item.difficulty }}</span>
+                    <span>使用 {{ item.use_count }} 次</span>
+                    <span v-if="item.similarity !== undefined && item.similarity !== null" :style="{ color: item.similarity >= 0.95 ? '#dc2626' : '#d97706' }">
+                      相似度 {{ (item.similarity * 100).toFixed(0) }}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" @click="showDedupModal = false">关闭</button>
+          <button v-if="dedupGroups.length" class="btn-primary" @click="executeDedup" :disabled="dedupExecuting">
+            {{ dedupExecuting ? '执行中...' : '执行去重' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- 创建/编辑弹窗 -->
     <div v-if="showModal" class="modal-mask" @click.self="closeModal">
       <div class="modal">
@@ -187,6 +243,12 @@ const saving = ref(false)
 const form = reactive({ category: 'technical', position_tag: '', difficulty: 'medium', question: '', reference_answer: '' })
 const keyPointsText = ref('')
 const tagsText = ref('')
+
+const dedupScanning = ref(false)
+const dedupExecuting = ref(false)
+const showDedupModal = ref(false)
+const dedupGroups = ref([])
+const dedupStats = ref(null)
 
 let searchTimer = null
 function debouncedSearch() {
@@ -285,6 +347,36 @@ async function reindexAll() {
   } catch (e) { alert(e.message) }
 }
 
+async function dedupScan() {
+  dedupScanning.value = true
+  try {
+    const result = await questionBankApi.dedupScan()
+    dedupGroups.value = result.groups || []
+    dedupStats.value = { total_groups: result.total_groups, total_duplicate_count: result.total_duplicate_count }
+    showDedupModal.value = true
+  } catch (e) { alert('扫描失败: ' + e.message) }
+  finally { dedupScanning.value = false }
+}
+
+async function executeDedup() {
+  if (!dedupStats.value) return
+  if (!confirm(`确认执行去重？将移除 ${dedupStats.value.total_duplicate_count} 条重复题目（禁用+打标签）`)) return
+  dedupExecuting.value = true
+  try {
+    const decisions = dedupGroups.value.map(g => ({
+      keep_id: g.keep_suggestion_id,
+      remove_ids: g.remove_suggestion_ids
+    }))
+    const result = await questionBankApi.dedupExecute(decisions)
+    alert(`去重完成：处理 ${result.groups_processed} 组，移除 ${result.total_removed} 条重复题目`)
+    showDedupModal.value = false
+    filter.is_active = 'true'
+    await reload()
+    await loadStats()
+  } catch (e) { alert('执行失败: ' + e.message) }
+  finally { dedupExecuting.value = false }
+}
+
 onMounted(() => { reload(); loadStats() })
 </script>
 
@@ -324,4 +416,23 @@ td button + button { margin-left: 4px; }
   width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none; resize: vertical;
 }
 .form-item input:focus, .form-item textarea:focus, .form-item select:focus { border-color: #4f46e5; }
+
+.btn-warning { background: #f59e0b; color: white; padding: 8px 14px; }
+.btn-warning:hover { background: #d97706; }
+.btn-warning:disabled { background: #fcd34d; cursor: not-allowed; }
+
+.dedup-summary { background: #fef3c7; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; color: #92400e; }
+.dedup-group { border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 14px; overflow: hidden; }
+.group-header { background: #f9fafb; padding: 10px 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #e5e7eb; }
+.group-count { font-size: 13px; color: #6b7280; }
+.dedup-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-bottom: 1px solid #f3f4f6; }
+.dedup-item:last-child { border-bottom: none; }
+.dedup-item.keep { background: #f0fdf4; }
+.dedup-item.remove { background: #fef2f2; }
+.item-status { flex-shrink: 0; padding-top: 2px; }
+.tag-keep { background: #16a34a; color: white; font-size: 11px; padding: 2px 8px; border-radius: 3px; }
+.tag-remove { background: #dc2626; color: white; font-size: 11px; padding: 2px 8px; border-radius: 3px; }
+.item-content { flex: 1; min-width: 0; }
+.item-title { font-size: 14px; color: #1f2937; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-meta { font-size: 12px; color: #9ca3af; display: flex; gap: 10px; }
 </style>

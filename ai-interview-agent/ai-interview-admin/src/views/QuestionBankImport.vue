@@ -29,8 +29,20 @@
       </div>
 
       <div v-if="result" class="result-box">
-        <span class="badge badge-green">导入成功</span>
-        <span>共 {{ result.inserted_count }} 条，向量化任务已提交</span>
+        <div v-if="result.inserted_count > 0" class="result-ok">
+          <span class="badge badge-green">导入成功</span>
+          <span>共 {{ result.inserted_count }} 条，向量化任务已提交</span>
+        </div>
+        <div v-if="result.skipped_count > 0" class="result-skipped">
+          <span class="badge badge-yellow">已跳过</span>
+          <span>{{ result.skipped_count }} 条重复题目已自动过滤</span>
+        </div>
+        <div v-if="result.skipped_items?.length" class="skipped-list">
+          <div v-for="(item, idx) in result.skipped_items" :key="idx" class="skipped-item">
+            <span class="reason">{{ { exact_match: '精确匹配', internal_duplicate: '批内重复', semantic_similarity: '语义相似' }[item.reason] || item.reason }}</span>
+            <span class="text">{{ item.question }}</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -114,5 +126,12 @@ async function submit() {
 .form-item textarea:focus { border-color: #4f46e5; outline: none; }
 
 .actions { display: flex; gap: 8px; margin-top: 14px; }
-.result-box { margin-top: 16px; padding: 12px 16px; background: #f0fdf4; border-radius: 6px; display: flex; align-items: center; gap: 10px; }
+.result-box { margin-top: 16px; padding: 12px 16px; background: #f0fdf4; border-radius: 6px; }
+.result-ok { display: flex; align-items: center; gap: 10px; }
+.result-skipped { margin-top: 8px; display: flex; align-items: center; gap: 10px; }
+.skipped-list { margin-top: 8px; font-size: 12px; }
+.skipped-item { padding: 4px 0; border-bottom: 1px solid #fef3c7; display: flex; gap: 8px; }
+.skipped-item .reason { font-weight: 600; white-space: nowrap; color: #92400e; }
+.skipped-item .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #6b7280; }
+.badge-yellow { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
 </style>

@@ -101,6 +101,7 @@
     <!-- 输入区域 -->
     <div class="input-area" v-if="!preparing && !finished">
       <textarea v-model="answer" placeholder="输入你的回答..." @keydown.enter.exact.prevent="handleSubmit" @keydown.shift.enter.exact="null" :disabled="thinking" rows="3"></textarea>
+      <button class="btn-report" @click="openCurrentFeedback">质疑此题</button>
       <button class="btn-primary" @click="handleSubmit" :disabled="!answer.trim() || thinking">
         {{ thinking ? '评估中...' : '发送 (Enter)' }}
       </button>
@@ -113,14 +114,43 @@
         查看评估报告
       </router-link>
     </div>
+
+    <!-- 反馈弹窗 -->
+    <div v-if="showFeedbackModal" class="modal-mask" @click.self="showFeedbackModal = false">
+      <div class="feedback-modal">
+        <div class="modal-header">
+          <h3>质疑题目</h3>
+          <button class="close-btn" @click="showFeedbackModal = false">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="fb-question">{{ feedbackTarget?.content?.substring(0, 100) }}...</p>
+          <label>问题类型</label>
+          <select v-model="feedbackForm.type">
+            <option value="question_error">题目有误</option>
+            <option value="answer_error">答案有误</option>
+            <option value="difficulty_wrong">难度不匹配</option>
+            <option value="category_wrong">分类不对</option>
+            <option value="other">其他</option>
+          </select>
+          <label style="margin-top:12px">详细意见</label>
+          <textarea v-model="feedbackForm.content" rows="4" placeholder="请描述题目存在什么问题..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" @click="showFeedbackModal = false">取消</button>
+          <button class="btn-primary" @click="submitFeedback" :disabled="feedbackSubmitting">
+            {{ feedbackSubmitting ? '提交中...' : '提交反馈' }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, reactive, computed, onMounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
-import { submitAnswerStream, getMessages } from '../api/interview'
+import { submitAnswerStream, getMessages, submitQuestionFeedback } from '../api/interview'
 
 const route = useRoute()
 const authStore = useAuthStore()
@@ -132,7 +162,14 @@ const thinking = ref(false)
 const finished = ref(false)
 const currentIndex = ref(0)
 const totalQuestions = ref(5)
+const questionsData = ref([])
 const chatArea = ref(null)
+
+// 反馈相关
+const showFeedbackModal = ref(false)
+const feedbackTarget = ref(null)
+const feedbackSubmitting = ref(false)
+const feedbackForm = reactive({ type: 'question_error', content: '' })
 const streamingText = ref('')
 
 // 准备动画
@@ -261,6 +298,30 @@ async function handleSubmit() {
     thinking.value = false
   }
 }
+
+function openCurrentFeedback() {
+  const lastQ = [...messages.value].reverse().find(m => m.role === 'interviewer')
+  if (!lastQ) { alert('暂无题目可质疑'); return }
+  feedbackTarget.value = lastQ
+  feedbackForm.type = 'question_error'
+  feedbackForm.content = ''
+  showFeedbackModal.value = true
+}
+
+async function submitFeedback() {
+  if (!feedbackForm.content.trim() || !feedbackTarget.value) return
+  feedbackSubmitting.value = true
+  try {
+    await submitQuestionFeedback(interviewId, {
+      question_text: feedbackTarget.value.content,
+      feedback_type: feedbackForm.type,
+      content: feedbackForm.content,
+    })
+    alert('反馈已提交，感谢你的意见！')
+    showFeedbackModal.value = false
+  } catch (e) { alert('提交失败: ' + e.message) }
+  finally { feedbackSubmitting.value = false }
+}
 </script>
 
 <style scoped>
@@ -336,4 +397,21 @@ async function handleSubmit() {
 .input-area textarea { flex: 1; resize: none; font-family: inherit; }
 .input-area.finished { justify-content: center; align-items: center; padding: 24px; gap: 16px; }
 .input-area.finished p { font-size: 18px; font-weight: 600; }
+
+/* 反馈按钮 */
+.btn-report { background: transparent; border: 1px solid #e5e7eb; color: #9ca3af; font-size: 12px; cursor: pointer; padding: 6px 14px; border-radius: 6px; }
+.btn-report:hover { color: #dc2626; border-color: #fca5a5; background: #fef2f2; }
+
+/* 反馈弹窗 */
+.modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.feedback-modal { background: white; border-radius: 10px; width: 480px; max-width: 92vw; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid #f3f4f6; }
+.modal-header h3 { font-size: 16px; font-weight: 600; margin: 0; }
+.close-btn { background: transparent; border: none; font-size: 22px; cursor: pointer; color: #9ca3af; }
+.modal-body { padding: 20px; }
+.fb-question { font-size: 13px; color: #6b7280; background: #f9fafb; padding: 10px; border-radius: 6px; margin-bottom: 14px; }
+.modal-body label { display: block; font-size: 13px; color: #374151; margin-bottom: 6px; font-weight: 500; }
+.modal-body select, .modal-body textarea { width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none; resize: vertical; }
+.modal-body select:focus, .modal-body textarea:focus { border-color: #4f46e5; }
+.modal-footer { padding: 14px 20px; border-top: 1px solid #f3f4f6; display: flex; justify-content: flex-end; gap: 8px; }
 </style>

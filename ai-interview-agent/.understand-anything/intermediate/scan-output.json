@@ -1,0 +1,1259 @@
+{
+  "scriptCompleted": true,
+  "files": [
+    {
+      "path": "部署教程.md",
+      "language": "markdown",
+      "sizeLines": 670,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "工程化能力.md",
+      "language": "markdown",
+      "sizeLines": 206,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "面试要点.md",
+      "language": "markdown",
+      "sizeLines": 382,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "题库和知识库文档（用于后台上传）/说明.txt",
+      "language": "txt",
+      "sizeLines": 4,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "题库和知识库文档（用于后台上传）/python_ai_application_questions_20.json",
+      "language": "json",
+      "sizeLines": 182,
+      "fileCategory": "config"
+    },
+    {
+      "path": "题库和知识库文档（用于后台上传）/python_backend_questions_20.json",
+      "language": "json",
+      "sizeLines": 182,
+      "fileCategory": "config"
+    },
+    {
+      "path": "题库和知识库文档（用于后台上传）/Python知识库文档.md",
+      "language": "markdown",
+      "sizeLines": 121,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "项目深度解读与面试问答.md",
+      "language": "markdown",
+      "sizeLines": 632,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "项目RAG实现原理.md",
+      "language": "markdown",
+      "sizeLines": 613,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "ai-interview-admin/index.html",
+      "language": "html",
+      "sizeLines": 12,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "ai-interview-admin/package.json",
+      "language": "json",
+      "sizeLines": 21,
+      "fileCategory": "config"
+    },
+    {
+      "path": "ai-interview-admin/src/api/index.js",
+      "language": "javascript",
+      "sizeLines": 56,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/src/api/request.js",
+      "language": "javascript",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/src/App.vue",
+      "language": "vue",
+      "sizeLines": 184,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/src/main.js",
+      "language": "javascript",
+      "sizeLines": 10,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/src/router/index.js",
+      "language": "javascript",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/src/stores/auth.js",
+      "language": "javascript",
+      "sizeLines": 25,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/src/style.css",
+      "language": "css",
+      "sizeLines": 21,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "ai-interview-admin/src/views/Dashboard.vue",
+      "language": "vue",
+      "sizeLines": 63,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/src/views/InterviewDetail.vue",
+      "language": "vue",
+      "sizeLines": 87,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/src/views/Interviews.vue",
+      "language": "vue",
+      "sizeLines": 96,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/src/views/Knowledge.vue",
+      "language": "vue",
+      "sizeLines": 265,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/src/views/KnowledgeDetail.vue",
+      "language": "vue",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/src/views/KnowledgeTest.vue",
+      "language": "vue",
+      "sizeLines": 103,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/src/views/Login.vue",
+      "language": "vue",
+      "sizeLines": 60,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/src/views/PositionTemplate.vue",
+      "language": "vue",
+      "sizeLines": 330,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/src/views/QuestionBank.vue",
+      "language": "vue",
+      "sizeLines": 327,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/src/views/QuestionBankImport.vue",
+      "language": "vue",
+      "sizeLines": 118,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/src/views/QuestionBankTest.vue",
+      "language": "vue",
+      "sizeLines": 131,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/src/views/Users.vue",
+      "language": "vue",
+      "sizeLines": 86,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-admin/vite.config.js",
+      "language": "javascript",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/.dockerignore",
+      "language": "unknown",
+      "sizeLines": 53,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "ai-interview-backend/.env",
+      "language": "config",
+      "sizeLines": 85,
+      "fileCategory": "config"
+    },
+    {
+      "path": "ai-interview-backend/.env.example",
+      "language": "config",
+      "sizeLines": 85,
+      "fileCategory": "config"
+    },
+    {
+      "path": "ai-interview-backend/alembic.ini",
+      "language": "config",
+      "sizeLines": 82,
+      "fileCategory": "config"
+    },
+    {
+      "path": "ai-interview-backend/app/api/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/backoffice/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/backoffice/deps.py",
+      "language": "python",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/backoffice/v1/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/backoffice/v1/admin.py",
+      "language": "python",
+      "sizeLines": 207,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/backoffice/v1/auth.py",
+      "language": "python",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/backoffice/v1/aws.py",
+      "language": "python",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/backoffice/v1/interviews.py",
+      "language": "python",
+      "sizeLines": 111,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/backoffice/v1/knowledge.py",
+      "language": "python",
+      "sizeLines": 289,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/backoffice/v1/position_template.py",
+      "language": "python",
+      "sizeLines": 138,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/backoffice/v1/question_bank.py",
+      "language": "python",
+      "sizeLines": 234,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/backoffice/v1/users.py",
+      "language": "python",
+      "sizeLines": 94,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/backoffice/v1/waiting_list.py",
+      "language": "python",
+      "sizeLines": 64,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/client/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/client/deps.py",
+      "language": "python",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/client/v1/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/client/v1/auth.py",
+      "language": "python",
+      "sizeLines": 227,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/client/v1/aws.py",
+      "language": "python",
+      "sizeLines": 25,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/client/v1/config.py",
+      "language": "python",
+      "sizeLines": 62,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/client/v1/demo.py",
+      "language": "python",
+      "sizeLines": 15,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/client/v1/interview.py",
+      "language": "python",
+      "sizeLines": 144,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/client/v1/position_agent.py",
+      "language": "python",
+      "sizeLines": 102,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/client/v1/resume.py",
+      "language": "python",
+      "sizeLines": 58,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/client/v1/waiting_list.py",
+      "language": "python",
+      "sizeLines": 66,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/api/docs_export.py",
+      "language": "python",
+      "sizeLines": 91,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/common/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/common/language.py",
+      "language": "python",
+      "sizeLines": 52,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/common/log_consumer.py",
+      "language": "python",
+      "sizeLines": 76,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/common/release.py",
+      "language": "python",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/configs/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/configs/backoffice_swagger_config.py",
+      "language": "python",
+      "sizeLines": 151,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/configs/client_swagger_config.py",
+      "language": "python",
+      "sizeLines": 188,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/configs/docs_apps.py",
+      "language": "python",
+      "sizeLines": 167,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/core/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/core/celery_app.py",
+      "language": "python",
+      "sizeLines": 47,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/core/config.py",
+      "language": "python",
+      "sizeLines": 118,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/core/log_config.py",
+      "language": "python",
+      "sizeLines": 291,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/core/security.py",
+      "language": "python",
+      "sizeLines": 71,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/db/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/db/base.py",
+      "language": "python",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/db/models.py",
+      "language": "python",
+      "sizeLines": 3,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/db/session.py",
+      "language": "python",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/exceptions/db_exceptions.py",
+      "language": "python",
+      "sizeLines": 53,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/exceptions/http_exceptions.py",
+      "language": "python",
+      "sizeLines": 61,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/models/__init__.py",
+      "language": "python",
+      "sizeLines": 16,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/models/admin.py",
+      "language": "python",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/models/base.py",
+      "language": "python",
+      "sizeLines": 10,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/models/interview_message.py",
+      "language": "python",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/models/interview.py",
+      "language": "python",
+      "sizeLines": 25,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/models/knowledge.py",
+      "language": "python",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/models/position_template.py",
+      "language": "python",
+      "sizeLines": 28,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/models/question_bank.py",
+      "language": "python",
+      "sizeLines": 23,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/models/resume.py",
+      "language": "python",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/models/token.py",
+      "language": "python",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/models/user.py",
+      "language": "python",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/models/waiting_list.py",
+      "language": "python",
+      "sizeLines": 15,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/route/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/route/route.py",
+      "language": "python",
+      "sizeLines": 187,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/route/router_registry.py",
+      "language": "python",
+      "sizeLines": 165,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schedule/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schedule/celery_job.py",
+      "language": "python",
+      "sizeLines": 79,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schedule/job.py",
+      "language": "python",
+      "sizeLines": 22,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schedule/jobs/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schedule/jobs/demo.py",
+      "language": "python",
+      "sizeLines": 42,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schedule/jobs/email_tasks.py",
+      "language": "python",
+      "sizeLines": 116,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schedule/jobs/knowledge_tasks.py",
+      "language": "python",
+      "sizeLines": 62,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schedule/schedule.py",
+      "language": "python",
+      "sizeLines": 137,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/backoffice/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/backoffice/admin.py",
+      "language": "python",
+      "sizeLines": 44,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/backoffice/auth.py",
+      "language": "python",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/backoffice/knowledge.py",
+      "language": "python",
+      "sizeLines": 60,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/backoffice/position_template.py",
+      "language": "python",
+      "sizeLines": 68,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/backoffice/question_bank.py",
+      "language": "python",
+      "sizeLines": 82,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/backoffice/waiting_list.py",
+      "language": "python",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/base.py",
+      "language": "python",
+      "sizeLines": 113,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/client/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/client/auth.py",
+      "language": "python",
+      "sizeLines": 160,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/client/interview.py",
+      "language": "python",
+      "sizeLines": 52,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/client/position_agent.py",
+      "language": "python",
+      "sizeLines": 14,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/client/resume.py",
+      "language": "python",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/client/user.py",
+      "language": "python",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/paginator.py",
+      "language": "python",
+      "sizeLines": 193,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/response.py",
+      "language": "python",
+      "sizeLines": 131,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/schemas/waiting_list.py",
+      "language": "python",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/scripts/__init__.py",
+      "language": "python",
+      "sizeLines": 1,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/scripts/seed_admin.py",
+      "language": "python",
+      "sizeLines": 33,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/backoffice/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/backoffice/admin.py",
+      "language": "python",
+      "sizeLines": 219,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/backoffice/auth.py",
+      "language": "python",
+      "sizeLines": 115,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/backoffice/knowledge_service.py",
+      "language": "python",
+      "sizeLines": 204,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/backoffice/position_template_service.py",
+      "language": "python",
+      "sizeLines": 113,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/backoffice/question_bank_service.py",
+      "language": "python",
+      "sizeLines": 312,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/backoffice/waiting_list.py",
+      "language": "python",
+      "sizeLines": 131,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/client/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/client/ai_service.py",
+      "language": "python",
+      "sizeLines": 477,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/client/auth.py",
+      "language": "python",
+      "sizeLines": 369,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/client/email_templates.py",
+      "language": "python",
+      "sizeLines": 91,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/client/interview_service.py",
+      "language": "python",
+      "sizeLines": 625,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/client/position_agent_service.py",
+      "language": "python",
+      "sizeLines": 202,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/client/position_agent_tools.py",
+      "language": "python",
+      "sizeLines": 320,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/client/redis_verification.py",
+      "language": "python",
+      "sizeLines": 90,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/client/resume_service.py",
+      "language": "python",
+      "sizeLines": 150,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/client/waiting_list.py",
+      "language": "python",
+      "sizeLines": 207,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/common/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/common/email_brevo.py",
+      "language": "python",
+      "sizeLines": 78,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/common/email_smtp.py",
+      "language": "python",
+      "sizeLines": 346,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/common/email.py",
+      "language": "python",
+      "sizeLines": 188,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/common/embedding.py",
+      "language": "python",
+      "sizeLines": 69,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/common/redis.py",
+      "language": "python",
+      "sizeLines": 55,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/services/common/thread_pool.py",
+      "language": "python",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/utils/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/app/utils/utils.py",
+      "language": "python",
+      "sizeLines": 418,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/celery_worker.py",
+      "language": "python",
+      "sizeLines": 4,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/docker-compose-linux-x86_64",
+      "language": "unknown",
+      "sizeLines": 202800,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/docker-compose.dev.yml",
+      "language": "yaml",
+      "sizeLines": 73,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "ai-interview-backend/docker-compose.prod.yml",
+      "language": "yaml",
+      "sizeLines": 78,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "ai-interview-backend/docker-compose.yml",
+      "language": "yaml",
+      "sizeLines": 143,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "ai-interview-backend/Dockerfile",
+      "language": "dockerfile",
+      "sizeLines": 60,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "ai-interview-backend/Dockerfile.dev",
+      "language": "dockerfile",
+      "sizeLines": 58,
+      "fileCategory": "infra"
+    },
+    {
+      "path": "ai-interview-backend/main.py",
+      "language": "python",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/migrations/env.py",
+      "language": "python",
+      "sizeLines": 88,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/migrations/README",
+      "language": "unknown",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/migrations/script.py.mako",
+      "language": "mako",
+      "sizeLines": 28,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/migrations/versions/b4acc268ebc3_add_phone_country_code_field.py",
+      "language": "python",
+      "sizeLines": 32,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/migrations/versions/c7f982abaaf0_add_waiting_list_table.py",
+      "language": "python",
+      "sizeLines": 49,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/migrations/versions/d1e2f3a4b5c6_add_knowledge_base_tables.py",
+      "language": "python",
+      "sizeLines": 115,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/migrations/versions/e2f3a4b5c6d7_add_position_templates.py",
+      "language": "python",
+      "sizeLines": 53,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/migrations/versions/e69999560f4f_init_table.py",
+      "language": "python",
+      "sizeLines": 101,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/migrations/versions/ebf112457011_add_user_registration_fields.py",
+      "language": "python",
+      "sizeLines": 42,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/migrations/versions/f3a4b5c6d7e8_add_resume_interview_tables.py",
+      "language": "python",
+      "sizeLines": 92,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/requirements.txt",
+      "language": "txt",
+      "sizeLines": 72,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "ai-interview-backend/resources/emails/auth/password_reset.html",
+      "language": "html",
+      "sizeLines": 139,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "ai-interview-backend/resources/emails/auth/registration_verification.html",
+      "language": "html",
+      "sizeLines": 121,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "ai-interview-backend/resources/emails/auth/waiting_list_admin_notification.html",
+      "language": "html",
+      "sizeLines": 212,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "ai-interview-backend/resources/emails/auth/waiting_list_verification.html",
+      "language": "html",
+      "sizeLines": 233,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "ai-interview-backend/resources/emails/auth/welcome.html",
+      "language": "html",
+      "sizeLines": 188,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "ai-interview-backend/scripts/create_first_admin.py",
+      "language": "python",
+      "sizeLines": 63,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/scripts/deploy.sh",
+      "language": "shell",
+      "sizeLines": 61,
+      "fileCategory": "script"
+    },
+    {
+      "path": "ai-interview-backend/scripts/seed_position_templates.py",
+      "language": "python",
+      "sizeLines": 168,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/tests/__init__.py",
+      "language": "python",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-backend/tests/test_example.py",
+      "language": "python",
+      "sizeLines": 36,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/index.html",
+      "language": "html",
+      "sizeLines": 12,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "ai-interview-frontend/package.json",
+      "language": "json",
+      "sizeLines": 21,
+      "fileCategory": "config"
+    },
+    {
+      "path": "ai-interview-frontend/src/api/auth.js",
+      "language": "javascript",
+      "sizeLines": 13,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/src/api/interview.js",
+      "language": "javascript",
+      "sizeLines": 67,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/src/api/positionAgent.js",
+      "language": "javascript",
+      "sizeLines": 18,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/src/api/request.js",
+      "language": "javascript",
+      "sizeLines": 48,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/src/api/resume.js",
+      "language": "javascript",
+      "sizeLines": 19,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/src/api/user.js",
+      "language": "javascript",
+      "sizeLines": 24,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/src/App.vue",
+      "language": "vue",
+      "sizeLines": 114,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/src/main.js",
+      "language": "javascript",
+      "sizeLines": 10,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/src/router/index.js",
+      "language": "javascript",
+      "sizeLines": 30,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/src/stores/auth.js",
+      "language": "javascript",
+      "sizeLines": 64,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/src/style.css",
+      "language": "css",
+      "sizeLines": 77,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "ai-interview-frontend/src/views/Dashboard.vue",
+      "language": "vue",
+      "sizeLines": 144,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/src/views/Interview.vue",
+      "language": "vue",
+      "sizeLines": 339,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/src/views/Login.vue",
+      "language": "vue",
+      "sizeLines": 154,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/src/views/PositionMatch.vue",
+      "language": "vue",
+      "sizeLines": 388,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/src/views/Profile.vue",
+      "language": "vue",
+      "sizeLines": 202,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/src/views/Register.vue",
+      "language": "vue",
+      "sizeLines": 80,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/src/views/Report.vue",
+      "language": "vue",
+      "sizeLines": 208,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/src/views/ResumeUpload.vue",
+      "language": "vue",
+      "sizeLines": 441,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ai-interview-frontend/vite.config.js",
+      "language": "javascript",
+      "sizeLines": 21,
+      "fileCategory": "code"
+    },
+    {
+      "path": "AI面试项目问答清单.md",
+      "language": "markdown",
+      "sizeLines": 408,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "AI面试助手项目学习笔记.md",
+      "language": "markdown",
+      "sizeLines": 1109,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "AI应用工程化能力.md",
+      "language": "markdown",
+      "sizeLines": 206,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "sizeLines": 310,
+      "fileCategory": "docs"
+    }
+  ],
+  "totalFiles": 204,
+  "filteredByIgnore": 0,
+  "estimatedComplexity": "large",
+  "stats": {
+    "filesScanned": 204,
+    "byCategory": {
+      "docs": 12,
+      "config": 7,
+      "markup": 9,
+      "code": 169,
+      "infra": 6,
+      "script": 1
+    },
+    "byLanguage": {
+      "markdown": 10,
+      "txt": 2,
+      "json": 4,
+      "html": 7,
+      "javascript": 16,
+      "vue": 22,
+      "css": 2,
+      "unknown": 3,
+      "config": 3,
+      "python": 128,
+      "yaml": 3,
+      "dockerfile": 2,
+      "mako": 1,
+      "shell": 1
+    }
+  }
+}

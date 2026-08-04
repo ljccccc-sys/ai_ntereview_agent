@@ -28,7 +28,18 @@ export const questionBankApi = {
   batchImport: (items) => api.post('/question-bank/batch-import', { items }),
   reindexAll: () => api.post('/question-bank/reindex-all'),
   testRetrieve: (data) => api.post('/question-bank/test-retrieve', data),
-  stats: () => api.get('/question-bank/stats')
+  stats: () => api.get('/question-bank/stats'),
+  dedupScan: () => api.post('/question-bank/dedup-scan'),
+  dedupExecute: (groups) => api.post('/question-bank/dedup-execute', { groups }),
+  checkDuplicate: (question) => api.post('/question-bank/check-duplicate', { question })
+}
+
+// ── 题目反馈 ─────────────────────────────────────────────────────
+export const questionFeedbackApi = {
+  list: (params) => api.get('/question-bank/feedback', { params }),
+  detail: (id) => api.get(`/question-bank/feedback/${id}`),
+  review: (id, data) => api.patch(`/question-bank/feedback/${id}/review`, data),
+  apply: (id, data) => api.post(`/question-bank/feedback/${id}/apply`, data),
 }
 
 // ── 岗位模板管理 ─────────────────────────────────────────────────
