@@ -49,6 +49,7 @@ celerybeat-schedule.db
 # 测试覆盖率
 .coverage
 htmlcov/
+.pytest_cache/
 
 # 其他不需要的文件
 *.pid

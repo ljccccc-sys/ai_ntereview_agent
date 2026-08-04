@@ -56,6 +56,7 @@ class Settings(BaseSettings):
 
     # 管理员邮箱
     ADMIN_EMAIL: str = "dev@zetos.fr"
+    ADMIN_INITIAL_PASSWORD: str = ""
 
     # JWT 配置
     SECRET_KEY: str = "your-secret-key-change-in-production"

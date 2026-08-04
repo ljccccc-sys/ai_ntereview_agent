@@ -683,7 +683,7 @@ class InterviewService:
         db: AsyncSession,
         user_id: int,
         interview_id: int,
-    ) -> List[Dict]:
+    ) -> Dict:
         interview = (
             await db.execute(
                 select(Interview).where(
@@ -702,20 +702,25 @@ class InterviewService:
                 .order_by(InterviewMessage.id)
             )
         ).scalars().all()
-        return [
-            {
-                "id": message.id,
-                "role": message.role,
-                "content": message.content,
-                "question_index": message.question_index,
-                "score": float(message.score) if message.score is not None else None,
-                "feedback": message.feedback,
-                "evaluation_status": message.evaluation_status,
-                "created_at": message.created_at.isoformat() if message.created_at else None,
-            }
-            for message in messages
-            if message.evaluation_status != "failed"
-        ]
+        return {
+            "items": [
+                {
+                    "id": message.id,
+                    "role": message.role,
+                    "content": message.content,
+                    "question_index": message.question_index,
+                    "score": float(message.score) if message.score is not None else None,
+                    "feedback": message.feedback,
+                    "evaluation_status": message.evaluation_status,
+                    "created_at": message.created_at.isoformat() if message.created_at else None,
+                }
+                for message in messages
+                if message.evaluation_status != "failed"
+            ],
+            "total_questions": interview.total_questions,
+            "current_question_index": interview.current_question_index,
+            "status": interview.status,
+        }
 
     @staticmethod
     async def delete_interview(db: AsyncSession, user_id: int, interview_id: int) -> Dict:

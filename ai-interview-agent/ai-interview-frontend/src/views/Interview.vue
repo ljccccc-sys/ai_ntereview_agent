@@ -217,12 +217,23 @@ onMounted(async () => {
 
   try {
     const data = await getMessages(interviewId)
-    const msgList = Array.isArray(data) ? data : (data.items || data)
+    const msgList = Array.isArray(data) ? data : (data.items || [])
     messages.value = msgList.map(m => ({
       role: m.role, content: m.content, score: m.score, feedback: m.feedback
     }))
-    const indices = msgList.map(m => m.question_index).filter(i => i != null)
-    if (indices.length) currentIndex.value = Math.max(...indices)
+    if (!Array.isArray(data)) {
+      totalQuestions.value = Number(data.total_questions) || totalQuestions.value
+      if (Number.isInteger(data.current_question_index)) {
+        currentIndex.value = Math.min(
+          data.current_question_index,
+          Math.max(totalQuestions.value - 1, 0)
+        )
+      }
+      finished.value = data.status === 'completed'
+    } else {
+      const indices = msgList.map(m => m.question_index).filter(i => i != null)
+      if (indices.length) currentIndex.value = Math.max(...indices)
+    }
   } catch (e) {
     console.error('加载消息失败:', e)
   }

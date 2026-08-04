@@ -27,6 +27,7 @@ archive.zip
 *.egg-info
 build
 logs/*
+.local-backups/
 poetry.lock
 celerybeat-schedule.db
 
