@@ -1,0 +1,144 @@
+import asyncio
+import json
+import os
+import uuid
+
+import pytest
+import pytest_asyncio
+from sqlalchemy import func, select, text
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+import app.models  # noqa: F401 - register all tables on Base.metadata
+from app.db.models import Base
+from app.exceptions.http_exceptions import ConflictError
+from app.models.interview import Interview
+from app.models.interview_message import InterviewMessage
+from app.models.resume import Resume
+from app.models.user import User
+from app.services.client.ai_service import AIService
+from app.services.client.interview_service import InterviewService
+
+
+DATABASE_URL = os.getenv("TEST_DATABASE_URL")
+pytestmark = [
+    pytest.mark.integration,
+    pytest.mark.skipif(not DATABASE_URL, reason="TEST_DATABASE_URL is required for PostgreSQL tests"),
+]
+
+
+@pytest_asyncio.fixture
+async def postgres_sessions():
+    schema = f"test_interview_{uuid.uuid4().hex}"
+    admin_engine = create_async_engine(DATABASE_URL)
+    async with admin_engine.begin() as connection:
+        await connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+        await connection.execute(text(f'CREATE SCHEMA "{schema}"'))
+
+    engine = create_async_engine(
+        DATABASE_URL,
+        connect_args={"server_settings": {"search_path": f"{schema},public"}},
+    )
+    async with engine.begin() as connection:
+        await connection.run_sync(Base.metadata.create_all)
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    try:
+        yield sessions
+    finally:
+        await engine.dispose()
+        async with admin_engine.begin() as connection:
+            await connection.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
+        await admin_engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_concurrent_submission_advances_once_and_average_is_exact(postgres_sessions, monkeypatch):
+    async with postgres_sessions() as db:
+        user = User(email=f"test-{uuid.uuid4()}@example.com", hashed_password="test")
+        db.add(user)
+        await db.flush()
+        resume = Resume(
+            user_id=user.id,
+            status="completed",
+            parsed_content=json.dumps({"skills": ["Python"]}),
+        )
+        db.add(resume)
+        await db.flush()
+        interview = Interview(
+            user_id=user.id,
+            resume_id=resume.id,
+            position_tag="python_backend",
+            target_position="Python backend",
+            difficulty="medium",
+            total_questions=2,
+            current_question_index=0,
+            version=0,
+            status="in_progress",
+            questions_data=[
+                {"index": 0, "question": "Q0", "category": "technical"},
+                {"index": 1, "question": "Q1", "category": "technical"},
+            ],
+        )
+        db.add(interview)
+        await db.flush()
+        db.add(InterviewMessage(interview_id=interview.id, role="interviewer", content="Q0", question_index=0))
+        await db.commit()
+        user_id, interview_id = user.id, interview.id
+
+    async def fake_evaluate(**kwargs):
+        await asyncio.sleep(0.05)
+        return {"score": 6.0 if kwargs["question"] == "Q0" else 8.0, "feedback": "ok"}
+
+    async def fake_report(**kwargs):
+        return {
+            "summary": "summary",
+            "strengths": ["strength"],
+            "weaknesses": ["weakness"],
+            "suggestions": ["suggestion"],
+            "hire_recommendation": "pending",
+            "question_scores": [],
+        }
+
+    monkeypatch.setattr(AIService, "evaluate_answer", fake_evaluate)
+    monkeypatch.setattr(AIService, "generate_report", fake_report)
+
+    async def submit_once(index):
+        async with postgres_sessions() as db:
+            return await InterviewService.submit_answer(
+                db=db,
+                user_id=user_id,
+                interview_id=interview_id,
+                question_index=0,
+                answer="same answer",
+                idempotency_key=str(uuid.uuid4()),
+            )
+
+    outcomes = await asyncio.gather(
+        *(submit_once(index) for index in range(10)),
+        return_exceptions=True,
+    )
+    assert sum(isinstance(item, dict) for item in outcomes) == 1
+    assert sum(isinstance(item, ConflictError) for item in outcomes) == 9
+
+    async with postgres_sessions() as db:
+        interview = await db.get(Interview, interview_id)
+        count = await db.scalar(
+            select(func.count(InterviewMessage.id)).where(
+                InterviewMessage.interview_id == interview_id,
+                InterviewMessage.role == "candidate",
+                InterviewMessage.evaluation_status == "succeeded",
+            )
+        )
+        assert interview.current_question_index == 1
+        assert count == 1
+
+        await InterviewService.submit_answer(
+            db=db,
+            user_id=user_id,
+            interview_id=interview_id,
+            question_index=1,
+            answer="second answer",
+            idempotency_key=str(uuid.uuid4()),
+        )
+        await db.refresh(interview)
+        assert interview.status == "completed"
+        assert float(interview.overall_score) == 7.0

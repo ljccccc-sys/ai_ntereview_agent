@@ -10,6 +10,7 @@ from sqlalchemy import select, update
 from typing import Optional
 
 from app.db.session import get_db
+from app.core.config import settings
 from app.api.backoffice.deps import get_current_admin
 from app.models.admin import Admin
 from app.models.knowledge import KnowledgeDocument, KnowledgeChunk
@@ -23,7 +24,7 @@ from app.services.backoffice.knowledge_service import KnowledgeService
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-UPLOAD_DIR = Path("/app/uploads/knowledge")
+UPLOAD_DIR = Path(settings.UPLOAD_ROOT) / "knowledge"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 ALLOWED_EXTENSIONS = {"pdf", "md", "markdown", "txt"}

@@ -5,13 +5,14 @@ from typing import Dict
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.models.resume import Resume
+from app.core.config import settings
 from app.services.client.ai_service import AIService
 from app.exceptions.http_exceptions import NotFoundError, ValidationError
 
 logger = logging.getLogger(__name__)
 
 # 简历上传目录
-UPLOAD_DIR = "uploads/resumes"
+UPLOAD_DIR = os.path.join(settings.UPLOAD_ROOT, "resumes")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 

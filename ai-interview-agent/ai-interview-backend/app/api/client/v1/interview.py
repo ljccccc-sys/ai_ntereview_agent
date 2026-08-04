@@ -24,7 +24,7 @@ async def start_interview(
         db=db,
         user_id=current_user.id,
         resume_id=data.resume_id,
-        target_position=data.target_position,
+        position_tag=data.position_tag,
         difficulty=data.difficulty,
         total_questions=data.total_questions
     )
@@ -43,7 +43,9 @@ async def submit_answer(
         db=db,
         user_id=current_user.id,
         interview_id=interview_id,
-        answer=data.answer
+        question_index=data.question_index,
+        answer=data.answer,
+        idempotency_key=str(data.idempotency_key),
     )
     return ApiResponse.success(data=result)
 
@@ -56,11 +58,17 @@ async def submit_answer_stream(
     db: AsyncSession = Depends(get_db)
 ):
     """提交回答并通过 SSE 流式返回 AI 评估"""
-    generator = interview_service.submit_answer_stream(
+    submission = await interview_service.prepare_answer_submission(
         db=db,
         user_id=current_user.id,
         interview_id=interview_id,
-        answer=data.answer
+        question_index=data.question_index,
+        answer=data.answer,
+        idempotency_key=str(data.idempotency_key),
+    )
+    generator = interview_service.submit_answer_stream(
+        db=db,
+        submission=submission,
     )
     return StreamingResponse(
         generator,
@@ -137,20 +145,6 @@ async def get_interviews(
     )
     return ApiResponse.success(data=result)
 
-
-@router.delete("/{interview_id}")
-async def delete_interview(
-    interview_id: int,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
-):
-    """删除面试记录"""
-    result = await interview_service.delete_interview(
-        db=db,
-        user_id=current_user.id,
-        interview_id=interview_id
-    )
-    return ApiResponse.success(data=result)
 
 @router.delete("/{interview_id}")
 async def delete_interview(

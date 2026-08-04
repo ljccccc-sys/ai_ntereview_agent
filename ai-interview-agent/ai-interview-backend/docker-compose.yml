@@ -10,6 +10,8 @@ services:
       - .env
     volumes:
       - ./logs:/app/logs
+    networks:
+      - app-network
     depends_on:
       redis:
         condition: service_healthy

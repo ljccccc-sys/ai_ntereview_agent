@@ -171,6 +171,7 @@ const feedbackTarget = ref(null)
 const feedbackSubmitting = ref(false)
 const feedbackForm = reactive({ type: 'question_error', content: '' })
 const streamingText = ref('')
+const pendingSubmission = ref(null)
 
 // 准备动画
 const preparing = ref(true)
@@ -193,12 +194,7 @@ const userInitial = computed(() => {
 
 function renderContent(text) {
   if (!text) return ''
-  // 实时过滤AI返回的JSON评分数据，避免流式输出时闪现
-  let cleaned = text
-    .replace(/```json\s*\{[\s\S]*?\}\s*```/g, '')
-    .replace(/\{[^{}]*"score"\s*:\s*[\d.]+[^{}]*\}/g, '')
-    .trim()
-  return cleaned.replace(/\n/g, '<br>')
+  return text.trim().replace(/\n/g, '<br>')
 }
 
 function scrollToBottom() {
@@ -242,44 +238,39 @@ onMounted(async () => {
 async function handleSubmit() {
   if (!answer.value.trim() || thinking.value) return
   const myAnswer = answer.value.trim()
+  let submission = pendingSubmission.value
+  if (submission && submission.question_index === currentIndex.value) {
+    if (submission.answer !== myAnswer) {
+      answer.value = submission.answer
+      messages.value.push({ role: 'interviewer', content: '上次请求未成功，请先重试原答案。' })
+      return
+    }
+  } else {
+    submission = {
+      question_index: currentIndex.value,
+      answer: myAnswer,
+      idempotency_key: crypto.randomUUID()
+    }
+    pendingSubmission.value = submission
+    messages.value.push({ role: 'candidate', content: myAnswer })
+  }
   answer.value = ''
-  messages.value.push({ role: 'candidate', content: myAnswer })
   scrollToBottom()
   thinking.value = true
   streamingText.value = ''
-  let rawStreamText = ''  // 保存原始完整文本用于最终提取
 
   try {
-    await submitAnswerStream(interviewId, myAnswer,
+    await submitAnswerStream(interviewId, submission,
       (chunk) => {
-        rawStreamText += chunk
-        // 实时过滤：去掉已完成的JSON块和正在构建中的JSON片段（以```json或裸{开头的尾部）
-        let display = rawStreamText
-          .replace(/```json\s*\{[\s\S]*?\}\s*```/g, '')
-          .replace(/\{[^{}]*"score"\s*:\s*[\d.]+[^{}]*\}/g, '')
-        // 过滤尾部不完整的JSON片段（```json...未闭合 或 {"sco...未闭合）
-        display = display.replace(/```json[\s\S]*$/g, '')
-        display = display.replace(/\{[^}]*$/g, function(match) {
-          // 只过滤看起来像JSON评分的不完整片段
-          return /["']?score/.test(match) || /^\{\s*$/.test(match) ? '' : match
-        })
-        streamingText.value = display.trim()
+        streamingText.value += chunk
         scrollToBottom()
       },
       (data) => {
-        if (rawStreamText.trim()) {
-          let displayText = rawStreamText
-            .replace(/```json\s*\{[\s\S]*?\}\s*```/g, '')
-            .replace(/\{[^{}]*"score"\s*:\s*[\d.]+[^{}]*\}/g, '')
-            .trim()
-          if (displayText) {
-            messages.value.push({ role: 'interviewer', content: displayText, score: data.score })
-          }
-        }
+        if (data.feedback) messages.value.push({ role: 'interviewer', content: data.feedback, score: data.score })
         streamingText.value = ''
-        rawStreamText = ''
         const lastCandidate = [...messages.value].reverse().find(m => m.role === 'candidate')
         if (lastCandidate) lastCandidate.score = data.score
+        pendingSubmission.value = null
 
         if (data.is_finished) {
           finished.value = true
@@ -292,6 +283,7 @@ async function handleSubmit() {
     )
   } catch (e) {
     streamingText.value = ''
+    answer.value = submission.answer
     messages.value.push({ role: 'interviewer', content: '⚠️ 出错了：' + e.message })
     scrollToBottom()
   } finally {

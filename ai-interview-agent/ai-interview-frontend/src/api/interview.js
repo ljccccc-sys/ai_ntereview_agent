@@ -4,11 +4,11 @@ export function startInterview(data) {
   return api.post('/interviews/start', data)
 }
 
-export function submitAnswer(interviewId, answer) {
-  return api.post(`/interviews/${interviewId}/answer`, { answer })
+export function submitAnswer(interviewId, payload) {
+  return api.post(`/interviews/${interviewId}/answer`, payload)
 }
 
-export async function submitAnswerStream(interviewId, answer, onChunk, onDone) {
+export async function submitAnswerStream(interviewId, payload, onChunk, onDone) {
   const authStore = (await import('../stores/auth')).useAuthStore()
   const response = await fetch(`/api/v1/interviews/${interviewId}/answer/stream`, {
     method: 'POST',
@@ -16,8 +16,20 @@ export async function submitAnswerStream(interviewId, answer, onChunk, onDone) {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${authStore.token}`
     },
-    body: JSON.stringify({ answer })
+    body: JSON.stringify(payload)
   })
+
+  if (!response.ok) {
+    let message = `请求失败 (${response.status})`
+    try {
+      const error = await response.json()
+      message = error.message || error.detail || message
+    } catch (_) {
+      // Keep the HTTP status message when the response is not JSON.
+    }
+    throw new Error(message)
+  }
+  if (!response.body) throw new Error('浏览器未提供流式响应体')
 
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
@@ -28,23 +40,25 @@ export async function submitAnswerStream(interviewId, answer, onChunk, onDone) {
     if (done) break
     buffer += decoder.decode(value, { stream: true })
 
-    const lines = buffer.split('\n')
-    buffer = lines.pop() || ''
+    buffer = buffer.replace(/\r\n/g, '\n')
+    const blocks = buffer.split('\n\n')
+    buffer = blocks.pop() || ''
 
-    for (const line of lines) {
-      if (line.startsWith('data: ')) {
-        try {
-          const data = JSON.parse(line.slice(6))
-          if (data.type === 'chunk') {
-            onChunk(data.content)
-          } else if (data.type === 'done') {
-            onDone(data)
-          } else if (data.type === 'error') {
-            throw new Error(data.content)
-          }
-        } catch (e) {
-          if (e.message !== 'Unexpected end of JSON input') throw e
-        }
+    for (const block of blocks) {
+      let eventName = 'message'
+      const dataLines = []
+      for (const line of block.split('\n')) {
+        if (line.startsWith('event:')) eventName = line.slice(6).trim()
+        if (line.startsWith('data:')) dataLines.push(line.slice(5).trimStart())
+      }
+      if (!dataLines.length) continue
+      const data = JSON.parse(dataLines.join('\n'))
+      if (eventName === 'feedback_delta') {
+        onChunk(data.delta)
+      } else if (eventName === 'evaluation_completed') {
+        onDone(data)
+      } else if (eventName === 'error') {
+        throw new Error(data.message || '评分失败')
       }
     }
   }

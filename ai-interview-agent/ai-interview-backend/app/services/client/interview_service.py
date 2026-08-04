@@ -1,50 +1,50 @@
+import asyncio
 import json
 import logging
 from decimal import Decimal
 from typing import Dict, List
+
+from sqlalchemy import func, or_, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+
+from app.core.config import settings
+from app.exceptions.http_exceptions import (
+    AIOutputError,
+    ConflictError,
+    NotFoundError,
+    ValidationError,
+)
 from app.models.interview import Interview
 from app.models.interview_message import InterviewMessage
+from app.models.position_template import PositionTemplate
 from app.models.resume import Resume
-from app.services.client.ai_service import AIService
 from app.services.backoffice.question_bank_service import QuestionBankService
-from app.core.config import settings
-from app.exceptions.http_exceptions import NotFoundError, ValidationError
+from app.services.client.ai_service import AIService
 
 logger = logging.getLogger(__name__)
 
 
 def _build_retrieval_query(target_position: str, parsed_resume: dict) -> str:
-    """从岗位 + 简历技能构造题库检索 query"""
+    """Build the embedding query from display text; metadata uses position_tag."""
     skills = parsed_resume.get("skills") or []
-    #如果是列表，只取前 8 个技能并拼接
     if isinstance(skills, list):
-        top_skills = " ".join(str(s) for s in skills[:8])
+        top_skills = " ".join(str(skill) for skill in skills[:8])
     else:
-        #如果不是列表，就截取前 200 个字符
         top_skills = str(skills)[:200]
     return f"{target_position} {top_skills}".strip()
 
 
 class InterviewService:
-
     @staticmethod
     async def _generate_questions_with_rag(
         db: AsyncSession,
         parsed_resume: dict,
+        position_tag: str,
         target_position: str,
         difficulty: str,
         total_questions: int,
     ) -> list:
-        """
-        RAG 出题核心：
-        1. 用岗位 + 简历技能构造 query，向题库做向量检索
-        2. 根据召回数量分支：
-           - 充分（>= total）→ AI 选题 + 微调（select_and_adapt_questions）
-           - 不足（0 < cnt < total）→ AI 兜底补全（generate_with_seeds）
-           - 为空（=0）→ 完全 AI 生成（fallback to legacy generate_questions）
-        """
         query = _build_retrieval_query(target_position, parsed_resume)
         recall_k = total_questions * settings.QUESTION_BANK_RECALL_FACTOR
 
@@ -52,11 +52,10 @@ class InterviewService:
             query=query,
             db=db,
             k=recall_k,
-            position_tag=target_position,
+            position_tag=position_tag,
             difficulty=difficulty,
             min_score=settings.QUESTION_BANK_MIN_SCORE,
         )
-        # 召回失败时兜底：放宽 position_tag 限制再试一次（命中率更高）
         if len(candidates) < total_questions:
             relaxed = await QuestionBankService.retrieve_questions(
                 query=query,
@@ -66,559 +65,691 @@ class InterviewService:
                 difficulty=difficulty,
                 min_score=settings.QUESTION_BANK_MIN_SCORE,
             )
-            seen = {c["id"] for c in candidates}
-            for c in relaxed:
-                if c["id"] not in seen:
-                    candidates.append(c)
+            seen = {candidate["id"] for candidate in candidates}
+            for candidate in relaxed:
+                if candidate["id"] not in seen:
+                    candidates.append(candidate)
+                    seen.add(candidate["id"])
 
-        cnt = len(candidates)
-        logger.info(f"[RAG出题] 题库召回 {cnt} 题，目标 {total_questions} 题")
+        count = len(candidates)
+        logger.info("[RAG] recalled %s questions for %s", count, position_tag)
+        if count >= total_questions:
+            try:
+                return await AIService.select_and_adapt_questions(
+                    candidates=candidates,
+                    parsed_resume=parsed_resume,
+                    target_position=target_position,
+                    difficulty=difficulty,
+                    target_n=total_questions,
+                )
+            except Exception as exc:
+                logger.warning("AI question selection failed; using deterministic candidates: %s", exc)
+                return [
+                    {
+                        "index": index,
+                        "question": candidate["question"],
+                        "category": candidate["category"],
+                        "bank_id": candidate["id"],
+                        "reference_answer": candidate.get("reference_answer"),
+                        "key_points": candidate.get("key_points"),
+                        "source": "from_bank",
+                    }
+                    for index, candidate in enumerate(candidates[:total_questions])
+                ]
 
-        if cnt >= total_questions:
-            logger.info(f"[RAG出题] 走【题库充分】分支")
-            questions = await AIService.select_and_adapt_questions(
-                candidates=candidates,
-                parsed_resume=parsed_resume,
-                target_position=target_position,
-                difficulty=difficulty,
-                target_n=total_questions,
-            )
-        elif cnt > 0:
-            logger.info(f"[RAG出题] 走【AI 兜底补全】分支（题库 {cnt} 题 + AI 补 {total_questions - cnt} 题）")
-            questions = await AIService.generate_with_seeds(
-                seed_questions=candidates,
-                parsed_resume=parsed_resume,
-                target_position=target_position,
-                difficulty=difficulty,
-                target_n=total_questions,
-            )
-        else:
-            logger.warning(f"[RAG出题] 题库为空，走【纯 AI 生成】兜底分支")
-            questions = await AIService.generate_questions(
+        if count:
+            try:
+                return await AIService.generate_with_seeds(
+                    seed_questions=candidates,
+                    parsed_resume=parsed_resume,
+                    target_position=target_position,
+                    difficulty=difficulty,
+                    target_n=total_questions,
+                )
+            except Exception as exc:
+                raise AIOutputError(message="题库不足且 AI 补题失败，请稍后重试") from exc
+
+        try:
+            return await AIService.generate_questions(
                 parsed_resume=parsed_resume,
                 target_position=target_position,
                 difficulty=difficulty,
                 count=total_questions,
             )
-            # 给所有题打上 source 标记
-            for q in questions:
-                q.setdefault("source", "ai_fallback")
-                q.setdefault("bank_id", None)
-
-        return questions
+        except Exception as exc:
+            raise AIOutputError(message="题库为空且 AI 出题失败，请稍后重试") from exc
 
     @staticmethod
     async def start_interview(
         db: AsyncSession,
         user_id: int,
         resume_id: int,
-        target_position: str,
+        position_tag: str,
         difficulty: str,
-        total_questions: int
+        total_questions: int,
     ) -> Dict:
-        """开始新的面试会话"""
-        # 验证简历是否存在且已解析
-        query = select(Resume).where(
-            Resume.id == resume_id,
-            Resume.user_id == user_id
-        )
-        result = await db.execute(query)
-        resume = result.scalar_one_or_none()
-
+        resume = (
+            await db.execute(
+                select(Resume).where(Resume.id == resume_id, Resume.user_id == user_id)
+            )
+        ).scalar_one_or_none()
         if not resume:
             raise NotFoundError(message="简历不存在")
         if resume.status != "completed":
             raise ValidationError(message="简历尚未解析完成")
 
-        parsed_resume = json.loads(resume.parsed_content)
+        template = (
+            await db.execute(
+                select(PositionTemplate).where(
+                    PositionTemplate.position_tag == position_tag,
+                    PositionTemplate.is_active == True,
+                )
+            )
+        ).scalar_one_or_none()
+        if not template:
+            raise ValidationError(message="岗位标签不存在或已停用")
 
-        # ── RAG 出题流程：题库召回优先 + AI 兜底 ──────────────────────
+        target_position = template.title
+        try:
+            parsed_resume = json.loads(resume.parsed_content)
+        except (TypeError, json.JSONDecodeError) as exc:
+            raise ValidationError(message="简历解析结果无效") from exc
+
         questions = await InterviewService._generate_questions_with_rag(
             db=db,
             parsed_resume=parsed_resume,
+            position_tag=position_tag,
             target_position=target_position,
             difficulty=difficulty,
             total_questions=total_questions,
         )
+        if len(questions) != total_questions:
+            raise AIOutputError(message="AI 返回的题目数量不正确")
 
-        # 题库选中题目，累加 use_count
-        bank_ids = [q.get("bank_id") for q in questions if q.get("bank_id")]
+        bank_ids = [question.get("bank_id") for question in questions if question.get("bank_id")]
         if bank_ids:
             await QuestionBankService.increment_use_count(db, bank_ids)
 
-        # 创建面试记录
         interview = Interview(
             user_id=user_id,
             resume_id=resume_id,
+            position_tag=position_tag,
             target_position=target_position,
             difficulty=difficulty,
             total_questions=total_questions,
             current_question_index=0,
+            version=0,
             questions_data=questions,
-            status="in_progress"
+            status="in_progress",
         )
         db.add(interview)
-        await db.commit()
-        await db.refresh(interview)
-
-        # 保存第一道题作为面试官消息
-        first_question = questions[0]["question"]
-        msg = InterviewMessage(
-            interview_id=interview.id,
-            role="interviewer",
-            content=first_question,
-            question_index=0
+        await db.flush()
+        db.add(
+            InterviewMessage(
+                interview_id=interview.id,
+                role="interviewer",
+                content=questions[0]["question"],
+                question_index=0,
+            )
         )
-        db.add(msg)
         await db.commit()
 
         return {
             "interview_id": interview.id,
-            "first_question": first_question,
+            "position_tag": position_tag,
+            "target_position": target_position,
+            "first_question": questions[0]["question"],
             "question_index": 0,
-            "total_questions": total_questions
+            "total_questions": total_questions,
         }
+
+    @staticmethod
+    def _state_data(interview: Interview) -> dict:
+        return {
+            "status": interview.status,
+            "current_question_index": interview.current_question_index,
+            "version": interview.version,
+        }
+
+    @staticmethod
+    def _response_from_message(interview: Interview, message: InterviewMessage) -> dict:
+        question_index = int(message.question_index)
+        is_finished = question_index + 1 >= interview.total_questions
+        next_question = None
+        if not is_finished:
+            next_question = interview.questions_data[question_index + 1]["question"]
+        return {
+            "score": float(message.score),
+            "feedback": message.feedback or "",
+            "question_index": question_index,
+            "is_finished": is_finished,
+            "next_question": next_question,
+        }
+
+    @staticmethod
+    async def _load_submission_context(
+        db: AsyncSession,
+        interview_id: int,
+        message_id: int,
+        claimed_version: int,
+        idempotency_key: str,
+    ) -> dict:
+        interview = await db.get(Interview, interview_id)
+        message = await db.get(InterviewMessage, message_id)
+        resume = await db.get(Resume, interview.resume_id)
+        try:
+            parsed_resume = json.loads(resume.parsed_content) if resume and resume.parsed_content else {}
+        except json.JSONDecodeError:
+            parsed_resume = {}
+
+        messages = (
+            await db.execute(
+                select(InterviewMessage)
+                .where(InterviewMessage.interview_id == interview_id)
+                .order_by(InterviewMessage.id)
+            )
+        ).scalars().all()
+        history = []
+        prior_answers: dict[int, dict] = {}
+        for item in messages:
+            if item.id == message_id:
+                continue
+            is_valid_candidate = (
+                item.role == "candidate"
+                and item.score is not None
+                and item.evaluation_status != "failed"
+            )
+            if item.role == "interviewer" or is_valid_candidate:
+                history.append({"role": item.role, "content": item.content})
+            if is_valid_candidate and item.question_index not in prior_answers:
+                prior_answers[item.question_index] = {
+                    "answer": item.content,
+                    "score": float(item.score),
+                    "feedback": item.feedback or "",
+                }
+
+        await db.commit()
+        return {
+            "replay": False,
+            "interview_id": interview_id,
+            "message_id": message_id,
+            "idempotency_key": idempotency_key,
+            "claimed_version": claimed_version,
+            "question_index": int(message.question_index),
+            "answer": message.content,
+            "questions": interview.questions_data,
+            "total_questions": interview.total_questions,
+            "target_position": interview.target_position,
+            "parsed_resume": parsed_resume,
+            "chat_history": history,
+            "prior_answers": prior_answers,
+        }
+
+    @staticmethod
+    async def prepare_answer_submission(
+        db: AsyncSession,
+        user_id: int,
+        interview_id: int,
+        question_index: int,
+        answer: str,
+        idempotency_key: str,
+    ) -> dict:
+        interview = (
+            await db.execute(
+                select(Interview).where(
+                    Interview.id == interview_id,
+                    Interview.user_id == user_id,
+                )
+            )
+        ).scalar_one_or_none()
+        if not interview:
+            raise NotFoundError(message="面试记录不存在")
+
+        existing = (
+            await db.execute(
+                select(InterviewMessage).where(
+                    InterviewMessage.idempotency_key == idempotency_key
+                )
+            )
+        ).scalar_one_or_none()
+        if existing:
+            if (
+                existing.interview_id != interview_id
+                or existing.question_index != question_index
+                or existing.content != answer
+            ):
+                raise ConflictError(message="幂等键已用于其他答题请求")
+            if existing.evaluation_status == "succeeded":
+                return {
+                    "replay": True,
+                    "idempotency_key": idempotency_key,
+                    "response": InterviewService._response_from_message(interview, existing),
+                }
+            if existing.evaluation_status == "evaluating":
+                raise ConflictError(
+                    message="该答案正在评估中",
+                    data=InterviewService._state_data(interview),
+                )
+
+        if interview.status == "completed":
+            raise ValidationError(message="面试已结束")
+        if not interview.position_tag:
+            raise ConflictError(
+                message="历史面试缺少岗位标签，无法继续作答",
+                data=InterviewService._state_data(interview),
+            )
+        if interview.status != "in_progress" or interview.current_question_index != question_index:
+            raise ConflictError(
+                message="答题请求与当前面试进度不一致",
+                data=InterviewService._state_data(interview),
+            )
+
+        expected_version = int(interview.version or 0)
+        claim = await db.execute(
+            update(Interview)
+            .where(
+                Interview.id == interview_id,
+                Interview.current_question_index == question_index,
+                Interview.version == expected_version,
+                Interview.status == "in_progress",
+            )
+            .values(status="evaluating", version=Interview.version + 1)
+        )
+        if claim.rowcount != 1:
+            await db.rollback()
+            current = await db.get(Interview, interview_id)
+            raise ConflictError(
+                message="该题已被其他请求接管",
+                data=InterviewService._state_data(current),
+            )
+
+        if existing and existing.evaluation_status == "failed":
+            existing.evaluation_status = "evaluating"
+            existing.score = None
+            existing.feedback = None
+            candidate = existing
+        else:
+            candidate = InterviewMessage(
+                interview_id=interview_id,
+                role="candidate",
+                content=answer,
+                question_index=question_index,
+                idempotency_key=idempotency_key,
+                evaluation_status="evaluating",
+            )
+            db.add(candidate)
+
+        try:
+            await db.commit()
+        except IntegrityError as exc:
+            await db.rollback()
+            current = await db.get(Interview, interview_id)
+            raise ConflictError(
+                message="该题已经提交",
+                data=InterviewService._state_data(current),
+            ) from exc
+        await db.refresh(candidate)
+        return await InterviewService._load_submission_context(
+            db=db,
+            interview_id=interview_id,
+            message_id=candidate.id,
+            claimed_version=expected_version + 1,
+            idempotency_key=idempotency_key,
+        )
+
+    @staticmethod
+    def _fallback_report(qa_data: list[dict]) -> dict:
+        scores = [float(item["score"]) for item in qa_data]
+        average = round(sum(scores) / len(scores), 1) if scores else 0.0
+        return {
+            "summary": f"本次面试平均得分为 {average}/10，该报告根据已保存的逐题评分生成。",
+            "strengths": ["请结合高分题目复盘已掌握的知识点"],
+            "weaknesses": ["请优先复盘得分较低的题目"],
+            "suggestions": ["对照参考答案和采分点进行针对性练习"],
+            "hire_recommendation": "待定",
+            "question_scores": [],
+        }
+
+    @staticmethod
+    async def _mark_submission_failed(db: AsyncSession, submission: dict) -> None:
+        await db.rollback()
+        await db.execute(
+            update(InterviewMessage)
+            .where(
+                InterviewMessage.id == submission["message_id"],
+                InterviewMessage.evaluation_status == "evaluating",
+            )
+            .values(evaluation_status="failed", score=None, feedback=None)
+        )
+        await db.execute(
+            update(Interview)
+            .where(
+                Interview.id == submission["interview_id"],
+                Interview.current_question_index == submission["question_index"],
+                Interview.version == submission["claimed_version"],
+                Interview.status == "evaluating",
+            )
+            .values(status="in_progress", version=Interview.version + 1)
+        )
+        await db.commit()
+
+    @staticmethod
+    async def _commit_evaluation(
+        db: AsyncSession,
+        submission: dict,
+        evaluation: dict,
+        report: dict | None,
+    ) -> dict:
+        await db.rollback()
+        question_index = submission["question_index"]
+        next_index = question_index + 1
+        is_finished = next_index >= submission["total_questions"]
+
+        advance = await db.execute(
+            update(Interview)
+            .where(
+                Interview.id == submission["interview_id"],
+                Interview.current_question_index == question_index,
+                Interview.version == submission["claimed_version"],
+                Interview.status == "evaluating",
+            )
+            .values(
+                status="completed" if is_finished else "in_progress",
+                current_question_index=next_index,
+                version=Interview.version + 1,
+            )
+        )
+        if advance.rowcount != 1:
+            await db.rollback()
+            current = await db.get(Interview, submission["interview_id"])
+            raise ConflictError(
+                message="面试状态已变更，评分结果未重复写入",
+                data=InterviewService._state_data(current),
+            )
+
+        message = await db.get(InterviewMessage, submission["message_id"])
+        message.score = Decimal(str(evaluation["score"]))
+        message.feedback = evaluation["feedback"]
+        message.evaluation_status = "succeeded"
+        await db.flush()
+
+        next_question = None
+        if is_finished:
+            ranked_scores = (
+                select(
+                    InterviewMessage.score.label("score"),
+                    func.row_number()
+                    .over(
+                        partition_by=InterviewMessage.question_index,
+                        order_by=InterviewMessage.id.asc(),
+                    )
+                    .label("row_number"),
+                )
+                .where(
+                    InterviewMessage.interview_id == submission["interview_id"],
+                    InterviewMessage.role == "candidate",
+                    InterviewMessage.score.is_not(None),
+                )
+                .subquery()
+            )
+            overall = await db.scalar(
+                select(func.avg(ranked_scores.c.score)).where(ranked_scores.c.row_number == 1)
+            )
+            await db.execute(
+                update(Interview)
+                .where(Interview.id == submission["interview_id"])
+                .values(
+                    overall_score=Decimal(str(round(float(overall or 0), 1))),
+                    report=json.dumps(report, ensure_ascii=False),
+                )
+            )
+        else:
+            next_question = submission["questions"][next_index]["question"]
+            db.add(
+                InterviewMessage(
+                    interview_id=submission["interview_id"],
+                    role="interviewer",
+                    content=next_question,
+                    question_index=next_index,
+                )
+            )
+
+        await db.commit()
+        return {
+            "score": float(evaluation["score"]),
+            "feedback": evaluation["feedback"],
+            "question_index": question_index,
+            "is_finished": is_finished,
+            "next_question": next_question,
+        }
+
+    @staticmethod
+    async def _execute_submission(db: AsyncSession, submission: dict) -> dict:
+        if submission.get("replay"):
+            return submission["response"]
+
+        question_index = submission["question_index"]
+        question = submission["questions"][question_index]
+        try:
+            evaluation = await AIService.evaluate_answer(
+                question=question["question"],
+                answer=submission["answer"],
+                resume_context=submission["parsed_resume"],
+                chat_history=submission["chat_history"],
+                reference_answer=question.get("reference_answer"),
+                key_points=question.get("key_points"),
+            )
+
+            report = None
+            if question_index + 1 >= submission["total_questions"]:
+                qa_data = []
+                for index, item in enumerate(submission["questions"]):
+                    answer_data = submission["prior_answers"].get(index)
+                    if index == question_index:
+                        answer_data = {
+                            "answer": submission["answer"],
+                            "score": evaluation["score"],
+                            "feedback": evaluation["feedback"],
+                        }
+                    qa_data.append(
+                        {
+                            "question": item["question"],
+                            "answer": answer_data["answer"] if answer_data else "未回答",
+                            "score": answer_data["score"] if answer_data else 0,
+                            "feedback": answer_data["feedback"] if answer_data else "",
+                        }
+                    )
+                try:
+                    report = await AIService.generate_report(
+                        parsed_resume=submission["parsed_resume"],
+                        target_position=submission["target_position"],
+                        questions_and_scores=qa_data,
+                    )
+                except Exception as exc:
+                    logger.error("Report generation failed; using deterministic report: %s", exc)
+                    report = InterviewService._fallback_report(qa_data)
+                report["question_scores"] = [
+                    {
+                        "question": item["question"],
+                        "score": item["score"],
+                        "feedback": item["feedback"],
+                    }
+                    for item in qa_data
+                ]
+
+            return await InterviewService._commit_evaluation(db, submission, evaluation, report)
+        except asyncio.CancelledError:
+            await InterviewService._mark_submission_failed(db, submission)
+            raise
+        except ConflictError:
+            raise
+        except Exception as exc:
+            await InterviewService._mark_submission_failed(db, submission)
+            raise AIOutputError(message="AI 评分失败，请使用原请求重试") from exc
 
     @staticmethod
     async def submit_answer(
         db: AsyncSession,
         user_id: int,
         interview_id: int,
-        answer: str
+        question_index: int,
+        answer: str,
+        idempotency_key: str,
     ) -> Dict:
-        """提交当前题目的回答并获取 AI 评估"""
-        # 获取面试记录
-        query = select(Interview).where(
-            Interview.id == interview_id,
-            Interview.user_id == user_id
-        )
-        result = await db.execute(query)
-        interview = result.scalar_one_or_none()
-
-        if not interview:
-            raise NotFoundError(message="面试记录不存在")
-        if interview.status == "completed":
-            raise ValidationError(message="面试已结束")
-
-        # 获取简历上下文
-        resume_query = select(Resume).where(Resume.id == interview.resume_id)
-        resume_result = await db.execute(resume_query)
-        resume = resume_result.scalar_one_or_none()
-        parsed_resume = json.loads(resume.parsed_content) if resume and resume.parsed_content else {}
-
-        # 获取对话历史
-        msg_query = select(InterviewMessage).where(
-            InterviewMessage.interview_id == interview_id
-        ).order_by(InterviewMessage.id)
-        msg_result = await db.execute(msg_query)
-        messages = msg_result.scalars().all()
-        chat_history = [{"role": m.role, "content": m.content} for m in messages]
-
-        # 当前题目
-        current_index = interview.current_question_index
-        questions = interview.questions_data
-        current_question = questions[current_index]["question"]
-        # 题库题携带的 reference_answer / key_points 用作评分依据
-        current_ref_answer = questions[current_index].get("reference_answer")
-        current_key_points = questions[current_index].get("key_points")
-
-        # 保存候选人回答
-        candidate_msg = InterviewMessage(
+        submission = await InterviewService.prepare_answer_submission(
+            db=db,
+            user_id=user_id,
             interview_id=interview_id,
-            role="candidate",
-            content=answer,
-            question_index=current_index
-        )
-        db.add(candidate_msg)
-
-        # 调用 AI 评估回答
-        evaluation = await AIService.evaluate_answer(
-            question=current_question,
+            question_index=question_index,
             answer=answer,
-            resume_context=parsed_resume,
-            chat_history=chat_history,
-            reference_answer=current_ref_answer,
-            key_points=current_key_points,
+            idempotency_key=idempotency_key,
         )
-
-        score = float(evaluation.get("score", 5.0))
-        feedback = evaluation.get("feedback", "")
-
-        # 更新候选人消息的评分
-        candidate_msg.score = Decimal(str(score))
-        candidate_msg.feedback = feedback
-
-        # 检查是否为最后一题
-        next_index = current_index + 1
-        is_finished = next_index >= interview.total_questions
-
-        response = {
-            "score": score,
-            "feedback": feedback,
-            "question_index": current_index,
-            "is_finished": is_finished,
-            "next_question": None
-        }
-
-        if is_finished:
-            # 生成最终报告
-            interview.status = "completed"
-            interview.current_question_index = next_index
-
-            # 计算总分
-            all_scores = []
-            score_query = select(InterviewMessage).where(
-                InterviewMessage.interview_id == interview_id,
-                InterviewMessage.role == "candidate",
-                InterviewMessage.score.isnot(None)
-            )
-            score_result = await db.execute(score_query)
-            scored_msgs = score_result.scalars().all()
-            all_scores = [float(m.score) for m in scored_msgs]
-            all_scores.append(score)  # 加上当前评分
-
-            overall = round(sum(all_scores) / len(all_scores), 1) if all_scores else 0
-            interview.overall_score = Decimal(str(overall))
-
-            # 生成评估报告
-            qa_data = []
-            for i, q in enumerate(questions):
-                q_msgs = [m for m in messages if m.role == "candidate" and m.question_index == i]
-                qa_data.append({
-                    "question": q["question"],
-                    "answer": q_msgs[0].content if q_msgs else answer if i == current_index else "未回答",
-                    "score": float(q_msgs[0].score) if q_msgs and q_msgs[0].score else score if i == current_index else 0
-                })
-
-            try:
-                report = await AIService.generate_report(
-                    parsed_resume=parsed_resume,
-                    target_position=interview.target_position,
-                    questions_and_scores=qa_data
-                )
-                # 将每题评分加入报告
-                report["question_scores"] = [
-                    {"question": q["question"], "score": qa["score"], "feedback": ""}
-                    for q, qa in zip(questions, qa_data)
-                ]
-                interview.report = json.dumps(report, ensure_ascii=False)
-            except Exception as e:
-                logger.error(f"报告生成失败: {e}")
-                interview.report = json.dumps({"summary": "报告生成失败", "strengths": [], "weaknesses": [], "suggestions": []})
-
-        else:
-            # 进入下一题
-            interview.current_question_index = next_index
-            next_question = questions[next_index]["question"]
-            response["next_question"] = next_question
-
-            # 保存下一题作为面试官消息
-            interviewer_msg = InterviewMessage(
-                interview_id=interview_id,
-                role="interviewer",
-                content=next_question,
-                question_index=next_index
-            )
-            db.add(interviewer_msg)
-
-        await db.commit()
-        return response
+        return await InterviewService._execute_submission(db, submission)
 
     @staticmethod
-    async def submit_answer_stream(
-        db: AsyncSession,
-        user_id: int,
-        interview_id: int,
-        answer: str
-    ):
-        """流式提交回答 - 通过 SSE 逐块推送 AI 评语"""
-        import re
-
-        # 获取面试记录
-        query = select(Interview).where(
-            Interview.id == interview_id,
-            Interview.user_id == user_id
-        )
-        result = await db.execute(query)
-        interview = result.scalar_one_or_none()
-
-        if not interview:
-            yield f"data: {json.dumps({'type': 'error', 'content': '面试记录不存在'})}\n\n"
-            return
-        if interview.status == "completed":
-            yield f"data: {json.dumps({'type': 'error', 'content': '面试已结束'})}\n\n"
-            return
-
-        # 获取简历上下文
-        resume_query = select(Resume).where(Resume.id == interview.resume_id)
-        resume_result = await db.execute(resume_query)
-        resume = resume_result.scalar_one_or_none()
-        parsed_resume = json.loads(resume.parsed_content) if resume and resume.parsed_content else {}
-
-        # 获取对话历史
-        msg_query = select(InterviewMessage).where(
-            InterviewMessage.interview_id == interview_id
-        ).order_by(InterviewMessage.id)
-        msg_result = await db.execute(msg_query)
-        messages = msg_result.scalars().all()
-        chat_history = [{"role": m.role, "content": m.content} for m in messages]
-
-        current_index = interview.current_question_index
-        questions = interview.questions_data
-        current_question = questions[current_index]["question"]
-        # 题库题携带的 reference_answer / key_points 用作评分依据
-        current_ref_answer = questions[current_index].get("reference_answer")
-        current_key_points = questions[current_index].get("key_points")
-
-        # 保存候选人回答
-        candidate_msg = InterviewMessage(
-            interview_id=interview_id,
-            role="candidate",
-            content=answer,
-            question_index=current_index
-        )
-        db.add(candidate_msg)
-        await db.flush()
-
-        # 流式评估回答
-        full_text = ""
-        async for chunk in AIService.evaluate_answer_stream(
-            question=current_question,
-            answer=answer,
-            resume_context=parsed_resume,
-            chat_history=chat_history,
-            reference_answer=current_ref_answer,
-            key_points=current_key_points,
-        ):
-            full_text += chunk
-            yield f"data: {json.dumps({'type': 'chunk', 'content': chunk}, ensure_ascii=False)}\n\n"
-
-        # 从流式文本中提取评分
-        score = 5.0
-        feedback = full_text.strip()
-        json_match = re.search(r'\{[^}]*"score"\s*:\s*([\d.]+)[^}]*\}', full_text)
-        if json_match:
-            try:
-                score = float(json_match.group(1))
-                # 从反馈中移除 JSON 块
-                feedback = re.sub(r'```json\s*\{[^}]*\}\s*```', '', feedback).strip()
-                feedback = re.sub(r'\{[^}]*"score"[^}]*\}', '', feedback).strip()
-            except (ValueError, IndexError):
-                pass
-
-        candidate_msg.score = Decimal(str(score))
-        candidate_msg.feedback = feedback[:200]
-
-        # 检查是否为最后一题
-        next_index = current_index + 1
-        is_finished = next_index >= interview.total_questions
-
-        if is_finished:
-            interview.status = "completed"
-            interview.current_question_index = next_index
-
-            # 计算总分
-            all_scores = []
-            score_query = select(InterviewMessage).where(
-                InterviewMessage.interview_id == interview_id,
-                InterviewMessage.role == "candidate",
-                InterviewMessage.score.isnot(None)
-            )
-            score_result = await db.execute(score_query)
-            scored_msgs = score_result.scalars().all()
-            all_scores = [float(m.score) for m in scored_msgs]
-            if candidate_msg.score:
-                all_scores.append(float(candidate_msg.score))
-            overall = round(sum(all_scores) / len(all_scores), 1) if all_scores else 0
-            interview.overall_score = Decimal(str(overall))
-
-            # 生成评估报告
-            qa_data = []
-            for i, q in enumerate(questions):
-                q_msgs = [m for m in messages if m.role == "candidate" and m.question_index == i]
-                qa_data.append({
-                    "question": q["question"],
-                    "answer": q_msgs[0].content if q_msgs else answer if i == current_index else "未回答",
-                    "score": float(q_msgs[0].score) if q_msgs and q_msgs[0].score else score if i == current_index else 0
-                })
-            try:
-                report = await AIService.generate_report(
-                    parsed_resume=parsed_resume,
-                    target_position=interview.target_position,
-                    questions_and_scores=qa_data
-                )
-                report["question_scores"] = [
-                    {"question": q["question"], "score": qa["score"], "feedback": ""}
-                    for q, qa in zip(questions, qa_data)
-                ]
-                interview.report = json.dumps(report, ensure_ascii=False)
-            except Exception as e:
-                logger.error(f"报告生成失败: {e}")
-                interview.report = json.dumps({"summary": "报告生成失败", "strengths": [], "weaknesses": [], "suggestions": []})
-
-            await db.commit()
-            yield f"data: {json.dumps({'type': 'done', 'score': score, 'feedback': feedback[:200], 'is_finished': True, 'question_index': current_index}, ensure_ascii=False)}\n\n"
-        else:
-            # 进入下一题
-            interview.current_question_index = next_index
-            next_question = questions[next_index]["question"]
-
-            interviewer_msg = InterviewMessage(
-                interview_id=interview_id,
-                role="interviewer",
-                content=next_question,
-                question_index=next_index
-            )
-            db.add(interviewer_msg)
-            await db.commit()
-            yield f"data: {json.dumps({'type': 'done', 'score': score, 'feedback': feedback[:200], 'is_finished': False, 'next_question': next_question, 'question_index': current_index}, ensure_ascii=False)}\n\n"
+    async def submit_answer_stream(db: AsyncSession, submission: dict):
+        try:
+            result = await InterviewService._execute_submission(db, submission)
+            feedback = result["feedback"]
+            for start in range(0, len(feedback), 48):
+                event = {
+                    "event_id": submission["idempotency_key"],
+                    "question_index": result["question_index"],
+                    "delta": feedback[start:start + 48],
+                }
+                yield f"event: feedback_delta\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"
+                await asyncio.sleep(0)
+            completed = {"event_id": submission["idempotency_key"], **result}
+            yield f"event: evaluation_completed\ndata: {json.dumps(completed, ensure_ascii=False)}\n\n"
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            detail = getattr(exc, "detail", str(exc))
+            event = {"event_id": submission["idempotency_key"], "message": detail}
+            yield f"event: error\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"
 
     @staticmethod
-    async def get_report(
-        db: AsyncSession,
-        user_id: int,
-        interview_id: int
-    ) -> Dict:
-        """获取面试评估报告"""
-        query = select(Interview).where(
-            Interview.id == interview_id,
-            Interview.user_id == user_id
-        )
-        result = await db.execute(query)
-        interview = result.scalar_one_or_none()
-
+    async def get_report(db: AsyncSession, user_id: int, interview_id: int) -> Dict:
+        interview = (
+            await db.execute(
+                select(Interview).where(
+                    Interview.id == interview_id,
+                    Interview.user_id == user_id,
+                )
+            )
+        ).scalar_one_or_none()
         if not interview:
             raise NotFoundError(message="面试记录不存在")
         if interview.status != "completed":
             raise ValidationError(message="面试尚未完成")
 
-        report = {}
-        if interview.report:
-            try:
-                report = json.loads(interview.report)
-            except json.JSONDecodeError:
-                report = {}
-
+        try:
+            report = json.loads(interview.report) if interview.report else {}
+        except json.JSONDecodeError:
+            report = {}
         return {
             "interview_id": interview.id,
-            "overall_score": float(interview.overall_score) if interview.overall_score else 0,
+            "overall_score": float(interview.overall_score or 0),
             "total_questions": interview.total_questions,
-            "report": report
+            "report": report,
         }
 
     @staticmethod
-    async def get_interviews(
-        db: AsyncSession,
-        user_id: int
-    ) -> Dict:
-        """获取用户的所有面试记录"""
-        query = select(Interview).where(
-            Interview.user_id == user_id
-        ).order_by(Interview.created_at.desc())
-        result = await db.execute(query)
-        interviews = result.scalars().all()
-
+    async def get_interviews(db: AsyncSession, user_id: int) -> Dict:
+        interviews = (
+            await db.execute(
+                select(Interview)
+                .where(Interview.user_id == user_id)
+                .order_by(Interview.created_at.desc())
+            )
+        ).scalars().all()
         items = [
             {
-                "interview_id": i.id,
-                "target_position": i.target_position,
-                "difficulty": i.difficulty,
-                "overall_score": float(i.overall_score) if i.overall_score else None,
-                "total_questions": i.total_questions,
-                "status": i.status,
-                "created_at": i.created_at.isoformat() if i.created_at else None
+                "interview_id": item.id,
+                "position_tag": item.position_tag,
+                "target_position": item.target_position,
+                "difficulty": item.difficulty,
+                "overall_score": float(item.overall_score) if item.overall_score is not None else None,
+                "total_questions": item.total_questions,
+                "status": item.status,
+                "created_at": item.created_at.isoformat() if item.created_at else None,
             }
-            for i in interviews
+            for item in interviews
         ]
-
-        return {
-            "total": len(items),
-            "items": items
-        }
+        return {"total": len(items), "items": items}
 
     @staticmethod
     async def get_interview_messages(
         db: AsyncSession,
         user_id: int,
-        interview_id: int
+        interview_id: int,
     ) -> List[Dict]:
-        """获取面试的所有对话消息"""
-        # 验证面试归属权
-        interview_query = select(Interview).where(
-            Interview.id == interview_id,
-            Interview.user_id == user_id
-        )
-        interview_result = await db.execute(interview_query)
-        interview = interview_result.scalar_one_or_none()
+        interview = (
+            await db.execute(
+                select(Interview).where(
+                    Interview.id == interview_id,
+                    Interview.user_id == user_id,
+                )
+            )
+        ).scalar_one_or_none()
         if not interview:
             raise NotFoundError(message="面试记录不存在")
 
-        query = select(InterviewMessage).where(
-            InterviewMessage.interview_id == interview_id
-        ).order_by(InterviewMessage.id)
-        result = await db.execute(query)
-        messages = result.scalars().all()
-
+        messages = (
+            await db.execute(
+                select(InterviewMessage)
+                .where(InterviewMessage.interview_id == interview_id)
+                .order_by(InterviewMessage.id)
+            )
+        ).scalars().all()
         return [
             {
-                "id": m.id,
-                "role": m.role,
-                "content": m.content,
-                "question_index": m.question_index,
-                "score": float(m.score) if m.score else None,
-                "feedback": m.feedback,
-                "created_at": m.created_at.isoformat() if m.created_at else None
+                "id": message.id,
+                "role": message.role,
+                "content": message.content,
+                "question_index": message.question_index,
+                "score": float(message.score) if message.score is not None else None,
+                "feedback": message.feedback,
+                "evaluation_status": message.evaluation_status,
+                "created_at": message.created_at.isoformat() if message.created_at else None,
             }
-            for m in messages
+            for message in messages
+            if message.evaluation_status != "failed"
         ]
 
     @staticmethod
-    async def delete_interview(
-        db: AsyncSession,
-        user_id: int,
-        interview_id: int
-    ) -> Dict:
-        """删除面试记录及其关联的对话消息"""
+    async def delete_interview(db: AsyncSession, user_id: int, interview_id: int) -> Dict:
         from sqlalchemy import delete as sql_delete
 
-        query = select(Interview).where(
-            Interview.id == interview_id,
-            Interview.user_id == user_id
-        )
-        result = await db.execute(query)
-        interview = result.scalar_one_or_none()
-
+        interview = (
+            await db.execute(
+                select(Interview).where(
+                    Interview.id == interview_id,
+                    Interview.user_id == user_id,
+                )
+            )
+        ).scalar_one_or_none()
         if not interview:
             raise NotFoundError(message="面试记录不存在")
-
-        # 先删除关联的对话消息
         await db.execute(
             sql_delete(InterviewMessage).where(InterviewMessage.interview_id == interview_id)
         )
-        # 再删除面试记录
         await db.delete(interview)
         await db.commit()
-
         return {"message": "面试记录已删除"}
 
     @staticmethod
-    async def delete_interview_admin(
-        db: AsyncSession,
-        interview_id: int
-    ) -> Dict:
-        """管理员删除面试记录（不校验用户归属）"""
+    async def delete_interview_admin(db: AsyncSession, interview_id: int) -> Dict:
         from sqlalchemy import delete as sql_delete
 
         interview = await db.get(Interview, interview_id)
         if not interview:
             raise NotFoundError(message="面试记录不存在")
-
         await db.execute(
             sql_delete(InterviewMessage).where(InterviewMessage.interview_id == interview_id)
         )
         await db.delete(interview)
         await db.commit()
-
         return {"message": "面试记录已删除"}
 
 

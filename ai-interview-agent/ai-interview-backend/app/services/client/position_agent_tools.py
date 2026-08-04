@@ -298,7 +298,7 @@ async def start_mock_interview(
                 db=db,
                 user_id=resume.user_id,
                 resume_id=resume_id,
-                target_position=template.title,
+                position_tag=position_tag,
                 difficulty=final_difficulty,
                 total_questions=final_total,
             )

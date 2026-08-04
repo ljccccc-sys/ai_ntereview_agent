@@ -50,6 +50,18 @@ class ServerError(APIException):
         super().__init__(code=1005, message=message, status_code=500, data=data, language=language)
 
 
+class ConflictError(APIException):
+    """The resource state conflicts with the requested operation."""
+    def __init__(self, message: str = "请求与当前状态冲突", data: Any = None, language: Optional[str] = None):
+        super().__init__(code=1007, message=message, status_code=409, data=data, language=language)
+
+
+class AIOutputError(APIException):
+    """The upstream model did not return a valid business response."""
+    def __init__(self, message: str = "AI 输出格式异常", data: Any = None, language: Optional[str] = None):
+        super().__init__(code=1008, message=message, status_code=502, data=data, language=language)
+
+
 class ForeignKeyViolationError(APIException):
     """外键约束冲突"""
     def __init__(

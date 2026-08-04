@@ -139,8 +139,8 @@ def create_app():
     # 提供上传文件的静态访问（头像、简历等）
     from fastapi.staticfiles import StaticFiles
     import os
-    os.makedirs("uploads/avatars", exist_ok=True)
-    app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+    os.makedirs(os.path.join(settings.UPLOAD_ROOT, "avatars"), exist_ok=True)
+    app.mount("/uploads", StaticFiles(directory=settings.UPLOAD_ROOT), name="uploads")
 
     @app.exception_handler(APIException)
     async def api_exception_handler(request: Request, exc: APIException):

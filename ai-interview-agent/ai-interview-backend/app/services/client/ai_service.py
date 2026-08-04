@@ -1,11 +1,18 @@
 import json
 import logging
 import re
-from typing import Dict, List, Optional
+from typing import Callable, Dict, List, Optional, Type, TypeVar
 from openai import AsyncOpenAI
+from pydantic import BaseModel, ValidationError as PydanticValidationError
 from app.core.config import settings
+from app.schemas.client.ai_outputs import (
+    AnswerEvaluation,
+    InterviewReportOutput,
+    QuestionSet,
+)
 
 logger = logging.getLogger(__name__)
+AIModel = TypeVar("AIModel", bound=BaseModel)
 
 # DeepSeek 使用 OpenAI 兼容 API
 client = AsyncOpenAI(
@@ -90,6 +97,69 @@ class AIService:
                 continue
 
         raise ValueError(f"无法从模型输出中提取 JSON: {text[:300]}")
+
+    @staticmethod
+    async def _structured_call(
+        messages: list,
+        schema: Type[AIModel],
+        temperature: float,
+        context: dict | None = None,
+        business_validator: Callable[[AIModel], None] | None = None,
+    ) -> AIModel:
+        """Call the model and validate its response, with one format-repair attempt."""
+        working_messages = list(messages)
+        last_error: Exception | None = None
+
+        for attempt in range(2):
+            raw = await AIService._chat(working_messages, temperature=temperature)
+            try:
+                payload = AIService._extract_json(raw)
+                validated = schema.model_validate(payload, context=context)
+                if business_validator:
+                    business_validator(validated)
+                return validated
+            except (ValueError, PydanticValidationError) as exc:
+                last_error = exc
+                if attempt == 1:
+                    break
+                working_messages.extend([
+                    {"role": "assistant", "content": raw},
+                    {
+                        "role": "user",
+                        "content": (
+                            "上一次输出未通过校验："
+                            f"{str(exc)[:800]}。请只返回修复后的 JSON，不要解释。"
+                        ),
+                    },
+                ])
+
+        raise ValueError(f"AI structured output validation failed: {last_error}")
+
+    @staticmethod
+    def _validated_questions(
+        question_set: QuestionSet,
+        candidates: list | None = None,
+        required_bank_ids: set[int] | None = None,
+    ) -> list[dict]:
+        candidate_map = {item["id"]: item for item in (candidates or [])}
+        selected_bank_ids: set[int] = set()
+        result: list[dict] = []
+
+        for question in question_set.questions:
+            item = question.model_dump()
+            if question.source == "from_bank":
+                candidate = candidate_map.get(question.bank_id)
+                if candidate is None:
+                    raise ValueError(f"bank_id {question.bank_id} is not in the retrieval candidates")
+                selected_bank_ids.add(question.bank_id)
+                item["reference_answer"] = candidate.get("reference_answer")
+                item["key_points"] = candidate.get("key_points")
+            result.append(item)
+
+        if required_bank_ids and not required_bank_ids.issubset(selected_bank_ids):
+            missing = sorted(required_bank_ids - selected_bank_ids)
+            raise ValueError(f"seed questions were not preserved: {missing}")
+        return result
 
     @staticmethod
     async def parse_resume(resume_text: str) -> dict:
@@ -220,8 +290,10 @@ class AIService:
                 )
             }
         ]
-        result = await AIService._chat(messages, temperature=0.7)
-        return AIService._extract_json(result)
+        result = await AIService._structured_call(
+            messages, QuestionSet, temperature=0.7, context={"expected_count": count}
+        )
+        return AIService._validated_questions(result)
 
     @staticmethod
     async def evaluate_answer(
@@ -278,8 +350,8 @@ class AIService:
                 )
             }
         ]
-        result = await AIService._chat(messages, temperature=0.5)
-        return AIService._extract_json(result)
+        result = await AIService._structured_call(messages, AnswerEvaluation, temperature=0.5)
+        return result.model_dump()
 
     @staticmethod
     async def evaluate_answer_stream(
@@ -381,8 +453,16 @@ class AIService:
                 )
             }
         ]
-        result = await AIService._chat(messages, temperature=0.3)
-        return AIService._extract_json(result)
+        result = await AIService._structured_call(
+            messages,
+            QuestionSet,
+            temperature=0.3,
+            context={"expected_count": target_n},
+            business_validator=lambda value: AIService._validated_questions(
+                value, candidates=candidates
+            ),
+        )
+        return AIService._validated_questions(result, candidates=candidates)
 
     @staticmethod
     async def generate_with_seeds(
@@ -432,8 +512,22 @@ class AIService:
                 )
             }
         ]
-        result = await AIService._chat(messages, temperature=0.5)
-        return AIService._extract_json(result)
+        result = await AIService._structured_call(
+            messages,
+            QuestionSet,
+            temperature=0.5,
+            context={"expected_count": target_n},
+            business_validator=lambda value: AIService._validated_questions(
+                value,
+                candidates=seed_questions,
+                required_bank_ids={item["id"] for item in seed_questions},
+            ),
+        )
+        return AIService._validated_questions(
+            result,
+            candidates=seed_questions,
+            required_bank_ids={item["id"] for item in seed_questions},
+        )
 
     @staticmethod
     async def generate_report(
@@ -473,5 +567,5 @@ class AIService:
                 )
             }
         ]
-        result = await AIService._chat(messages, temperature=0.5)
-        return AIService._extract_json(result)
+        result = await AIService._structured_call(messages, InterviewReportOutput, temperature=0.5)
+        return result.model_dump()

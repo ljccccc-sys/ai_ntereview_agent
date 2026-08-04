@@ -15,7 +15,11 @@
         </div>
         <div class="form-group">
           <label>目标岗位</label>
-          <input v-model="targetPosition" placeholder="例如：Python后端开发工程师" />
+          <select v-model="positionTag">
+            <option v-for="position in positions" :key="position.tag" :value="position.tag">
+              {{ position.title }}
+            </option>
+          </select>
         </div>
         <p v-if="error" class="error">{{ error }}</p>
         <button class="btn-primary" style="width:100%" @click="handleUpload" :disabled="!file || uploading">
@@ -140,7 +144,7 @@
 </template>
 
 <script setup>
-import { ref, onUnmounted } from 'vue'
+import { computed, ref, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { uploadResume, getResume } from '../api/resume'
 import { startInterview } from '../api/interview'
@@ -148,7 +152,20 @@ import { startInterview } from '../api/interview'
 const router = useRouter()
 const step = ref(1)
 const file = ref(null)
-const targetPosition = ref('Python后端开发工程师')
+const positions = [
+  { tag: 'python_backend', title: 'Python 后端开发工程师' },
+  { tag: 'java_backend', title: 'Java 后端开发工程师' },
+  { tag: 'vue_frontend', title: 'Vue 前端开发工程师' },
+  { tag: 'react_frontend', title: 'React 前端开发工程师' },
+  { tag: 'ai_application', title: 'AI 应用开发工程师' },
+  { tag: 'fullstack', title: '全栈开发工程师' },
+  { tag: 'mobile_android', title: 'Android 开发工程师' },
+  { tag: 'devops', title: 'DevOps / 运维工程师' }
+]
+const positionTag = ref('python_backend')
+const targetPosition = computed(() => (
+  positions.find(position => position.tag === positionTag.value)?.title || ''
+))
 const difficulty = ref('medium')
 const totalQuestions = ref(5)
 const uploading = ref(false)
@@ -345,7 +362,7 @@ async function handleStart() {
   try {
     const data = await startInterview({
       resume_id: resumeId.value,
-      target_position: targetPosition.value,
+      position_tag: positionTag.value,
       difficulty: difficulty.value,
       total_questions: totalQuestions.value
     })
