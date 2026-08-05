@@ -1,11 +1,20 @@
 import io
 import logging
+import time
 from sqlalchemy import select, delete, update, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from app.models.knowledge import KnowledgeDocument, KnowledgeChunk
+from app.core.config import settings
+from app.middleware.request_context import get_request_id
 from app.services.common.embedding import embed_texts, embed_text
+from app.services.common.metrics import metrics
+from app.services.common.retrieval import (
+    build_search_text,
+    decorate_vector_results,
+    reciprocal_rank_fusion,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -73,6 +82,8 @@ class KnowledgeService:
                     chunk_index=i,
                     content=chunk,
                     embedding=emb,
+                    search_text=build_search_text(chunk),
+                    embedding_version=settings.KNOWLEDGE_EMBEDDING_MODEL,
                 )
                 for i, (chunk, emb) in enumerate(zip(chunks, embeddings))
             ]
@@ -139,45 +150,102 @@ class KnowledgeService:
         k: int = 4,
         category: str | None = None,
         min_score: float = 0.3,
+        mode: str | None = None,
     ) -> list[dict]:
-        """
-        语义检索文档 chunk。
-        返回列表：[{id, document_id, content, similarity}, ...]
-        """
-        query_vec = await embed_text(query)
-        distance_threshold = 1.0 - min_score  # cosine_distance = 1 - cosine_similarity
-
-        stmt = (
-            select(
-                KnowledgeChunk.id,
-                KnowledgeChunk.document_id,
-                KnowledgeChunk.content,
-                KnowledgeChunk.embedding.cosine_distance(query_vec).label("distance"),
-            )
-            .join(KnowledgeDocument, KnowledgeChunk.document_id == KnowledgeDocument.id)
-            .where(
-                KnowledgeChunk.embedding.is_not(None),
-                KnowledgeDocument.is_active == True,
-                KnowledgeChunk.embedding.cosine_distance(query_vec) <= distance_threshold,
-            )
-            .order_by(KnowledgeChunk.embedding.cosine_distance(query_vec))
-            .limit(k)
+        """Retrieve knowledge chunks with vector or PostgreSQL hybrid ranking."""
+        started = time.perf_counter()
+        mode = mode or settings.RAG_RETRIEVAL_MODE
+        candidate_limit = min(100, max(k, k * settings.RAG_CANDIDATE_FACTOR))
+        conditions = [KnowledgeDocument.is_active == True]
+        if category:
+            conditions.append(KnowledgeDocument.category == category)
+        columns = (
+            KnowledgeChunk.id,
+            KnowledgeChunk.document_id,
+            KnowledgeChunk.content,
+            KnowledgeDocument.title.label("document_title"),
+            KnowledgeDocument.category.label("document_category"),
         )
 
-        if category:
-            stmt = stmt.where(KnowledgeDocument.category == category)
+        vector_rows: list[dict] = []
+        try:
+            query_vec = await embed_text(query)
+            distance_threshold = 1.0 - min_score
+            stmt = (
+                select(
+                    *columns,
+                    KnowledgeChunk.embedding.cosine_distance(query_vec).label("distance"),
+                )
+                .join(KnowledgeDocument, KnowledgeChunk.document_id == KnowledgeDocument.id)
+                .where(
+                    *conditions,
+                    KnowledgeChunk.embedding.is_not(None),
+                    KnowledgeChunk.embedding.cosine_distance(query_vec) <= distance_threshold,
+                )
+                .order_by(KnowledgeChunk.embedding.cosine_distance(query_vec))
+                .limit(candidate_limit)
+            )
+            result = await db.execute(stmt)
+            vector_rows = [
+                {
+                    **{key: value for key, value in row.items() if key != "distance"},
+                    "vector_score": round(1.0 - float(row["distance"]), 4),
+                }
+                for row in result.mappings().all()
+            ]
+        except Exception:
+            if mode == "vector":
+                raise
+            logger.exception("Hybrid vector branch failed; continuing with lexical retrieval")
+            metrics.increment("rag_retrieval_branch_failures_total", branch="vector", resource="knowledge")
 
-        result = await db.execute(stmt)
-        rows = result.mappings().all()
-        return [
-            {
-                "id": row["id"],
-                "document_id": row["document_id"],
-                "content": row["content"],
-                "similarity": round(1.0 - float(row["distance"]), 4),
-            }
-            for row in rows
-        ]
+        if mode == "vector":
+            items = decorate_vector_results(vector_rows, k)
+        else:
+            normalized_query = build_search_text(query)
+            lexical_score = func.greatest(
+                func.word_similarity(normalized_query, KnowledgeChunk.search_text),
+                func.similarity(KnowledgeChunk.search_text, normalized_query),
+            ).label("lexical_score")
+            lexical_stmt = (
+                select(*columns, lexical_score)
+                .join(KnowledgeDocument, KnowledgeChunk.document_id == KnowledgeDocument.id)
+                .where(
+                    *conditions,
+                    KnowledgeChunk.search_text != "",
+                    lexical_score >= settings.RAG_LEXICAL_MIN_SCORE,
+                )
+                .order_by(lexical_score.desc(), KnowledgeChunk.id)
+                .limit(candidate_limit)
+            )
+            lexical_result = await db.execute(lexical_stmt)
+            lexical_rows = [
+                {**dict(row), "lexical_score": round(float(row["lexical_score"]), 4)}
+                for row in lexical_result.mappings().all()
+            ]
+            items = reciprocal_rank_fusion(
+                vector_rows,
+                lexical_rows,
+                limit=k,
+                rrf_k=settings.RAG_RRF_K,
+                vector_weight=settings.RAG_VECTOR_WEIGHT,
+                lexical_weight=settings.RAG_LEXICAL_WEIGHT,
+            )
+
+        duration_ms = (time.perf_counter() - started) * 1000
+        metrics.increment("rag_retrieval_total", mode=mode, resource="knowledge")
+        metrics.observe("rag_retrieval_duration_ms", duration_ms, mode=mode, resource="knowledge")
+        logger.info(
+            "rag_retrieval request_id=%s resource=knowledge mode=%s category=%s "
+            "candidates=%s duration_ms=%.2f version=%s",
+            get_request_id(),
+            mode,
+            category,
+            len(items),
+            duration_ms,
+            settings.RAG_RETRIEVAL_VERSION,
+        )
+        return items
 
     @staticmethod
     async def get_document_list(

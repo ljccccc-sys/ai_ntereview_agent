@@ -84,6 +84,8 @@ async def get_interview_detail(
         "total_questions": interview.total_questions,
         "overall_score": float(interview.overall_score) if interview.overall_score else None,
         "status": interview.status,
+        "retrieval_version": interview.retrieval_version,
+        "retrieval_metadata": interview.retrieval_metadata,
         "report": report,
         "messages": [
             {

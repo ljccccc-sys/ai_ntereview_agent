@@ -32,4 +32,6 @@ class KnowledgeChunk(BaseModel):
     content = Column(Text, nullable=False)
     content_hash = Column(String(64), nullable=True)
     embedding = Column(Vector(1024), nullable=True)
+    search_text = Column(Text, nullable=False, default="")
+    embedding_version = Column(String(50), nullable=True)
     metadata_ = Column("metadata", JSONB, nullable=True)   # 页码、位置等

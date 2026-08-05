@@ -4,6 +4,7 @@ from app.common.release import RELEASE_CONFIG
 from app.services.common.redis import redis_client
 from app.db.session import get_db
 from sqlalchemy import text
+from app.services.common.metrics import metrics
 
 router = APIRouter()
 
@@ -58,5 +59,10 @@ async def health_check():
 @router.get("/release")
 async def get_release_config():
     return ApiResponse.success(data=RELEASE_CONFIG)
-    
 
+
+@router.get("/metrics")
+async def get_runtime_metrics():
+    """Return aggregate process metrics without request bodies or personal data."""
+    return ApiResponse.success(data=metrics.snapshot())
+    

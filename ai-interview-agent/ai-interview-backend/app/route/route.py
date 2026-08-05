@@ -11,6 +11,7 @@ from contextlib import asynccontextmanager
 from app.core.log_config import setup_logging, shutdown_logging, is_master_process
 from app.services.common.redis import redis_client
 from app.services.common.thread_pool import thread_pool_service
+from app.middleware.request_context import RequestContextMiddleware
 from app.db.base import close_db_engine
 from app.schedule.schedule import setup_scheduler, shutdown_scheduler
 import logging
@@ -75,6 +76,8 @@ def create_app():
         redoc_url=None,  # 禁用默认ReDoc
         openapi_url=None,  # 禁用默认OpenAPI
     )
+
+    app.add_middleware(RequestContextMiddleware)
 
     # 配置CORS
     app.add_middleware(

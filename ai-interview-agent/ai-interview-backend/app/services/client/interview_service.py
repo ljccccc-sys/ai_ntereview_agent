@@ -21,21 +21,63 @@ from app.models.position_template import PositionTemplate
 from app.models.resume import Resume
 from app.services.backoffice.question_bank_service import QuestionBankService
 from app.services.client.ai_service import AIService
+from app.services.client.interview_blueprint import InterviewBlueprint
+from app.services.common.metrics import metrics
+from app.services.common.retrieval import resolve_retrieval_mode
 
 logger = logging.getLogger(__name__)
 
 
-def _build_retrieval_query(target_position: str, parsed_resume: dict) -> str:
+def _build_retrieval_query(
+    target_position: str,
+    parsed_resume: dict,
+    template: PositionTemplate | None = None,
+) -> str:
     """Build the embedding query from display text; metadata uses position_tag."""
     skills = parsed_resume.get("skills") or []
     if isinstance(skills, list):
         top_skills = " ".join(str(skill) for skill in skills[:8])
     else:
         top_skills = str(skills)[:200]
-    return f"{target_position} {top_skills}".strip()
+    template_keywords = []
+    if template:
+        template_keywords.extend(template.recommended_query_keywords or [])
+        template_keywords.extend(template.focus_topics or [])
+    return " ".join(
+        part for part in [target_position, top_skills, " ".join(map(str, template_keywords[:12]))]
+        if part
+    ).strip()
 
 
 class InterviewService:
+    @staticmethod
+    async def _recent_bank_ids(
+        db: AsyncSession,
+        user_id: int | None,
+        position_tag: str,
+    ) -> set[int]:
+        if user_id is None or settings.RAG_RECENT_INTERVIEWS <= 0:
+            return set()
+        rows = (
+            await db.execute(
+                select(Interview.questions_data)
+                .where(
+                    Interview.user_id == user_id,
+                    Interview.position_tag == position_tag,
+                    Interview.status == "completed",
+                )
+                .order_by(Interview.created_at.desc())
+                .limit(settings.RAG_RECENT_INTERVIEWS)
+            )
+        ).scalars().all()
+        result: set[int] = set()
+        for questions in rows:
+            for question in questions or []:
+                bank_id = question.get("bank_id") if isinstance(question, dict) else None
+                if bank_id:
+                    result.add(int(bank_id))
+        return result
+
     @staticmethod
     async def _generate_questions_with_rag(
         db: AsyncSession,
@@ -44,47 +86,65 @@ class InterviewService:
         target_position: str,
         difficulty: str,
         total_questions: int,
-    ) -> list:
-        query = _build_retrieval_query(target_position, parsed_resume)
-        recall_k = total_questions * settings.QUESTION_BANK_RECALL_FACTOR
+        template: PositionTemplate | None = None,
+        user_id: int | None = None,
+        return_metadata: bool = False,
+    ):
+        query = _build_retrieval_query(target_position, parsed_resume, template)
+        recall_k = max(
+            settings.QUESTION_BANK_TOP_K,
+            total_questions * settings.QUESTION_BANK_RECALL_FACTOR,
+        )
+        mode = resolve_retrieval_mode(
+            settings.RAG_RETRIEVAL_MODE,
+            settings.RAG_HYBRID_PERCENT,
+            user_id,
+        )
+        blueprint = InterviewBlueprint.build(total_questions, difficulty)
+        recent_ids = await InterviewService._recent_bank_ids(db, user_id, position_tag)
 
         candidates = await QuestionBankService.retrieve_questions(
             query=query,
             db=db,
             k=recall_k,
             position_tag=position_tag,
-            difficulty=difficulty,
+            difficulty=None,
             min_score=settings.QUESTION_BANK_MIN_SCORE,
+            mode=mode,
+            recent_question_ids=recent_ids,
         )
-        if len(candidates) < total_questions:
-            relaxed = await QuestionBankService.retrieve_questions(
-                query=query,
-                db=db,
-                k=recall_k,
-                position_tag=None,
-                difficulty=difficulty,
-                min_score=settings.QUESTION_BANK_MIN_SCORE,
-            )
-            seen = {candidate["id"] for candidate in candidates}
-            for candidate in relaxed:
-                if candidate["id"] not in seen:
-                    candidates.append(candidate)
-                    seen.add(candidate["id"])
-
-        count = len(candidates)
-        logger.info("[RAG] recalled %s questions for %s", count, position_tag)
-        if count >= total_questions:
+        selected = blueprint.select_candidates(candidates)
+        metadata = {
+            "mode": mode,
+            "version": settings.RAG_RETRIEVAL_VERSION if mode == "hybrid" else "vector-v1",
+            "blueprint": blueprint.as_dict(),
+            "candidate_count": len(candidates),
+            "selected_bank_ids": [item["id"] for item in selected],
+            "recent_penalized_ids": sorted(recent_ids.intersection({item["id"] for item in candidates})),
+        }
+        logger.info(
+            "[RAG] recalled=%s selected=%s position_tag=%s mode=%s blueprint=%s",
+            len(candidates),
+            len(selected),
+            position_tag,
+            mode,
+            blueprint.category_counts,
+        )
+        metrics.increment("rag_blueprint_total", mode=mode, position_tag=position_tag)
+        if len(selected) == total_questions:
             try:
-                return await AIService.select_and_adapt_questions(
-                    candidates=candidates,
+                questions = await AIService.select_and_adapt_questions(
+                    candidates=selected,
                     parsed_resume=parsed_resume,
                     target_position=target_position,
                     difficulty=difficulty,
                     target_n=total_questions,
+                    blueprint=blueprint,
                 )
             except Exception as exc:
                 logger.warning("AI question selection failed; using deterministic candidates: %s", exc)
-                return [
+                metrics.increment("rag_question_fallback_total", reason="selection_failed")
+                questions = [
                     {
                         "index": index,
                         "question": candidate["question"],
@@ -94,30 +154,35 @@ class InterviewService:
                         "key_points": candidate.get("key_points"),
                         "source": "from_bank",
                     }
-                    for index, candidate in enumerate(candidates[:total_questions])
+                    for index, candidate in enumerate(selected)
                 ]
-
-        if count:
+        elif selected:
             try:
-                return await AIService.generate_with_seeds(
-                    seed_questions=candidates,
+                questions = await AIService.generate_with_seeds(
+                    seed_questions=selected,
                     parsed_resume=parsed_resume,
                     target_position=target_position,
                     difficulty=difficulty,
                     target_n=total_questions,
+                    blueprint=blueprint,
                 )
             except Exception as exc:
                 raise AIOutputError(message="题库不足且 AI 补题失败，请稍后重试") from exc
+        else:
+            try:
+                questions = await AIService.generate_questions(
+                    parsed_resume=parsed_resume,
+                    target_position=target_position,
+                    difficulty=difficulty,
+                    count=total_questions,
+                    blueprint=blueprint,
+                )
+            except Exception as exc:
+                raise AIOutputError(message="题库为空且 AI 出题失败，请稍后重试") from exc
 
-        try:
-            return await AIService.generate_questions(
-                parsed_resume=parsed_resume,
-                target_position=target_position,
-                difficulty=difficulty,
-                count=total_questions,
-            )
-        except Exception as exc:
-            raise AIOutputError(message="题库为空且 AI 出题失败，请稍后重试") from exc
+        questions = blueprint.normalize_questions(questions)
+        blueprint.validate_questions(questions)
+        return (questions, metadata) if return_metadata else questions
 
     @staticmethod
     async def start_interview(
@@ -155,13 +220,16 @@ class InterviewService:
         except (TypeError, json.JSONDecodeError) as exc:
             raise ValidationError(message="简历解析结果无效") from exc
 
-        questions = await InterviewService._generate_questions_with_rag(
+        questions, retrieval_metadata = await InterviewService._generate_questions_with_rag(
             db=db,
             parsed_resume=parsed_resume,
             position_tag=position_tag,
             target_position=target_position,
             difficulty=difficulty,
             total_questions=total_questions,
+            template=template,
+            user_id=user_id,
+            return_metadata=True,
         )
         if len(questions) != total_questions:
             raise AIOutputError(message="AI 返回的题目数量不正确")
@@ -181,6 +249,8 @@ class InterviewService:
             version=0,
             questions_data=questions,
             status="in_progress",
+            retrieval_version=retrieval_metadata["version"],
+            retrieval_metadata=retrieval_metadata,
         )
         db.add(interview)
         await db.flush()

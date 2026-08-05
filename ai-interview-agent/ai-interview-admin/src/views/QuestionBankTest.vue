@@ -36,6 +36,23 @@
             <option value="hard">困难</option>
           </select>
         </div>
+        <div class="form-item">
+          <label>题型（可选）</label>
+          <select v-model="category">
+            <option value="">全部</option>
+            <option value="technical">技术题</option>
+            <option value="project">项目题</option>
+            <option value="system_design">系统设计</option>
+            <option value="behavioral">行为题</option>
+          </select>
+        </div>
+        <div class="form-item span-2">
+          <label>检索模式</label>
+          <div class="segmented" role="group" aria-label="检索模式">
+            <button type="button" :class="{ active: mode === 'vector' }" @click="mode = 'vector'">向量</button>
+            <button type="button" :class="{ active: mode === 'hybrid' }" @click="mode = 'hybrid'">混合</button>
+          </div>
+        </div>
       </div>
 
       <div class="actions">
@@ -46,7 +63,11 @@
     <div v-if="result" class="card result-card">
       <div class="result-header">
         <span>查询：<b>{{ result.query }}</b></span>
-        <span class="badge badge-blue">召回 {{ result.count }} 题</span>
+        <div class="result-meta">
+          <span class="badge badge-yellow">{{ result.mode }}</span>
+          <span class="badge badge-blue">召回 {{ result.count }} 题</span>
+          <span class="version">{{ result.retrieval_version }}</span>
+        </div>
       </div>
 
       <div v-if="!result.items.length" class="empty">没有匹配的题目，建议降低 min_score 阈值或先往题库里加题</div>
@@ -58,9 +79,16 @@
           <span class="badge badge-blue">{{ item.category }}</span>
           <span class="badge badge-yellow">{{ item.position_tag }}</span>
           <span :class="['badge', diffClass(item.difficulty)]">{{ item.difficulty }}</span>
-          <span class="ri-sim">相似度 {{ (item.similarity * 100).toFixed(1) }}%</span>
+          <span class="ri-sim">兼容相似度 {{ (item.similarity * 100).toFixed(1) }}%</span>
         </div>
         <div class="ri-q">{{ item.question }}</div>
+        <div class="score-grid">
+          <span>向量 <b>{{ score(item.vector_score) }}</b><small>{{ rank(item.vector_rank) }}</small></span>
+          <span>关键词 <b>{{ score(item.lexical_score) }}</b><small>{{ rank(item.lexical_rank) }}</small></span>
+          <span>RRF <b>{{ score(item.rrf_score, 6) }}</b></span>
+          <span>最终 <b>{{ score(item.final_score, 6) }}</b></span>
+          <span class="reasons">{{ reasonText(item.match_reasons) }}</span>
+        </div>
         <details v-if="item.reference_answer">
           <summary>参考答案</summary>
           <div class="ri-ref">{{ item.reference_answer }}</div>
@@ -76,14 +104,29 @@ import { questionBankApi } from '../api'
 
 const query = ref('python_backend 协程 异步')
 const k = ref(20)
-const minScore = ref(0.7)
+const minScore = ref(0.4)
 const positionTag = ref('')
 const difficulty = ref('')
+const category = ref('')
+const mode = ref('hybrid')
 const loading = ref(false)
 const result = ref(null)
 
 function diffClass(d) {
   return { easy: 'badge-green', medium: 'badge-blue', hard: 'badge-red' }[d] || 'badge-yellow'
+}
+
+function score(value, digits = 4) {
+  return value === null || value === undefined ? '-' : Number(value).toFixed(digits)
+}
+
+function rank(value) {
+  return value ? `#${value}` : ''
+}
+
+function reasonText(reasons = []) {
+  const labels = { semantic: '语义命中', keyword: '关键词命中', recent_penalty: '近期题降权', frequency_penalty: '高频题降权' }
+  return reasons.map(reason => labels[reason] || reason).join(' / ')
 }
 
 async function search() {
@@ -94,9 +137,11 @@ async function search() {
       query: query.value.trim(),
       k: k.value,
       min_score: minScore.value
+      , mode: mode.value
     }
     if (positionTag.value.trim()) payload.position_tag = positionTag.value.trim()
     if (difficulty.value) payload.difficulty = difficulty.value
+    if (category.value) payload.category = category.value
     result.value = await questionBankApi.testRetrieve(payload)
   } catch (e) { alert(e.message) }
   finally { loading.value = false }
@@ -113,10 +158,15 @@ async function search() {
 .form-item.span-2 { grid-column: span 2; }
 .form-item label { display: block; font-size: 13px; color: #374151; margin-bottom: 6px; font-weight: 500; }
 .form-item input, .form-item select { width: 100%; }
+.segmented { display: inline-grid; grid-template-columns: repeat(2, 84px); border: 1px solid #d1d5db; border-radius: 6px; overflow: hidden; }
+.segmented button { border: 0; border-radius: 0; background: #fff; color: #374151; padding: 8px 12px; }
+.segmented button.active { background: #111827; color: #fff; }
 .actions { display: flex; gap: 8px; }
 
 .result-card { margin-top: 20px; }
 .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #f3f4f6; }
+.result-meta { display: flex; align-items: center; gap: 8px; }
+.version { color: #6b7280; font-size: 12px; }
 .empty { text-align: center; color: #9ca3af; padding: 30px 0; }
 
 .result-item { padding: 14px 0; border-bottom: 1px solid #f3f4f6; }
@@ -126,6 +176,12 @@ async function search() {
 .ri-id { color: #6b7280; }
 .ri-sim { margin-left: auto; color: #059669; font-weight: 600; }
 .ri-q { font-size: 14px; color: #111827; line-height: 1.6; margin-bottom: 6px; }
+.score-grid { display: grid; grid-template-columns: repeat(4, minmax(110px, 1fr)) minmax(180px, 2fr); gap: 8px; margin: 10px 0; font-size: 12px; color: #6b7280; }
+.score-grid span { padding: 7px 9px; background: #f9fafb; border: 1px solid #f3f4f6; }
+.score-grid b { color: #111827; margin-left: 4px; }
+.score-grid small { margin-left: 5px; color: #4f46e5; }
+.score-grid .reasons { color: #374151; }
+@media (max-width: 900px) { .form-grid { grid-template-columns: 1fr 1fr; } .score-grid { grid-template-columns: 1fr 1fr; } }
 details summary { cursor: pointer; color: #4f46e5; font-size: 13px; }
 .ri-ref { margin-top: 8px; padding: 10px 12px; background: #f9fafb; border-radius: 6px; font-size: 13px; color: #4b5563; line-height: 1.6; white-space: pre-wrap; }
 </style>

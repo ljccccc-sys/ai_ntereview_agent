@@ -26,7 +26,12 @@ from app.schemas.backoffice.question_feedback import (
     QuestionFeedbackApply,
 )
 from app.services.backoffice.question_feedback_service import QuestionFeedbackService
-from app.services.backoffice.question_bank_service import QuestionBankService
+from app.core.config import settings
+from app.services.backoffice.question_bank_service import (
+    QuestionBankService,
+    build_question_search_text,
+)
+from app.services.common.question_scope import normalize_scope_fields
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -34,10 +39,35 @@ router = APIRouter()
 
 def _to_response(q) -> dict:
     """ORM 对象 → 响应字典（含 has_embedding 标志）"""
+    primary_position_tag = (
+        getattr(q, "primary_position_tag", None) or q.position_tag
+    )
+    relation_rows = getattr(q, "applicable_positions", None) or []
+    applicable_positions = [
+        {
+            "position_tag": item.position_tag,
+            "applicability": item.applicability,
+            "created_by": item.created_by,
+            "created_at": item.created_at.isoformat() if item.created_at else None,
+        }
+        for item in relation_rows
+    ]
+    if not applicable_positions:
+        applicable_positions = [{
+            "position_tag": primary_position_tag,
+            "applicability": "primary",
+            "created_by": getattr(q, "created_by", None),
+            "created_at": q.created_at.isoformat() if q.created_at else None,
+        }]
     return {
         "id": q.id,
         "category": q.category,
         "position_tag": q.position_tag,
+        "scope": getattr(q, "scope", None) or "position_specific",
+        "primary_position_tag": primary_position_tag,
+        "domain_tag": getattr(q, "domain_tag", None) or "general",
+        "review_status": getattr(q, "review_status", None) or "pending",
+        "applicable_positions": applicable_positions,
         "difficulty": q.difficulty,
         "question": q.question,
         "reference_answer": q.reference_answer,
@@ -62,6 +92,9 @@ async def list_questions(
     position_tag: Optional[str] = Query(None),
     difficulty: Optional[Literal["easy", "medium", "hard"]] = Query(None),
     is_active: Optional[bool] = Query(None),
+    scope: Optional[Literal["position_specific", "domain_shared", "general"]] = Query(None),
+    domain_tag: Optional[Literal["backend", "frontend", "ai", "general"]] = Query(None),
+    review_status: Optional[Literal["pending", "approved", "rejected"]] = Query(None),
     search: Optional[str] = Query(None, description="题面/参考答案关键字"),
     db: AsyncSession = Depends(get_db),
     current_admin: Admin = Depends(get_current_admin),
@@ -71,6 +104,7 @@ async def list_questions(
         db=db, page=page, size=per_page,
         category=category, position_tag=position_tag,
         difficulty=difficulty, is_active=is_active, search=search,
+        scope=scope, domain_tag=domain_tag, review_status=review_status,
     )
     return ApiResponse.success({
         "items": [_to_response(q) for q in result["items"]],
@@ -253,7 +287,12 @@ async def update_question(
     data = payload.model_dump(exclude_unset=True)
     if not data:
         return ApiResponse.failed("没有任何更新字段", body_code=400)
-    q = await QuestionBankService.update(db, question_id, data)
+    q = await QuestionBankService.update(
+        db,
+        question_id,
+        data,
+        updated_by=current_admin.id,
+    )
     if not q:
         return ApiResponse.failed("题目不存在", body_code=404, http_code=404)
     return ApiResponse.success(_to_response(q), message="更新成功")
@@ -310,7 +349,15 @@ async def batch_import_questions(
     inserted_ids = []
     for item_data in dedup_result["to_insert"]:
         item_data["created_by"] = current_admin.id
+        item_data["search_text"] = build_question_search_text(item_data)
+        item_data = normalize_scope_fields(item_data)
+        applicable_positions = item_data.pop("applicable_positions", None)
         q = QuestionBank(**item_data)
+        QuestionBankService._set_applicable_positions(
+            q,
+            applicable_positions,
+            current_admin.id,
+        )
         db.add(q)
         await db.flush()
         inserted_ids.append(q.id)
@@ -359,10 +406,14 @@ async def test_retrieve_questions(
         k=payload.k,
         position_tag=payload.position_tag,
         difficulty=payload.difficulty,
+        category=payload.category,
         min_score=payload.min_score,
+        mode=payload.mode,
     )
     return ApiResponse.success({
         "query": payload.query,
+        "mode": payload.mode or settings.RAG_RETRIEVAL_MODE,
+        "retrieval_version": settings.RAG_RETRIEVAL_VERSION,
         "count": len(items),
         "items": items,
     })

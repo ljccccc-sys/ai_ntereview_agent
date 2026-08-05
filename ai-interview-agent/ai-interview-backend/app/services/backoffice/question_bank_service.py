@@ -1,11 +1,25 @@
 import logging
+import time
 from sqlalchemy import select, delete, update, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.question_bank import QuestionBank
+from app.models.question_bank import QuestionApplicablePosition, QuestionBank
+from app.core.config import settings
+from app.middleware.request_context import get_request_id
 from app.services.common.embedding import embed_text, embed_texts, embed_texts_sync
+from app.services.common.metrics import metrics
+from app.services.common.retrieval import (
+    build_search_text,
+    decorate_vector_results,
+    reciprocal_rank_fusion,
+)
 from app.utils.text_normalizer import normalize_text
 from app.utils.union_find import UnionFind
+from app.services.common.question_scope import (
+    infer_domain_tag,
+    normalize_applicable_positions,
+    normalize_scope_fields,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -18,19 +32,91 @@ def _build_embedding_text(question: str, reference_answer: str | None) -> str:
     return "\n\n".join(parts)
 
 
+def build_question_search_text(data: dict) -> str:
+    return build_search_text(
+        data.get("question"),
+        data.get("reference_answer"),
+        data.get("tags"),
+        data.get("key_points"),
+    )
+
+
 class QuestionBankService:
+
+    @staticmethod
+    def _set_applicable_positions(
+        question: QuestionBank,
+        positions: list[dict] | None,
+        created_by: int | None,
+    ) -> None:
+        normalized = normalize_applicable_positions(
+            positions,
+            question.effective_primary_position_tag,
+        )
+        question.applicable_positions = [
+            QuestionApplicablePosition(
+                position_tag=item["position_tag"],
+                applicability=item["applicability"],
+                created_by=created_by,
+            )
+            for item in normalized
+        ]
+
+    @staticmethod
+    async def _replace_applicable_positions(
+        db: AsyncSession,
+        question: QuestionBank,
+        positions: list[dict] | None,
+        created_by: int | None,
+    ) -> None:
+        normalized = normalize_applicable_positions(
+            positions,
+            question.effective_primary_position_tag,
+        )
+        desired = {item["position_tag"]: item["applicability"] for item in normalized}
+
+        # Demote the old primary first so the partial unique index is released
+        # before a different relation is promoted or inserted.
+        for existing in question.applicable_positions:
+            if existing.applicability == "primary":
+                existing.applicability = "compatible"
+        await db.flush()
+
+        existing_by_tag = {item.position_tag: item for item in question.applicable_positions}
+        for existing in list(question.applicable_positions):
+            if existing.position_tag not in desired:
+                question.applicable_positions.remove(existing)
+
+        for position_tag, applicability in desired.items():
+            existing = existing_by_tag.get(position_tag)
+            if existing:
+                existing.applicability = applicability
+            else:
+                question.applicable_positions.append(
+                    QuestionApplicablePosition(
+                        position_tag=position_tag,
+                        applicability=applicability,
+                        created_by=created_by,
+                    )
+                )
 
     # ── CRUD ────────────────────────────────────────────────────────────
 
     @staticmethod
     async def create(db: AsyncSession, data: dict) -> QuestionBank:
         """新增题目，保存后自动向量化"""
+        data = normalize_scope_fields(data)
+        applicable_positions = data.pop("applicable_positions", None)
         emb_text = _build_embedding_text(data["question"], data.get("reference_answer"))
         embedding = await embed_text(emb_text)
 
         q = QuestionBank(
             category=data["category"],
             position_tag=data["position_tag"],
+            scope=data["scope"],
+            primary_position_tag=data["primary_position_tag"],
+            domain_tag=data["domain_tag"],
+            review_status=data["review_status"],
             difficulty=data["difficulty"],
             question=data["question"],
             reference_answer=data.get("reference_answer"),
@@ -40,6 +126,13 @@ class QuestionBankService:
             created_by=data.get("created_by"),
             embedding=embedding,
             embedding_text=emb_text,
+            search_text=build_question_search_text(data),
+            embedding_version=settings.KNOWLEDGE_EMBEDDING_MODEL,
+        )
+        QuestionBankService._set_applicable_positions(
+            q,
+            applicable_positions,
+            data.get("created_by"),
         )
         db.add(q)
         await db.commit()
@@ -53,11 +146,29 @@ class QuestionBankService:
         return await db.get(QuestionBank, question_id)
 
     @staticmethod
-    async def update(db: AsyncSession, question_id: int, data: dict) -> QuestionBank | None:
+    async def update(
+        db: AsyncSession,
+        question_id: int,
+        data: dict,
+        updated_by: int | None = None,
+    ) -> QuestionBank | None:
         """更新题目，若修改了题面或答案则重新向量化"""
         q = await db.get(QuestionBank, question_id)
         if not q:
             return None
+
+        applicable_positions_supplied = "applicable_positions" in data
+        applicable_positions = data.pop("applicable_positions", None)
+        old_position_tag = q.position_tag
+        old_primary_position_tag = q.effective_primary_position_tag
+        if (
+            "position_tag" in data
+            and "primary_position_tag" not in data
+            and old_primary_position_tag == old_position_tag
+        ):
+            data["primary_position_tag"] = data["position_tag"]
+            if "domain_tag" not in data:
+                data["domain_tag"] = infer_domain_tag(data["position_tag"])
 
         need_reembed = False
         for field in ("question", "reference_answer"):
@@ -68,10 +179,44 @@ class QuestionBankService:
             if hasattr(q, field):
                 setattr(q, field, val)
 
+        if applicable_positions_supplied:
+            await QuestionBankService._replace_applicable_positions(
+                db,
+                q,
+                applicable_positions,
+                updated_by,
+            )
+        elif q.effective_primary_position_tag != old_primary_position_tag:
+            compatible = [
+                {
+                    "position_tag": item.position_tag,
+                    "applicability": item.applicability,
+                }
+                for item in q.applicable_positions
+                if item.applicability == "compatible"
+            ]
+            await QuestionBankService._replace_applicable_positions(
+                db,
+                q,
+                compatible,
+                updated_by,
+            )
+
         if need_reembed:
             emb_text = _build_embedding_text(q.question, q.reference_answer)
             q.embedding = await embed_text(emb_text)
             q.embedding_text = emb_text
+            q.embedding_version = settings.KNOWLEDGE_EMBEDDING_MODEL
+
+        q.search_text = build_question_search_text({
+            "position_tag": q.position_tag,
+            "category": q.category,
+            "difficulty": q.difficulty,
+            "question": q.question,
+            "reference_answer": q.reference_answer,
+            "tags": q.tags,
+            "key_points": q.key_points,
+        })
 
         await db.commit()
         await db.refresh(q)
@@ -107,6 +252,9 @@ class QuestionBankService:
         difficulty: str | None = None,
         is_active: bool | None = None,
         search: str | None = None,
+        scope: str | None = None,
+        domain_tag: str | None = None,
+        review_status: str | None = None,
     ) -> dict:
         """按条件分页查询题库列表，供后台管理页展示和筛选。"""
         stmt = select(QuestionBank)
@@ -118,6 +266,12 @@ class QuestionBankService:
             stmt = stmt.where(QuestionBank.difficulty == difficulty)
         if is_active is not None:
             stmt = stmt.where(QuestionBank.is_active == is_active)
+        if scope:
+            stmt = stmt.where(QuestionBank.scope == scope)
+        if domain_tag:
+            stmt = stmt.where(QuestionBank.domain_tag == domain_tag)
+        if review_status:
+            stmt = stmt.where(QuestionBank.review_status == review_status)
         if search:
             stmt = stmt.where(
                 or_(
@@ -148,6 +302,28 @@ class QuestionBankService:
         return True
 
     @staticmethod
+    async def _embed_rows(db: AsyncSession, rows: list[QuestionBank]) -> int:
+        texts = [_build_embedding_text(q.question, q.reference_answer) for q in rows]
+        embeddings = await embed_texts(texts)
+
+        for question, embedding, embedding_text in zip(rows, embeddings, texts):
+            question.embedding = embedding
+            question.embedding_text = embedding_text
+            question.search_text = build_question_search_text({
+                "position_tag": question.position_tag,
+                "category": question.category,
+                "difficulty": question.difficulty,
+                "question": question.question,
+                "reference_answer": question.reference_answer,
+                "tags": question.tags,
+                "key_points": question.key_points,
+            })
+            question.embedding_version = settings.KNOWLEDGE_EMBEDDING_MODEL
+
+        await db.commit()
+        return len(rows)
+
+    @staticmethod
     def batch_embed_sync(question_ids: list[int]) -> dict:
         """
         同步批量向量化（供 Celery 任务调用）。
@@ -161,16 +337,7 @@ class QuestionBankService:
             async with get_session_local()() as db:
                 stmt = select(QuestionBank).where(QuestionBank.id.in_(question_ids))
                 rows = (await db.execute(stmt)).scalars().all()
-
-                texts = [_build_embedding_text(q.question, q.reference_answer) for q in rows]
-                embeddings = await embed_texts(texts)  # async batch
-
-                for q, emb, txt in zip(rows, embeddings, texts):
-                    q.embedding = emb
-                    q.embedding_text = txt
-
-                await db.commit()
-                return len(rows)
+                return await QuestionBankService._embed_rows(db, rows)
 
         count = asyncio.run(_run())
         logger.info(f"批量向量化完成：{count} 题")
@@ -185,17 +352,17 @@ class QuestionBankService:
         async def _run():
             """遍历全量题目 ID，并按批次调用批量向量化逻辑。"""
             async with get_session_local()() as db:
-                stmt = select(QuestionBank)
-                rows = (await db.execute(stmt)).scalars().all()
-                ids = [q.id for q in rows]
+                ids = (await db.execute(select(QuestionBank.id))).scalars().all()
 
-            # 分批处理
+            # Keep all batches in the same event loop used by this Celery task.
             batch_size = 50
             total = 0
             for i in range(0, len(ids), batch_size):
                 batch_ids = ids[i: i + batch_size]
-                result = QuestionBankService.batch_embed_sync(batch_ids)
-                total += result["embedded"]
+                async with get_session_local()() as db:
+                    stmt = select(QuestionBank).where(QuestionBank.id.in_(batch_ids))
+                    rows = (await db.execute(stmt)).scalars().all()
+                    total += await QuestionBankService._embed_rows(db, rows)
             return total
 
         total = asyncio.run(_run())
@@ -395,56 +562,128 @@ class QuestionBankService:
         k: int = 20,
         position_tag: str | None = None,
         difficulty: str | None = None,
+        category: str | None = None,
         min_score: float = 0.7,
+        mode: str | None = None,
+        recent_question_ids: set[int] | None = None,
     ) -> list[dict]:
-        """
-        题库语义检索，返回相似度 >= min_score 的题目。
-        返回列表：[{id, category, position_tag, difficulty, question, reference_answer, key_points, similarity}, ...]
-        """
-        query_vec = await embed_text(query)
-        distance_threshold = 1.0 - min_score
+        """Retrieve questions with strict metadata filters and optional hybrid ranking."""
+        started = time.perf_counter()
+        mode = mode or settings.RAG_RETRIEVAL_MODE
+        candidate_limit = min(200, max(k, k * settings.RAG_CANDIDATE_FACTOR))
+        conditions = [QuestionBank.is_active == True]
+        if position_tag:
+            conditions.append(QuestionBank.position_tag == position_tag)
+        if difficulty:
+            conditions.append(QuestionBank.difficulty == difficulty)
+        if category:
+            conditions.append(QuestionBank.category == category)
 
-        stmt = (
+        columns = (
+            QuestionBank.id,
+            QuestionBank.category,
+            QuestionBank.position_tag,
+            QuestionBank.difficulty,
+            QuestionBank.question,
+            QuestionBank.reference_answer,
+            QuestionBank.key_points,
+            QuestionBank.tags,
+            QuestionBank.use_count,
+        )
+
+        vector_rows: list[dict] = []
+        try:
+            query_vec = await embed_text(query)
+            distance_threshold = 1.0 - min_score
+            vector_stmt = (
             select(
-                QuestionBank.id,
-                QuestionBank.category,
-                QuestionBank.position_tag,
-                QuestionBank.difficulty,
-                QuestionBank.question,
-                QuestionBank.reference_answer,
-                QuestionBank.key_points,
+                *columns,
                 QuestionBank.embedding.cosine_distance(query_vec).label("distance"),
             )
             .where(
-                QuestionBank.is_active == True,
+                *conditions,
                 QuestionBank.embedding.is_not(None),
                 QuestionBank.embedding.cosine_distance(query_vec) <= distance_threshold,
             )
             .order_by(QuestionBank.embedding.cosine_distance(query_vec))
-            .limit(k)
+            .limit(candidate_limit)
+            )
+            result = await db.execute(vector_stmt)
+            vector_rows = [
+                {
+                    **{key: value for key, value in row.items() if key != "distance"},
+                    "vector_score": round(1.0 - float(row["distance"]), 4),
+                    "source": "from_bank",
+                }
+                for row in result.mappings().all()
+            ]
+        except Exception:
+            if mode == "vector":
+                raise
+            logger.exception("Hybrid vector branch failed; continuing with lexical retrieval")
+            metrics.increment("rag_retrieval_branch_failures_total", branch="vector", resource="question")
+
+        if mode == "vector":
+            items = decorate_vector_results(
+                vector_rows,
+                k,
+                recent_ids=recent_question_ids,
+                recent_penalty=settings.RAG_RECENT_PENALTY,
+                use_count_penalty=settings.RAG_USE_COUNT_PENALTY,
+            )
+        else:
+            normalized_query = build_search_text(query)
+            lexical_score = func.greatest(
+                func.word_similarity(normalized_query, QuestionBank.search_text),
+                func.similarity(QuestionBank.search_text, normalized_query),
+            ).label("lexical_score")
+            lexical_stmt = (
+                select(*columns, lexical_score)
+                .where(
+                    *conditions,
+                    QuestionBank.search_text != "",
+                    lexical_score >= settings.RAG_LEXICAL_MIN_SCORE,
+                )
+                .order_by(lexical_score.desc(), QuestionBank.id)
+                .limit(candidate_limit)
+            )
+            lexical_result = await db.execute(lexical_stmt)
+            lexical_rows = [
+                {
+                    **dict(row),
+                    "lexical_score": round(float(row["lexical_score"]), 4),
+                    "source": "from_bank",
+                }
+                for row in lexical_result.mappings().all()
+            ]
+            items = reciprocal_rank_fusion(
+                vector_rows,
+                lexical_rows,
+                limit=k,
+                rrf_k=settings.RAG_RRF_K,
+                vector_weight=settings.RAG_VECTOR_WEIGHT,
+                lexical_weight=settings.RAG_LEXICAL_WEIGHT,
+                recent_ids=recent_question_ids,
+                recent_penalty=settings.RAG_RECENT_PENALTY,
+                use_count_penalty=settings.RAG_USE_COUNT_PENALTY,
+            )
+
+        duration_ms = (time.perf_counter() - started) * 1000
+        metrics.increment("rag_retrieval_total", mode=mode, resource="question")
+        metrics.observe("rag_retrieval_duration_ms", duration_ms, mode=mode, resource="question")
+        logger.info(
+            "rag_retrieval request_id=%s resource=question mode=%s position_tag=%s "
+            "difficulty=%s category=%s candidates=%s duration_ms=%.2f version=%s",
+            get_request_id(),
+            mode,
+            position_tag,
+            difficulty,
+            category,
+            len(items),
+            duration_ms,
+            settings.RAG_RETRIEVAL_VERSION,
         )
-
-        if position_tag:
-            stmt = stmt.where(QuestionBank.position_tag.contains(position_tag))
-        if difficulty:
-            stmt = stmt.where(QuestionBank.difficulty == difficulty)
-
-        result = await db.execute(stmt)
-        rows = result.mappings().all()
-        return [
-            {
-                "id": row["id"],
-                "category": row["category"],
-                "position_tag": row["position_tag"],
-                "difficulty": row["difficulty"],
-                "question": row["question"],
-                "reference_answer": row["reference_answer"],
-                "key_points": row["key_points"],
-                "similarity": round(1.0 - float(row["distance"]), 4),
-                "source": "from_bank",
-            }
-            for row in rows
-        ]
+        return items
 
     @staticmethod
     async def increment_use_count(db: AsyncSession, question_ids: list[int]) -> None:

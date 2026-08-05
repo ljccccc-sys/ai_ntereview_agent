@@ -13,10 +13,13 @@ from app.db.models import Base
 from app.exceptions.http_exceptions import AIOutputError, ConflictError
 from app.models.interview import Interview
 from app.models.interview_message import InterviewMessage
+from app.models.question_bank import QuestionBank
 from app.models.resume import Resume
 from app.models.user import User
 from app.services.client.ai_service import AIService
 from app.services.client.interview_service import InterviewService
+from app.services.backoffice.question_bank_service import QuestionBankService
+from app.services.common.retrieval import build_search_text
 
 
 DATABASE_URL = os.getenv("TEST_DATABASE_URL")
@@ -32,6 +35,7 @@ async def postgres_sessions():
     admin_engine = create_async_engine(DATABASE_URL)
     async with admin_engine.begin() as connection:
         await connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+        await connection.execute(text("CREATE EXTENSION IF NOT EXISTS pg_trgm"))
         await connection.execute(text(f'CREATE SCHEMA "{schema}"'))
 
     engine = create_async_engine(
@@ -39,7 +43,12 @@ async def postgres_sessions():
         connect_args={"server_settings": {"search_path": f"{schema},public"}},
     )
     async with engine.begin() as connection:
-        await connection.run_sync(Base.metadata.create_all)
+        await connection.run_sync(
+            lambda sync_connection: Base.metadata.create_all(
+                sync_connection,
+                checkfirst=False,
+            )
+        )
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     try:
         yield sessions
@@ -290,3 +299,57 @@ async def test_failed_submission_recovers_and_retries_with_same_key(
         ).scalar_one()
         assert succeeded_message.evaluation_status == "succeeded"
         assert float(succeeded_message.score) == 9.0
+
+
+@pytest.mark.asyncio
+async def test_hybrid_retrieval_keeps_position_filter_and_exposes_ranks(
+    postgres_sessions,
+    monkeypatch,
+):
+    embedding = [1.0] + [0.0] * 1023
+    async with postgres_sessions() as db:
+        db.add_all([
+            QuestionBank(
+                category="technical",
+                position_tag="python_backend",
+                difficulty="medium",
+                question="Explain Python asyncio event loops",
+                reference_answer="asyncio schedules coroutine tasks",
+                search_text=build_search_text("Python asyncio event loops coroutine"),
+                embedding=embedding,
+                is_active=True,
+            ),
+            QuestionBank(
+                category="technical",
+                position_tag="ai_application",
+                difficulty="medium",
+                question="Use asyncio in an AI model service",
+                reference_answer="model serving",
+                search_text=build_search_text("asyncio AI model service"),
+                embedding=embedding,
+                is_active=True,
+            ),
+        ])
+        await db.commit()
+
+        async def fake_embed(_query):
+            return embedding
+
+        monkeypatch.setattr(
+            "app.services.backoffice.question_bank_service.embed_text",
+            fake_embed,
+        )
+        results = await QuestionBankService.retrieve_questions(
+            query="Python asyncio coroutine",
+            db=db,
+            k=10,
+            position_tag="python_backend",
+            min_score=0.0,
+            mode="hybrid",
+        )
+
+    assert len(results) == 1
+    assert results[0]["position_tag"] == "python_backend"
+    assert results[0]["retrieval_mode"] == "hybrid"
+    assert results[0]["vector_rank"] == 1
+    assert results[0]["lexical_rank"] == 1

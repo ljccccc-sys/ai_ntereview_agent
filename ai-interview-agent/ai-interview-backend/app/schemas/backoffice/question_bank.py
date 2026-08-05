@@ -3,6 +3,24 @@ from typing import Optional, List, Literal
 from datetime import datetime
 
 
+QuestionScope = Literal["position_specific", "domain_shared", "general"]
+QuestionDomain = Literal["backend", "frontend", "ai", "general"]
+QuestionReviewStatus = Literal["pending", "approved", "rejected"]
+QuestionApplicability = Literal["primary", "compatible"]
+
+
+class ApplicablePositionInput(BaseModel):
+    position_tag: str = Field(..., min_length=1, max_length=100)
+    applicability: QuestionApplicability = "compatible"
+
+
+class ApplicablePositionResponse(BaseModel):
+    position_tag: str
+    applicability: QuestionApplicability
+    created_by: Optional[int] = None
+    created_at: Optional[datetime] = None
+
+
 # ── 请求模型 ───────────────────────────────────────────────────────────
 
 class QuestionBankCreate(BaseModel):
@@ -15,6 +33,11 @@ class QuestionBankCreate(BaseModel):
     key_points: Optional[List[str]] = Field(None, description="答题要点列表")
     tags: Optional[List[str]] = Field(None, description="标签数组")
     source: Optional[str] = Field("manual", description="来源")
+    scope: QuestionScope = "position_specific"
+    primary_position_tag: Optional[str] = Field(None, min_length=1, max_length=100)
+    domain_tag: Optional[QuestionDomain] = None
+    review_status: QuestionReviewStatus = "pending"
+    applicable_positions: Optional[List[ApplicablePositionInput]] = None
 
 
 class QuestionBankUpdate(BaseModel):
@@ -26,6 +49,11 @@ class QuestionBankUpdate(BaseModel):
     reference_answer: Optional[str] = None
     key_points: Optional[List[str]] = None
     tags: Optional[List[str]] = None
+    scope: Optional[QuestionScope] = None
+    primary_position_tag: Optional[str] = Field(None, min_length=1, max_length=100)
+    domain_tag: Optional[QuestionDomain] = None
+    review_status: Optional[QuestionReviewStatus] = None
+    applicable_positions: Optional[List[ApplicablePositionInput]] = None
 
 
 class QuestionBankToggle(BaseModel):
@@ -43,7 +71,9 @@ class QuestionBankTestRetrieve(BaseModel):
     k: int = Field(20, ge=1, le=50, description="返回数量")
     position_tag: Optional[str] = Field(None, description="岗位筛选")
     difficulty: Optional[Literal["easy", "medium", "hard"]] = None
+    category: Optional[Literal["technical", "project", "system_design", "behavioral"]] = None
     min_score: float = Field(0.7, ge=0, le=1, description="最低相似度")
+    mode: Optional[Literal["vector", "hybrid"]] = None
 
 
 # ── 响应模型 ───────────────────────────────────────────────────────────
@@ -53,6 +83,11 @@ class QuestionBankResponse(BaseModel):
     id: int
     category: str
     position_tag: str
+    scope: QuestionScope
+    primary_position_tag: str
+    domain_tag: QuestionDomain
+    review_status: QuestionReviewStatus
+    applicable_positions: List[ApplicablePositionResponse] = Field(default_factory=list)
     difficulty: str
     question: str
     reference_answer: Optional[str]
@@ -80,6 +115,14 @@ class QuestionBankRetrievedItem(BaseModel):
     key_points: Optional[List[str]] = None
     similarity: float
     source: str = "from_bank"
+    vector_score: Optional[float] = None
+    vector_rank: Optional[int] = None
+    lexical_score: Optional[float] = None
+    lexical_rank: Optional[int] = None
+    rrf_score: Optional[float] = None
+    final_score: float
+    match_reasons: List[str] = Field(default_factory=list)
+    retrieval_mode: Literal["vector", "hybrid"]
 
 
 # ── 去重相关 ───────────────────────────────────────────────────────────

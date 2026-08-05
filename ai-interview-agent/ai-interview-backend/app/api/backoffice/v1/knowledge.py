@@ -157,9 +157,12 @@ async def test_retrieve_chunks(
         k=payload.k,
         category=payload.category,
         min_score=payload.min_score,
+        mode=payload.mode,
     )
     return ApiResponse.success({
         "query": payload.query,
+        "mode": payload.mode or settings.RAG_RETRIEVAL_MODE,
+        "retrieval_version": settings.RAG_RETRIEVAL_VERSION,
         "count": len(chunks),
         "items": chunks,
     })

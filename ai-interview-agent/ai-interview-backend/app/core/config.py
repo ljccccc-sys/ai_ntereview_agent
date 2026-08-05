@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic_settings import BaseSettings
 
 
@@ -99,6 +101,24 @@ class Settings(BaseSettings):
     QUESTION_BANK_MIN_SCORE: float = 0.7
     QUESTION_BANK_RECALL_FACTOR: int = 2
     QUESTION_BANK_TOP_K: int = 20
+
+    # Phase 2 retrieval and rollout controls
+    RAG_RETRIEVAL_MODE: Literal["vector", "hybrid"] = "vector"
+    RAG_HYBRID_PERCENT: int = 0
+    RAG_RETRIEVAL_VERSION: str = "hybrid-v2"
+    RAG_CANDIDATE_FACTOR: int = 4
+    RAG_RRF_K: int = 60
+    RAG_VECTOR_WEIGHT: float = 1.0
+    RAG_LEXICAL_WEIGHT: float = 1.0
+    RAG_LEXICAL_MIN_SCORE: float = 0.05
+    RAG_RECENT_INTERVIEWS: int = 5
+    RAG_RECENT_PENALTY: float = 0.65
+    RAG_USE_COUNT_PENALTY: float = 0.03
+
+    # Layered question selection is introduced behind a legacy-safe switch.
+    QUESTION_SCOPE_MODE: Literal["legacy", "shadow", "layered"] = "legacy"
+    AI_QUESTION_FALLBACK_ENABLED: bool = True
+    AI_QUESTION_MAX_RATIO: float = 0.2
 
     class Config:
         env_file = ".env"

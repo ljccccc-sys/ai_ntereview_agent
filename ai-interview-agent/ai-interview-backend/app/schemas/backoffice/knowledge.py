@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Optional, List
+from typing import Optional, List, Literal
 from datetime import datetime
 
 
@@ -15,6 +15,7 @@ class KnowledgeTestRetrieve(BaseModel):
     k: int = Field(4, ge=1, le=20)
     category: Optional[str] = None
     min_score: float = Field(0.3, ge=0, le=1)
+    mode: Optional[Literal["vector", "hybrid"]] = None
 
 
 # ── 响应模型 ───────────────────────────────────────────────────────────

@@ -16,6 +16,13 @@
           <div><span class="info-label">题数</span><span>{{ detail.total_questions }}</span></div>
           <div><span class="info-label">综合得分</span><span style="font-weight:700;color:#4f46e5">{{ detail.overall_score || '-' }}</span></div>
           <div><span class="info-label">状态</span><span :class="['badge', detail.status === 'completed' ? 'badge-green' : 'badge-yellow']">{{ detail.status === 'completed' ? '已完成' : '进行中' }}</span></div>
+          <div><span class="info-label">检索版本</span><span>{{ detail.retrieval_version || '历史记录' }}</span></div>
+          <div v-if="detail.retrieval_metadata?.mode"><span class="info-label">检索模式</span><span>{{ detail.retrieval_metadata.mode }}</span></div>
+        </div>
+        <div v-if="detail.retrieval_metadata?.blueprint" class="retrieval-line">
+          题型配额：{{ blueprintText(detail.retrieval_metadata.blueprint.category_counts) }}；
+          候选 {{ detail.retrieval_metadata.candidate_count }} 题；
+          题库入选 ID：{{ detail.retrieval_metadata.selected_bank_ids?.join(', ') || '-' }}
         </div>
       </div>
 
@@ -61,6 +68,11 @@ const interviewId = route.params.id
 const detail = ref(null)
 const loading = ref(true)
 const diffMap = { easy: '简单', medium: '中等', hard: '困难' }
+const categoryMap = { technical: '技术', project: '项目', system_design: '系统设计', behavioral: '行为' }
+
+function blueprintText(counts = {}) {
+  return Object.entries(counts).map(([key, value]) => `${categoryMap[key] || key} ${value}`).join('、')
+}
 
 onMounted(async () => {
   try {
@@ -74,6 +86,7 @@ onMounted(async () => {
 .info-grid { display: flex; gap: 32px; flex-wrap: wrap; }
 .info-grid > div { display: flex; flex-direction: column; gap: 4px; }
 .info-label { font-size: 12px; color: #6b7280; }
+.retrieval-line { margin-top: 14px; padding-top: 12px; border-top: 1px solid #f3f4f6; color: #6b7280; font-size: 12px; line-height: 1.7; }
 .report-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .report-cols ul { list-style: none; padding: 0; }
 .report-cols li { font-size: 13px; line-height: 1.8; padding-left: 14px; position: relative; }

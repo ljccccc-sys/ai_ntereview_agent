@@ -151,6 +151,8 @@ class AIService:
                 candidate = candidate_map.get(question.bank_id)
                 if candidate is None:
                     raise ValueError(f"bank_id {question.bank_id} is not in the retrieval candidates")
+                if question.bank_id in selected_bank_ids:
+                    raise ValueError(f"bank_id {question.bank_id} was selected more than once")
                 selected_bank_ids.add(question.bank_id)
                 item["reference_answer"] = candidate.get("reference_answer")
                 item["key_points"] = candidate.get("key_points")
@@ -159,6 +161,23 @@ class AIService:
         if required_bank_ids and not required_bank_ids.issubset(selected_bank_ids):
             missing = sorted(required_bank_ids - selected_bank_ids)
             raise ValueError(f"seed questions were not preserved: {missing}")
+        return result
+
+    @staticmethod
+    def _validate_question_output(
+        question_set: QuestionSet,
+        *,
+        candidates: list | None = None,
+        required_bank_ids: set[int] | None = None,
+        blueprint=None,
+    ) -> list[dict]:
+        result = AIService._validated_questions(
+            question_set,
+            candidates=candidates,
+            required_bank_ids=required_bank_ids,
+        )
+        if blueprint:
+            blueprint.validate_questions(result)
         return result
 
     @staticmethod
@@ -236,7 +255,8 @@ class AIService:
         parsed_resume: dict,
         target_position: str,
         difficulty: str,
-        count: int
+        count: int,
+        blueprint=None,
     ) -> list:
         """根据简历和目标岗位生成面试题目"""
         difficulty_map = {
@@ -265,6 +285,11 @@ class AIService:
                 "- 考察解决实际问题的能力和技术深度\n"
             )
 
+        blueprint_hint = (
+            f"服务端题型蓝图：{json.dumps(blueprint.as_dict(), ensure_ascii=False)}。"
+            "题型数量必须完全一致；self-intro 计为 behavioral。\n"
+            if blueprint else ""
+        )
         messages = [
             {
                 "role": "system",
@@ -272,6 +297,7 @@ class AIService:
                     f"你是一个资深技术面试官，正在面试{target_position}岗位。\n"
                     f"面试难度：{difficulty_desc}\n"
                     f"{position_hint}\n"
+                    f"{blueprint_hint}"
                     "请根据候选人背景生成面试题。要求：\n"
                     "1. 结合候选人的项目经验和技术栈提问\n"
                     "2. 第一题是自我介绍\n"
@@ -291,9 +317,15 @@ class AIService:
             }
         ]
         result = await AIService._structured_call(
-            messages, QuestionSet, temperature=0.7, context={"expected_count": count}
+            messages,
+            QuestionSet,
+            temperature=0.7,
+            context={"expected_count": count},
+            business_validator=lambda value: AIService._validate_question_output(
+                value, blueprint=blueprint
+            ),
         )
-        return AIService._validated_questions(result)
+        return AIService._validate_question_output(result, blueprint=blueprint)
 
     @staticmethod
     async def evaluate_answer(
@@ -410,6 +442,7 @@ class AIService:
         target_position: str,
         difficulty: str,
         target_n: int,
+        blueprint=None,
     ) -> list:
         """
         题库召回充分时调用：从候选题中挑 N 题，按难度递进排序，
@@ -418,6 +451,12 @@ class AIService:
         """
         is_intern = any(kw in target_position for kw in ["实习", "intern", "Intern"])
         intern_hint = "候选人是在校学生（实习岗位），请优先选择基础类、项目类问题。" if is_intern else ""
+        blueprint_hint = (
+            f"7. 题型必须满足服务端蓝图：{json.dumps(blueprint.as_dict(), ensure_ascii=False)}；"
+            "self-intro 计为 behavioral。\n"
+            if blueprint else ""
+        )
+        required_bank_ids = {item["id"] for item in candidates}
 
         messages = [
             {
@@ -436,6 +475,7 @@ class AIService:
                     "   里那个订单系统项目，是怎么应对秒杀场景的'），但不要改变题目本质\n"
                     "5. **必须保留每道题原始的 id 字段，作为 bank_id 返回**\n"
                     "6. 返回纯 JSON 数组（不要 markdown 代码块）：\n"
+                    f"{blueprint_hint}"
                     '[{"index": 0, "question": "题面（可微调）", '
                     '"category": "self-intro/project/technical/coding/system-design", '
                     '"bank_id": <候选题的id>, '
@@ -458,11 +498,19 @@ class AIService:
             QuestionSet,
             temperature=0.3,
             context={"expected_count": target_n},
-            business_validator=lambda value: AIService._validated_questions(
-                value, candidates=candidates
+            business_validator=lambda value: AIService._validate_question_output(
+                value,
+                candidates=candidates,
+                required_bank_ids=required_bank_ids,
+                blueprint=blueprint,
             ),
         )
-        return AIService._validated_questions(result, candidates=candidates)
+        return AIService._validate_question_output(
+            result,
+            candidates=candidates,
+            required_bank_ids=required_bank_ids,
+            blueprint=blueprint,
+        )
 
     @staticmethod
     async def generate_with_seeds(
@@ -471,6 +519,7 @@ class AIService:
         target_position: str,
         difficulty: str,
         target_n: int,
+        blueprint=None,
     ) -> list:
         """
         题库召回不足时调用：以题库题作为种子（必须保留），
@@ -481,6 +530,11 @@ class AIService:
 
         is_intern = any(kw in target_position for kw in ["实习", "intern", "Intern"])
         intern_hint = "（实习岗位，候选人为在校学生，难度偏基础）" if is_intern else ""
+        blueprint_hint = (
+            f"7. 最终题型必须满足服务端蓝图：{json.dumps(blueprint.as_dict(), ensure_ascii=False)}；"
+            "self-intro 计为 behavioral。\n"
+            if blueprint else ""
+        )
 
         messages = [
             {
@@ -498,6 +552,7 @@ class AIService:
                     "4. 整体难度递进（易→难）\n"
                     "5. 风格与题库题保持一致，避免太开放或与简历无关\n"
                     "6. 返回纯 JSON 数组（不要 markdown 代码块）：\n"
+                    f"{blueprint_hint}"
                     '[{"index": 0, "question": "...", "category": "self-intro/project/technical/coding/system-design", '
                     '"bank_id": null, "reference_answer": "...", "source": "ai_fallback"}, ...]'
                 )
@@ -517,16 +572,18 @@ class AIService:
             QuestionSet,
             temperature=0.5,
             context={"expected_count": target_n},
-            business_validator=lambda value: AIService._validated_questions(
+            business_validator=lambda value: AIService._validate_question_output(
                 value,
                 candidates=seed_questions,
                 required_bank_ids={item["id"] for item in seed_questions},
+                blueprint=blueprint,
             ),
         )
-        return AIService._validated_questions(
+        return AIService._validate_question_output(
             result,
             candidates=seed_questions,
             required_bank_ids={item["id"] for item in seed_questions},
+            blueprint=blueprint,
         )
 
     @staticmethod
