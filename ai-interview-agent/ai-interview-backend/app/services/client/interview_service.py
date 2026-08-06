@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import time
 from decimal import Decimal
 from typing import Dict, List
 
@@ -24,7 +25,11 @@ from app.services.client.ai_service import AIService
 from app.services.client.interview_blueprint import InterviewBlueprint
 from app.services.common.metrics import metrics
 from app.services.common.question_scope import infer_domain_tag, max_ai_questions
-from app.services.common.retrieval import resolve_retrieval_mode
+from app.services.common.retrieval import (
+    normalize_hybrid_percent,
+    resolve_retrieval_mode,
+    retrieval_rollout_bucket,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -101,6 +106,12 @@ class InterviewService:
             settings.RAG_HYBRID_PERCENT,
             user_id,
         )
+        rollout_percent = (
+            100
+            if settings.RAG_RETRIEVAL_MODE == "hybrid"
+            else normalize_hybrid_percent(settings.RAG_HYBRID_PERCENT)
+        )
+        rollout_bucket = retrieval_rollout_bucket(user_id)
         blueprint = InterviewBlueprint.build(total_questions, difficulty)
         recent_ids = await InterviewService._recent_bank_ids(db, user_id, position_tag)
         scope_mode = settings.QUESTION_SCOPE_MODE
@@ -110,6 +121,7 @@ class InterviewService:
             else infer_domain_tag(position_tag)
         )
 
+        retrieval_started = time.perf_counter()
         candidates = await QuestionBankService.retrieve_questions(
             query=query,
             db=db,
@@ -121,6 +133,10 @@ class InterviewService:
             recent_question_ids=recent_ids,
             scope_mode=effective_scope_mode,
             position_domain=position_domain,
+        )
+        retrieval_duration_ms = round(
+            (time.perf_counter() - retrieval_started) * 1000,
+            3,
         )
         selected = blueprint.select_candidates(candidates)
         ai_question_limit = max_ai_questions(
@@ -162,8 +178,12 @@ class InterviewService:
                 },
             }
         metadata = {
+            "metadata_schema_version": 2,
             "mode": mode,
             "version": settings.RAG_RETRIEVAL_VERSION if mode == "hybrid" else "vector-v1",
+            "rollout_percent": rollout_percent,
+            "rollout_bucket": rollout_bucket,
+            "retrieval_duration_ms": retrieval_duration_ms,
             "scope_mode": scope_mode,
             "effective_scope_mode": effective_scope_mode,
             "position_domain": position_domain,

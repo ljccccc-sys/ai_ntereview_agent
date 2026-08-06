@@ -1,10 +1,17 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from app.evaluation.rag import aggregate_results, evaluate_case, load_and_expand_dataset
+from app.scripts.evaluate_rag import resolve_retrieval_config
+from app.scripts.tune_rag import passes_quality_gate
 from app.services.client.interview_blueprint import InterviewBlueprint
-from app.services.common.retrieval import reciprocal_rank_fusion, resolve_retrieval_mode
+from app.services.common.retrieval import (
+    reciprocal_rank_fusion,
+    resolve_retrieval_mode,
+    retrieval_rollout_bucket,
+)
 
 
 def _item(item_id: int, **kwargs) -> dict:
@@ -51,6 +58,66 @@ def test_rollout_mode_is_stable_and_bounded():
     assert resolve_retrieval_mode("vector", 10, 15) == "vector"
     assert resolve_retrieval_mode("vector", 200, 155) == "hybrid"
     assert resolve_retrieval_mode("vector", -5, 0) == "vector"
+
+
+def test_five_percent_rollout_has_exact_boundary_and_zero_percent_rolls_back():
+    assert [
+        subject_id
+        for subject_id in range(100)
+        if resolve_retrieval_mode("vector", 5, subject_id) == "hybrid"
+    ] == [0, 1, 2, 3, 4]
+    assert retrieval_rollout_bucket(-104) == 4
+    assert retrieval_rollout_bucket(None) is None
+    assert all(
+        resolve_retrieval_mode("vector", 0, subject_id) == "vector"
+        for subject_id in range(100)
+    )
+
+
+def test_evaluation_retrieval_overrides_are_resolved_and_validated():
+    config = resolve_retrieval_config(SimpleNamespace(
+        candidate_factor=8,
+        rrf_k=20,
+        vector_weight=1.0,
+        lexical_weight=0.25,
+        lexical_min_score=0.1,
+    ))
+    assert config == {
+        "candidate_factor": 8,
+        "rrf_k": 20,
+        "vector_weight": 1.0,
+        "lexical_weight": 0.25,
+        "lexical_min_score": 0.1,
+    }
+
+    with pytest.raises(ValueError, match="at least one retrieval weight"):
+        resolve_retrieval_config(SimpleNamespace(
+            candidate_factor=4,
+            rrf_k=60,
+            vector_weight=0,
+            lexical_weight=0,
+            lexical_min_score=0.05,
+        ))
+
+
+def test_tuning_gate_requires_no_regression_and_real_ranking_change():
+    baseline = {
+        "recall_at_5": 0.8,
+        "recall_at_10": 0.9,
+        "mrr": 0.7,
+        "position_leakage_rate": 0.0,
+    }
+    candidate = {
+        "recall_at_5": 0.82,
+        "recall_at_10": 0.9,
+        "mrr": 0.71,
+        "position_leakage_rate": 0.0,
+    }
+    assert passes_quality_gate(baseline, candidate, changed_case_count=3)
+    assert not passes_quality_gate(baseline, candidate, changed_case_count=0)
+
+    candidate["mrr"] = 0.69
+    assert not passes_quality_gate(baseline, candidate, changed_case_count=3)
 
 
 def test_blueprint_selects_quotas_and_leaves_missing_categories_for_ai():

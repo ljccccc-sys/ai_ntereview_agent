@@ -21,6 +21,18 @@ def build_search_text(*parts) -> str:
     return normalize_text(" ".join(values))
 
 
+def normalize_hybrid_percent(hybrid_percent: int) -> int:
+    """Clamp a rollout percentage to the supported stable-bucket range."""
+    return max(0, min(100, int(hybrid_percent)))
+
+
+def retrieval_rollout_bucket(subject_id: int | None) -> int | None:
+    """Map a subject to a stable bucket without storing additional user state."""
+    if subject_id is None:
+        return None
+    return abs(int(subject_id)) % 100
+
+
 def resolve_retrieval_mode(
     configured_mode: str,
     hybrid_percent: int = 0,
@@ -29,8 +41,9 @@ def resolve_retrieval_mode(
     """Return a deterministic mode so the same user stays in one rollout bucket."""
     if configured_mode == "hybrid":
         return "hybrid"
-    percent = max(0, min(100, int(hybrid_percent)))
-    if subject_id is not None and percent and abs(int(subject_id)) % 100 < percent:
+    percent = normalize_hybrid_percent(hybrid_percent)
+    bucket = retrieval_rollout_bucket(subject_id)
+    if bucket is not None and percent and bucket < percent:
         return "hybrid"
     return "vector"
 

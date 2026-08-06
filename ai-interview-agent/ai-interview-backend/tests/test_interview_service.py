@@ -4,6 +4,7 @@ import pytest
 
 from app.services.backoffice.question_bank_service import QuestionBankService
 from app.services.client.ai_service import AIService
+from app.services.client import interview_service as interview_service_module
 from app.services.client.interview_service import InterviewService
 from app.exceptions.http_exceptions import AIOutputError
 from app.core.config import settings
@@ -44,6 +45,52 @@ async def test_rag_uses_machine_tag_and_deterministic_fallback(monkeypatch):
     assert calls[0]["position_tag"] == "python_backend"
     assert [item["bank_id"] for item in result] == [1, 2]
     assert all(item["source"] == "from_bank" for item in result)
+
+
+@pytest.mark.asyncio
+async def test_rag_persists_rollout_cohort_and_primary_retrieval_duration(monkeypatch):
+    candidates = [
+        {
+            "id": index,
+            "category": "technical",
+            "question": f"Question {index}",
+            "reference_answer": f"Answer {index}",
+            "key_points": [f"Point {index}"],
+        }
+        for index in range(1, 4)
+    ]
+
+    async def fake_retrieve(**kwargs):
+        assert kwargs["mode"] == "hybrid"
+        return candidates
+
+    async def invalid_selection(**kwargs):
+        raise ValueError("use deterministic candidates")
+
+    clock = iter([10.0, 10.0125])
+    monkeypatch.setattr(settings, "RAG_RETRIEVAL_MODE", "vector")
+    monkeypatch.setattr(settings, "RAG_HYBRID_PERCENT", 5)
+    monkeypatch.setattr(settings, "RAG_RECENT_INTERVIEWS", 0)
+    monkeypatch.setattr(QuestionBankService, "retrieve_questions", fake_retrieve)
+    monkeypatch.setattr(AIService, "select_and_adapt_questions", invalid_selection)
+    monkeypatch.setattr(interview_service_module.time, "perf_counter", lambda: next(clock))
+
+    _, metadata = await InterviewService._generate_questions_with_rag(
+        db=object(),
+        parsed_resume={"skills": ["Python"]},
+        position_tag="python_backend",
+        target_position="Python 后端开发工程师",
+        difficulty="medium",
+        total_questions=2,
+        user_id=104,
+        return_metadata=True,
+    )
+
+    assert metadata["metadata_schema_version"] == 2
+    assert metadata["mode"] == "hybrid"
+    assert metadata["rollout_percent"] == 5
+    assert metadata["rollout_bucket"] == 4
+    assert metadata["retrieval_duration_ms"] == 12.5
 
 
 @pytest.mark.asyncio

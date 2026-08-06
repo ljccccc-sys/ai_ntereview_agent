@@ -36,6 +36,11 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     pip install --upgrade pip && \
     pip install -r requirements.txt
 
+# 测试工具单独成层，避免修改开发依赖时重建完整 AI/RAG 依赖层
+COPY requirements-dev.txt .
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install -r requirements-dev.txt
+
 # 复制项目代码
 COPY . .
 

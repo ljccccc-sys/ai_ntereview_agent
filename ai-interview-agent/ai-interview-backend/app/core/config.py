@@ -105,11 +105,11 @@ class Settings(BaseSettings):
     # Phase 2 retrieval and rollout controls
     RAG_RETRIEVAL_MODE: Literal["vector", "hybrid"] = "vector"
     RAG_HYBRID_PERCENT: int = 0
-    RAG_RETRIEVAL_VERSION: str = "hybrid-v2"
+    RAG_RETRIEVAL_VERSION: str = "hybrid-v3"
     RAG_CANDIDATE_FACTOR: int = 4
-    RAG_RRF_K: int = 60
+    RAG_RRF_K: int = 5
     RAG_VECTOR_WEIGHT: float = 1.0
-    RAG_LEXICAL_WEIGHT: float = 1.0
+    RAG_LEXICAL_WEIGHT: float = 0.1
     RAG_LEXICAL_MIN_SCORE: float = 0.05
     RAG_RECENT_INTERVIEWS: int = 5
     RAG_RECENT_PENALTY: float = 0.65

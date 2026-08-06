@@ -5,6 +5,7 @@ from pathlib import Path
 
 from app.db.session import async_session
 from app.evaluation.rag import aggregate_results, evaluate_case, load_and_expand_dataset
+from app.core.config import settings
 from app.services.backoffice.question_bank_service import QuestionBankService
 
 
@@ -24,10 +25,57 @@ def parse_args():
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--output")
     parser.add_argument("--validate-dataset", action="store_true")
+    parser.add_argument("--candidate-factor", type=int)
+    parser.add_argument("--rrf-k", type=int)
+    parser.add_argument("--vector-weight", type=float)
+    parser.add_argument("--lexical-weight", type=float)
+    parser.add_argument("--lexical-min-score", type=float)
     return parser.parse_args()
 
 
+def resolve_retrieval_config(args) -> dict:
+    config = {
+        "candidate_factor": getattr(args, "candidate_factor", None),
+        "rrf_k": getattr(args, "rrf_k", None),
+        "vector_weight": getattr(args, "vector_weight", None),
+        "lexical_weight": getattr(args, "lexical_weight", None),
+        "lexical_min_score": getattr(args, "lexical_min_score", None),
+    }
+    defaults = {
+        "candidate_factor": settings.RAG_CANDIDATE_FACTOR,
+        "rrf_k": settings.RAG_RRF_K,
+        "vector_weight": settings.RAG_VECTOR_WEIGHT,
+        "lexical_weight": settings.RAG_LEXICAL_WEIGHT,
+        "lexical_min_score": settings.RAG_LEXICAL_MIN_SCORE,
+    }
+    config = {
+        key: defaults[key] if value is None else value
+        for key, value in config.items()
+    }
+    if not 1 <= config["candidate_factor"] <= 20:
+        raise ValueError("candidate_factor must be between 1 and 20")
+    if config["rrf_k"] < 1:
+        raise ValueError("rrf_k must be at least 1")
+    if config["vector_weight"] < 0 or config["lexical_weight"] < 0:
+        raise ValueError("retrieval weights cannot be negative")
+    if config["vector_weight"] == 0 and config["lexical_weight"] == 0:
+        raise ValueError("at least one retrieval weight must be positive")
+    if not 0 <= config["lexical_min_score"] <= 1:
+        raise ValueError("lexical_min_score must be between 0 and 1")
+    return config
+
+
+def apply_retrieval_config(config: dict) -> None:
+    settings.RAG_CANDIDATE_FACTOR = config["candidate_factor"]
+    settings.RAG_RRF_K = config["rrf_k"]
+    settings.RAG_VECTOR_WEIGHT = config["vector_weight"]
+    settings.RAG_LEXICAL_WEIGHT = config["lexical_weight"]
+    settings.RAG_LEXICAL_MIN_SCORE = config["lexical_min_score"]
+
+
 async def run(args) -> dict:
+    retrieval_config = resolve_retrieval_config(args)
+    apply_retrieval_config(retrieval_config)
     source, cases = load_and_expand_dataset(args.dataset)
     if args.split != "all":
         cases = [case for case in cases if case["split"] == args.split]
@@ -40,6 +88,7 @@ async def run(args) -> dict:
         "case_count": len(cases),
         "retrieval_modes": modes,
         "scope_modes": scope_modes,
+        "retrieval_config": retrieval_config,
         "modes": {},
     }
 
@@ -74,6 +123,15 @@ def markdown_summary(report: dict) -> str:
         f"# RAG Evaluation {report['dataset_version']}",
         "",
         f"Cases: {report['case_count']}",
+        "",
+        (
+            "Config: "
+            f"candidate_factor={report['retrieval_config']['candidate_factor']}, "
+            f"rrf_k={report['retrieval_config']['rrf_k']}, "
+            f"vector_weight={report['retrieval_config']['vector_weight']}, "
+            f"lexical_weight={report['retrieval_config']['lexical_weight']}, "
+            f"lexical_min_score={report['retrieval_config']['lexical_min_score']}"
+        ),
         "",
         "| Mode | Scope | Recall@5 | Recall@10 | MRR | Position leakage |",
         "| --- | --- | ---: | ---: | ---: | ---: |",
