@@ -23,6 +23,7 @@ from app.services.backoffice.question_bank_service import QuestionBankService
 from app.services.client.ai_service import AIService
 from app.services.client.interview_blueprint import InterviewBlueprint
 from app.services.common.metrics import metrics
+from app.services.common.question_scope import infer_domain_tag, max_ai_questions
 from app.services.common.retrieval import resolve_retrieval_mode
 
 logger = logging.getLogger(__name__)
@@ -102,6 +103,12 @@ class InterviewService:
         )
         blueprint = InterviewBlueprint.build(total_questions, difficulty)
         recent_ids = await InterviewService._recent_bank_ids(db, user_id, position_tag)
+        scope_mode = settings.QUESTION_SCOPE_MODE
+        effective_scope_mode = "layered" if scope_mode == "layered" else "legacy"
+        position_domain = (
+            template.category if template and template.category in {"backend", "frontend", "ai", "general"}
+            else infer_domain_tag(position_tag)
+        )
 
         candidates = await QuestionBankService.retrieve_questions(
             query=query,
@@ -112,25 +119,95 @@ class InterviewService:
             min_score=settings.QUESTION_BANK_MIN_SCORE,
             mode=mode,
             recent_question_ids=recent_ids,
+            scope_mode=effective_scope_mode,
+            position_domain=position_domain,
         )
         selected = blueprint.select_candidates(candidates)
+        ai_question_limit = max_ai_questions(
+            total_questions,
+            settings.AI_QUESTION_MAX_RATIO,
+            settings.AI_QUESTION_FALLBACK_ENABLED,
+        )
+        shadow = None
+        if scope_mode == "shadow":
+            shadow_candidates = await QuestionBankService.retrieve_questions(
+                query=query,
+                db=db,
+                k=recall_k,
+                position_tag=position_tag,
+                difficulty=None,
+                min_score=settings.QUESTION_BANK_MIN_SCORE,
+                mode=mode,
+                recent_question_ids=recent_ids,
+                scope_mode="layered",
+                position_domain=position_domain,
+            )
+            shadow_selected = blueprint.select_candidates(shadow_candidates)
+            shadow_missing = total_questions - len(shadow_selected)
+            formal_ids = {item["id"] for item in candidates}
+            shadow_ids = {item["id"] for item in shadow_candidates}
+            shadow = {
+                "candidate_count": len(shadow_candidates),
+                "selected_bank_ids": [item["id"] for item in shadow_selected],
+                "missing_slots": shadow_missing,
+                "ai_question_limit": ai_question_limit,
+                "would_start": shadow_missing <= ai_question_limit,
+                "overlap_count": len(formal_ids.intersection(shadow_ids)),
+                "tier_counts": {
+                    tier: sum(
+                        item.get("selection_tier") == tier
+                        for item in shadow_candidates
+                    )
+                    for tier in ("primary", "compatible", "domain_shared", "general")
+                },
+            }
         metadata = {
             "mode": mode,
             "version": settings.RAG_RETRIEVAL_VERSION if mode == "hybrid" else "vector-v1",
+            "scope_mode": scope_mode,
+            "effective_scope_mode": effective_scope_mode,
+            "position_domain": position_domain,
             "blueprint": blueprint.as_dict(),
             "candidate_count": len(candidates),
             "selected_bank_ids": [item["id"] for item in selected],
             "recent_penalized_ids": sorted(recent_ids.intersection({item["id"] for item in candidates})),
+            "tier_counts": {
+                tier: sum(item.get("selection_tier") == tier for item in candidates)
+                for tier in ("primary", "compatible", "domain_shared", "general")
+            },
+            "bank_fill_count": len(selected),
+            "missing_slots": total_questions - len(selected),
+            "ai_question_limit": ai_question_limit,
+            "shadow": shadow,
         }
         logger.info(
-            "[RAG] recalled=%s selected=%s position_tag=%s mode=%s blueprint=%s",
+            "[RAG] recalled=%s selected=%s position_tag=%s mode=%s scope_mode=%s blueprint=%s",
             len(candidates),
             len(selected),
             position_tag,
             mode,
+            scope_mode,
             blueprint.category_counts,
         )
-        metrics.increment("rag_blueprint_total", mode=mode, position_tag=position_tag)
+        metrics.increment(
+            "rag_blueprint_total",
+            mode=mode,
+            position_tag=position_tag,
+            scope_mode=scope_mode,
+        )
+        missing_slots = total_questions - len(selected)
+        if effective_scope_mode == "layered" and missing_slots > ai_question_limit:
+            metrics.increment(
+                "rag_blueprint_blocked_total",
+                position_tag=position_tag,
+                reason="ai_limit",
+            )
+            raise AIOutputError(
+                message=(
+                    f"题库只能填充 {len(selected)}/{total_questions} 道题，"
+                    f"超过本场最多 {ai_question_limit} 道 AI 补题限制"
+                )
+            )
         if len(selected) == total_questions:
             try:
                 questions = await AIService.select_and_adapt_questions(
@@ -182,6 +259,30 @@ class InterviewService:
 
         questions = blueprint.normalize_questions(questions)
         blueprint.validate_questions(questions)
+        ai_question_count = sum(
+            not question.get("bank_id") or question.get("source") != "from_bank"
+            for question in questions
+        )
+        if effective_scope_mode == "layered" and ai_question_count > ai_question_limit:
+            raise AIOutputError(
+                message=(
+                    f"AI 补题数量 {ai_question_count} 超过本场限制 {ai_question_limit}"
+                )
+            )
+        metadata["ai_question_count"] = ai_question_count
+        metrics.increment(
+            "rag_questions_selected_total",
+            value=len(questions) - ai_question_count,
+            source="bank",
+            position_tag=position_tag,
+        )
+        if ai_question_count:
+            metrics.increment(
+                "rag_questions_selected_total",
+                value=ai_question_count,
+                source="ai",
+                position_tag=position_tag,
+            )
         return (questions, metadata) if return_metadata else questions
 
     @staticmethod

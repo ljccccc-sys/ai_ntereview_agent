@@ -1,0 +1,2073 @@
+[
+  {
+    "question_id": 7,
+    "question": "FastAPI 相比 Flask 有哪些特点？为什么适合构建异步后端服务？",
+    "current_position_tag": "python_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "python_backend",
+      "java_backend",
+      "fullstack",
+      "ai_application"
+    ],
+    "reason": "backend shared terms: api"
+  },
+  {
+    "question_id": 10,
+    "question": "Redis 常见数据类型有哪些？在后端项目中分别适合什么场景？",
+    "current_position_tag": "python_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "python_backend",
+      "java_backend",
+      "fullstack",
+      "ai_application"
+    ],
+    "reason": "backend shared terms: redis"
+  },
+  {
+    "question_id": 11,
+    "question": "缓存穿透、缓存击穿和缓存雪崩分别是什么？如何解决？",
+    "current_position_tag": "python_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "python_backend",
+      "java_backend",
+      "fullstack",
+      "ai_application"
+    ],
+    "reason": "backend shared terms: redis"
+  },
+  {
+    "question_id": 13,
+    "question": "什么是 RESTful API？设计接口时需要注意哪些规范？",
+    "current_position_tag": "python_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "python_backend",
+      "java_backend",
+      "fullstack",
+      "ai_application"
+    ],
+    "reason": "backend shared terms: api, restful"
+  },
+  {
+    "question_id": 14,
+    "question": "后端接口如何做参数校验和统一异常处理？",
+    "current_position_tag": "python_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "python_backend",
+      "java_backend",
+      "fullstack",
+      "ai_application"
+    ],
+    "reason": "backend shared terms: api"
+  },
+  {
+    "question_id": 16,
+    "question": "Celery 的基本架构是什么？在后端项目中如何保证任务可靠性？",
+    "current_position_tag": "python_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "python_backend",
+      "java_backend",
+      "fullstack",
+      "ai_application"
+    ],
+    "reason": "backend shared terms: redis"
+  },
+  {
+    "question_id": 17,
+    "question": "如果后端服务调用第三方 AI API 很慢，如何优化用户体验和系统稳定性？",
+    "current_position_tag": "python_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "python_backend",
+      "java_backend",
+      "fullstack",
+      "ai_application"
+    ],
+    "reason": "backend shared terms: api"
+  },
+  {
+    "question_id": 18,
+    "question": "什么是数据库事务？事务的 ACID 分别代表什么？",
+    "current_position_tag": "python_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "python_backend",
+      "java_backend",
+      "fullstack",
+      "ai_application"
+    ],
+    "reason": "backend shared terms: 事务"
+  },
+  {
+    "question_id": 19,
+    "question": "乐观锁和悲观锁有什么区别？分别适合什么场景？",
+    "current_position_tag": "python_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "python_backend",
+      "java_backend",
+      "fullstack",
+      "ai_application"
+    ],
+    "reason": "backend shared terms: 事务"
+  },
+  {
+    "question_id": 20,
+    "question": "如何设计统一响应格式？为什么后端项目需要统一响应？",
+    "current_position_tag": "python_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "python_backend",
+      "java_backend",
+      "fullstack",
+      "ai_application"
+    ],
+    "reason": "backend shared terms: api"
+  },
+  {
+    "question_id": 40,
+    "question": "在调用大模型 API 时，如何控制成本和响应时间？",
+    "current_position_tag": "ai_application",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "python_backend",
+      "java_backend",
+      "fullstack",
+      "ai_application"
+    ],
+    "reason": "backend shared terms: api"
+  },
+  {
+    "question_id": 151,
+    "question": "为什么区分堆和栈？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 152,
+    "question": "如何选择垃圾回收器？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 153,
+    "question": "请解释 MySQL 事务及其 ACID 特性。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 154,
+    "question": "如何理解 MVCC？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 155,
+    "question": "请说明 MySQL 中的 B+树索引。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 156,
+    "question": "请说明 MySQL 中的 索引失效的情况。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 157,
+    "question": "请说明 MySQL 中的 日志(RedoLog、UndoLog、BinLog)。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 158,
+    "question": "请说明 MySQL 中的 执行SQL查询语句的过程。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 159,
+    "question": "请说明 MySQL 中的 执行计划的分析。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 160,
+    "question": "如何定位、分析和优化慢 SQL？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 161,
+    "question": "MySQL 索引优化有哪些最佳实践？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 162,
+    "question": "SQL 语句层面有哪些常用优化方法？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 163,
+    "question": "MySQL 表结构设计如何优化？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 164,
+    "question": "如何通过业务设计优化数据库访问？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 165,
+    "question": "数据库架构层面有哪些优化手段？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 166,
+    "question": "InnoDB 和 MyISAM 的区别？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 167,
+    "question": "请说明 MySQL 中的 主从复制。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 168,
+    "question": "RR 和 RC 的区别？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 169,
+    "question": "为什么互联网公司选择使用 RC？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 170,
+    "question": "请说明 MySQL 中的 查询关键字的执行顺序。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 171,
+    "question": "请说明 MySQL 中的 聚簇索引和非聚簇索引。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 172,
+    "question": "请介绍 Redis 的常用数据类型及使用场景。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 173,
+    "question": "请说明 Redis 中的 分布式锁。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 174,
+    "question": "请说明 Redis 的持久化机制。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 175,
+    "question": "内存淘汰策略？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 176,
+    "question": "请说明 Redis 中的 缓存击穿/穿透/雪崩。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 177,
+    "question": "热Key问题？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 178,
+    "question": "大Key问题？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 179,
+    "question": "Redis 主从架构如何工作，适用什么场景？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 180,
+    "question": "Redis Sentinel 如何实现监控和自动故障转移？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 181,
+    "question": "Redis Cluster 的分片、故障恢复和请求路由机制是什么？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 182,
+    "question": "Codis Proxy 在 Redis 集群中承担什么职责？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 183,
+    "question": "Codis Dashboard 如何管理 Redis 集群？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 184,
+    "question": "主从数据同步原理与实践优化？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 185,
+    "question": "Redis 为什么这么快？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 186,
+    "question": "请说明 Redis 是单线程还是多线程。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 187,
+    "question": "Redis 为什么使用单线程执行命令？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 188,
+    "question": "Redis 6.0 为什么引入多线程？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 189,
+    "question": "请说明 Redis 是AP还是CP。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 190,
+    "question": "Redis 支持事务/事务回滚吗？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 191,
+    "question": "Kafka 的体系结构由哪些核心组件组成？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 192,
+    "question": "Kafka Broker 的作用和特点是什么？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 193,
+    "question": "ZooKeeper 在 Kafka 中承担什么职责？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 194,
+    "question": "Kafka Topic 的含义和作用是什么？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 195,
+    "question": "Kafka Partition 的存储、副本和分区机制是什么？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 196,
+    "question": "Kafka Offset 如何标识和管理消息消费位置？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 197,
+    "question": "Kafka 如何保证消息不丢失？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 198,
+    "question": "Kafka 如何避免消息重复消费？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 199,
+    "question": "Kafka 如何保证消息顺序消费？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 200,
+    "question": "Rebalance 机制？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 201,
+    "question": "请说明 Kafka 中的 自动提交offset。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 202,
+    "question": "Kafka 消息堆积如何排查和处理？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 203,
+    "question": "请说明 Kafka 中的 消息队列的作用。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 204,
+    "question": "请说明 Kafka 中的 消息队列对比 与 技术选型。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 205,
+    "question": "ISR 机制？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 208,
+    "question": "请说明 Spring 事务。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "python_backend",
+      "java_backend",
+      "fullstack",
+      "ai_application"
+    ],
+    "reason": "backend shared terms: 事务"
+  },
+  {
+    "question_id": 216,
+    "question": "请说明 Spring 中的 事务失效的原因。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "python_backend",
+      "java_backend",
+      "fullstack",
+      "ai_application"
+    ],
+    "reason": "backend shared terms: 事务"
+  },
+  {
+    "question_id": 219,
+    "question": "HTTP/1.0 与 HTTP/1.1 有哪些核心区别？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 220,
+    "question": "HTTP/1.1 与 HTTP/2.0 有哪些核心区别？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 221,
+    "question": "HTTP/2.0 与 HTTP/3.0 有哪些核心区别？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 222,
+    "question": "QUIC 协议的核心特性是什么？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 223,
+    "question": "HTTPS 的加密和握手过程是什么？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 224,
+    "question": "请说明 计算机网络 中的 TCP三握四挥。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 225,
+    "question": "请说明 计算机网络 中的 TCP可靠性保证。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 226,
+    "question": "请说明 计算机网络 中的 TCP粘包和拆包。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 227,
+    "question": "键入网址到网页显示,期间发生了什么？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 228,
+    "question": "请说明 计算机网络 中的 CDN。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 229,
+    "question": "请说明 计算机网络 中的 HTTP 状态码。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 230,
+    "question": "GET 和 POST 请求的区别？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 231,
+    "question": "请说明 计算机网络 中的 半连接队列和全连接队列。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 232,
+    "question": "什么是 SYN 攻击?如何避免 SYN 攻击？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 233,
+    "question": "请说明 操作系统 中的 进程线程协程。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 234,
+    "question": "请说明操作系统的内存管理机制。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 235,
+    "question": "请说明 操作系统 中的 死锁。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 236,
+    "question": "请说明 操作系统 中的 IO多路复用 select、poll、epoll。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 237,
+    "question": "请说明 操作系统 中的 Linux 常用命令。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 238,
+    "question": "请说明 操作系统 中的 中断。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 239,
+    "question": "请说明 操作系统 中的 孤儿进程 与 僵尸进程。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 240,
+    "question": "请说明 分布式与故障排查 中的 用户态 与 内核态。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 241,
+    "question": "请说明 分布式与故障排查 中的 进程调度算法。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 242,
+    "question": "请说明 分布式与故障排查 中的 CAP 定理。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 243,
+    "question": "请说明 分布式与故障排查 中的 BASE 理论。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 244,
+    "question": "请说明 分布式与故障排查 中的 微服务调用链日志追踪分析。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 245,
+    "question": "请说明 分布式与故障排查 中的 负载均衡。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 246,
+    "question": "请说明 全局分布式ID。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 247,
+    "question": "CPU飙高的排查思路？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 248,
+    "question": "内存泄漏的排查思路？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 249,
+    "question": "请说明 系统设计场景 中的 与外部合作方交互防止被外部服务不可用拖垮。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 250,
+    "question": "如何实现A网站登录后,B网站自动登录？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 251,
+    "question": "如何预估接口上线后的 QPS？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 252,
+    "question": "如何预估/回答接口本身能抗住多少 QPS？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 253,
+    "question": "订单<未支付&到期>关闭如何实现？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 254,
+    "question": "请说明 系统设计场景 中的 1 亿个数据取出最大前 100 个。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 255,
+    "question": "请说明 系统设计场景 中的 大文件排序。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 256,
+    "question": "更新 MySQL 后同步删除 Redis 缓存如何保证最终一致性？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 257,
+    "question": "如何通过消息队列重试删除失败的 Redis 缓存？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 258,
+    "question": "如何通过订阅 BinLog 和消息队列保证缓存一致性？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 259,
+    "question": "Redis 延迟双删策略的原理和风险是什么？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 260,
+    "question": "Redis 与 MySQL 数据一致性方案应如何选型？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 261,
+    "question": "如何设计一个RPC框架？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 262,
+    "question": "如何设计一个本地缓存？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 263,
+    "question": "如何设计一个秒杀系统？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 264,
+    "question": "秒杀场景下如何增加库存？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "backend",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 265,
+    "question": "Redis 挂了怎么办？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 266,
+    "question": "请说明 排序算法。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 267,
+    "question": "请说明 栈、队列。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 268,
+    "question": "请说明 单例模式。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 269,
+    "question": "策略模式？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 270,
+    "question": "请说明 观察者模式。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 271,
+    "question": "请介绍分库分表的核心概念。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 272,
+    "question": "请说明 分库分表 中的 分片键选择。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 273,
+    "question": "请说明 分库分表 中的 分片算法。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 274,
+    "question": "请说明 分库分表 中的 非分片键查询。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 275,
+    "question": "分库分表的问题？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 276,
+    "question": "请说明 猴子搬香蕉。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 277,
+    "question": "请说明 白鼠找毒药。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 278,
+    "question": "请说明 老板分金条。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 279,
+    "question": "请说明 高楼扔鸡蛋。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 280,
+    "question": "请说明 火枪手决斗。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 281,
+    "question": "请说明 水桶取X升水。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 282,
+    "question": "请说明 最快的X匹马。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 283,
+    "question": "喊数抢30的必胜策略？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 284,
+    "question": "取最后一本书的必胜策略？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 285,
+    "question": "取石子的必胜策略？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 286,
+    "question": "请说明 乒乓球称重。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "general",
+    "suggested_domain_tag": "general",
+    "suggested_applicable_positions": [
+      "ai_application",
+      "fullstack",
+      "python_backend",
+      "vue_frontend"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 287,
+    "question": "请说明 AI 与大模型 中的 大模型的幻觉。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "ai",
+    "suggested_applicable_positions": [
+      "ai_application"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 288,
+    "question": "如何理解大模型？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "ai",
+    "suggested_applicable_positions": [
+      "ai_application"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 289,
+    "question": "[你和公司] 平时如何使用 AI？",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "ai",
+    "suggested_applicable_positions": [
+      "ai_application"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 290,
+    "question": "请说明 AI 与大模型 中的 Agent 概念。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "ai",
+    "suggested_applicable_positions": [
+      "ai_application"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 291,
+    "question": "请说明 AI 与大模型 中的 Agent 范式。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "ai",
+    "suggested_applicable_positions": [
+      "ai_application"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 292,
+    "question": "请说明 AI 与大模型 中的 Workflow 与 Agent。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "ai",
+    "suggested_applicable_positions": [
+      "ai_application"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 293,
+    "question": "请说明 AI 与大模型 中的 Single-Agent 与 Multi-Agent。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "ai",
+    "suggested_applicable_positions": [
+      "ai_application"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 294,
+    "question": "请说明 AI 与大模型 中的 Function Calling。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "ai",
+    "suggested_applicable_positions": [
+      "ai_application"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 295,
+    "question": "请说明 AI 与大模型 中的 MCP。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "ai",
+    "suggested_applicable_positions": [
+      "ai_application"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 296,
+    "question": "请说明 AI 与大模型 中的 Skill。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "ai",
+    "suggested_applicable_positions": [
+      "ai_application"
+    ],
+    "reason": "imported scope metadata pending human review"
+  },
+  {
+    "question_id": 297,
+    "question": "请说明 AI 与大模型 中的 RAG。",
+    "current_position_tag": "java_backend",
+    "approved": false,
+    "suggested_scope": "domain_shared",
+    "suggested_domain_tag": "ai",
+    "suggested_applicable_positions": [
+      "ai_application"
+    ],
+    "reason": "imported scope metadata pending human review"
+  }
+]

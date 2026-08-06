@@ -29,6 +29,9 @@ export const questionBankApi = {
   reindexAll: () => api.post('/question-bank/reindex-all'),
   testRetrieve: (data) => api.post('/question-bank/test-retrieve', data),
   stats: () => api.get('/question-bank/stats'),
+  scopeCoverage: () => api.get('/question-bank/scope-coverage'),
+  scopeSuggestions: (limit = 50) => api.get('/question-bank/scope-suggestions', { params: { limit } }),
+  batchReviewScope: (question_ids, review_status) => api.patch('/question-bank/scope-review/batch', { question_ids, review_status }),
   dedupScan: () => api.post('/question-bank/dedup-scan'),
   dedupExecute: (groups) => api.post('/question-bank/dedup-execute', { groups }),
   checkDuplicate: (question) => api.post('/question-bank/check-duplicate', { question })

@@ -15,6 +15,11 @@ def parse_args():
     parser = argparse.ArgumentParser(description="Evaluate vector and hybrid question retrieval")
     parser.add_argument("--dataset", default=str(DEFAULT_DATASET))
     parser.add_argument("--mode", choices=["vector", "hybrid", "both"], default="both")
+    parser.add_argument(
+        "--scope-mode",
+        choices=["legacy", "layered", "both"],
+        default="legacy",
+    )
     parser.add_argument("--split", choices=["tuning", "acceptance", "all"], default="all")
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--output")
@@ -29,25 +34,38 @@ async def run(args) -> dict:
     if args.limit > 0:
         cases = cases[:args.limit]
     modes = ["vector", "hybrid"] if args.mode == "both" else [args.mode]
-    report = {"dataset_version": source["version"], "case_count": len(cases), "modes": {}}
+    scope_modes = ["legacy", "layered"] if args.scope_mode == "both" else [args.scope_mode]
+    report = {
+        "dataset_version": source["version"],
+        "case_count": len(cases),
+        "retrieval_modes": modes,
+        "scope_modes": scope_modes,
+        "modes": {},
+    }
 
     async with async_session() as db:
-        for mode in modes:
-            case_results = []
-            for case in cases:
-                items = await QuestionBankService.retrieve_questions(
-                    query=case["query"],
-                    db=db,
-                    k=10,
-                    position_tag=case["position_tag"],
-                    min_score=0.0,
-                    mode=mode,
-                )
-                case_results.append(evaluate_case(case, items))
-            report["modes"][mode] = {
-                "metrics": aggregate_results(case_results),
-                "cases": case_results,
-            }
+        for scope_mode in scope_modes:
+            for mode in modes:
+                case_results = []
+                for case in cases:
+                    items = await QuestionBankService.retrieve_questions(
+                        query=case["query"],
+                        db=db,
+                        k=10,
+                        position_tag=case["position_tag"],
+                        position_domain=case.get("position_domain"),
+                        min_score=0.0,
+                        mode=mode,
+                        scope_mode=scope_mode,
+                    )
+                    case_results.append(evaluate_case(case, items))
+                key = mode if len(scope_modes) == 1 and scope_mode == "legacy" else f"{mode}:{scope_mode}"
+                report["modes"][key] = {
+                    "retrieval_mode": mode,
+                    "scope_mode": scope_mode,
+                    "metrics": aggregate_results(case_results),
+                    "cases": case_results,
+                }
     return report
 
 
@@ -57,13 +75,14 @@ def markdown_summary(report: dict) -> str:
         "",
         f"Cases: {report['case_count']}",
         "",
-        "| Mode | Recall@5 | Recall@10 | MRR | Position leakage |",
-        "| --- | ---: | ---: | ---: | ---: |",
+        "| Mode | Scope | Recall@5 | Recall@10 | MRR | Position leakage |",
+        "| --- | --- | ---: | ---: | ---: | ---: |",
     ]
     for mode, result in report["modes"].items():
         metrics = result["metrics"]
         lines.append(
-            f"| {mode} | {metrics['recall_at_5']:.4f} | {metrics['recall_at_10']:.4f} | "
+            f"| {result.get('retrieval_mode', mode)} | {result.get('scope_mode', 'legacy')} | "
+            f"{metrics['recall_at_5']:.4f} | {metrics['recall_at_10']:.4f} | "
             f"{metrics['mrr']:.4f} | {metrics['position_leakage_rate']:.4f} |"
         )
     return "\n".join(lines) + "\n"
@@ -73,11 +92,24 @@ def main():
     args = parse_args()
     source, cases = load_and_expand_dataset(args.dataset)
     if args.validate_dataset:
-        tuning = sum(case["split"] == "tuning" for case in cases)
-        acceptance = sum(case["split"] == "acceptance" for case in cases)
-        if len(cases) != 100 or tuning != 60 or acceptance != 40:
-            raise SystemExit(f"invalid dataset distribution: total={len(cases)} tuning={tuning} acceptance={acceptance}")
-        print(f"dataset={source['version']} total=100 tuning=60 acceptance=40")
+        split_counts = {
+            "tuning": sum(case["split"] == "tuning" for case in cases),
+            "acceptance": sum(case["split"] == "acceptance" for case in cases),
+        }
+        expected_total = int(source.get("expected_case_count", 100))
+        expected_splits = source.get(
+            "expected_split_counts",
+            {"tuning": 60, "acceptance": 40},
+        )
+        if len(cases) != expected_total or split_counts != expected_splits:
+            raise SystemExit(
+                f"invalid dataset distribution: total={len(cases)} splits={split_counts} "
+                f"expected_total={expected_total} expected_splits={expected_splits}"
+            )
+        print(
+            f"dataset={source['version']} total={expected_total} "
+            f"tuning={split_counts['tuning']} acceptance={split_counts['acceptance']}"
+        )
         return
 
     report = asyncio.run(run(args))

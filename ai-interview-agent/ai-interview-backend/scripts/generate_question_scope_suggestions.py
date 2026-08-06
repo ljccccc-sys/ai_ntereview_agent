@@ -39,6 +39,20 @@ def suggest_scope(question: QuestionBank) -> dict | None:
         question.position_tag or "",
     ]).lower()
 
+    current_scope = getattr(question, "scope", None) or "position_specific"
+    review_status = getattr(question, "review_status", None) or "pending"
+    if review_status == "pending" and current_scope in {"domain_shared", "general"}:
+        relations = getattr(question, "applicable_positions", None) or []
+        return {
+            "suggested_scope": current_scope,
+            "suggested_domain_tag": getattr(question, "domain_tag", None) or "general",
+            "suggested_applicable_positions": [
+                item.position_tag
+                for item in relations
+                if item.applicability == "compatible"
+            ],
+            "reason": "imported scope metadata pending human review",
+        }
     if any(term in searchable for term in KEEP_SPECIFIC_TERMS):
         return None
     if question.category == "behavioral":

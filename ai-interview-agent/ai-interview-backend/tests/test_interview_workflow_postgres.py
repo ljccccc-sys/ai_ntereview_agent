@@ -13,7 +13,7 @@ from app.db.models import Base
 from app.exceptions.http_exceptions import AIOutputError, ConflictError
 from app.models.interview import Interview
 from app.models.interview_message import InterviewMessage
-from app.models.question_bank import QuestionBank
+from app.models.question_bank import QuestionApplicablePosition, QuestionBank
 from app.models.resume import Resume
 from app.models.user import User
 from app.services.client.ai_service import AIService
@@ -353,3 +353,117 @@ async def test_hybrid_retrieval_keeps_position_filter_and_exposes_ranks(
     assert results[0]["retrieval_mode"] == "hybrid"
     assert results[0]["vector_rank"] == 1
     assert results[0]["lexical_rank"] == 1
+
+
+@pytest.mark.asyncio
+async def test_layered_retrieval_only_expands_reviewed_questions(
+    postgres_sessions,
+    monkeypatch,
+):
+    embedding = [1.0] + [0.0] * 1023
+    async with postgres_sessions() as db:
+        primary = QuestionBank(
+            category="technical",
+            position_tag="python_backend",
+            primary_position_tag="python_backend",
+            scope="position_specific",
+            domain_tag="backend",
+            review_status="pending",
+            difficulty="medium",
+            question="Python primary question",
+            search_text="shared backend topic",
+            embedding=embedding,
+            is_active=True,
+        )
+        compatible = QuestionBank(
+            category="technical",
+            position_tag="java_backend",
+            primary_position_tag="java_backend",
+            scope="position_specific",
+            domain_tag="backend",
+            review_status="approved",
+            difficulty="medium",
+            question="Explicitly compatible question",
+            search_text="shared backend topic",
+            embedding=embedding,
+            is_active=True,
+        )
+        compatible.applicable_positions = [
+            QuestionApplicablePosition(
+                position_tag="java_backend",
+                applicability="primary",
+            ),
+            QuestionApplicablePosition(
+                position_tag="python_backend",
+                applicability="compatible",
+            ),
+        ]
+        approved_shared = QuestionBank(
+            category="technical",
+            position_tag="java_backend",
+            primary_position_tag="java_backend",
+            scope="domain_shared",
+            domain_tag="backend",
+            review_status="approved",
+            difficulty="medium",
+            question="Approved backend shared question",
+            search_text="shared backend topic",
+            embedding=embedding,
+            is_active=True,
+        )
+        pending_shared = QuestionBank(
+            category="technical",
+            position_tag="java_backend",
+            primary_position_tag="java_backend",
+            scope="domain_shared",
+            domain_tag="backend",
+            review_status="pending",
+            difficulty="medium",
+            question="Pending backend shared question",
+            search_text="shared backend topic",
+            embedding=embedding,
+            is_active=True,
+        )
+        approved_general = QuestionBank(
+            category="behavioral",
+            position_tag="ai_application",
+            primary_position_tag="ai_application",
+            scope="general",
+            domain_tag="general",
+            review_status="approved",
+            difficulty="medium",
+            question="Approved general question",
+            search_text="shared backend topic",
+            embedding=embedding,
+            is_active=True,
+        )
+        db.add_all([primary, compatible, approved_shared, pending_shared, approved_general])
+        await db.commit()
+
+        async def fake_embed(_query):
+            return embedding
+
+        monkeypatch.setattr(
+            "app.services.backoffice.question_bank_service.embed_text",
+            fake_embed,
+        )
+        results = await QuestionBankService.retrieve_questions(
+            query="shared backend topic",
+            db=db,
+            k=10,
+            position_tag="python_backend",
+            position_domain="backend",
+            min_score=0.0,
+            mode="hybrid",
+            scope_mode="layered",
+        )
+        coverage = await QuestionBankService.get_scope_coverage(db)
+
+    assert [item["selection_tier"] for item in results] == [
+        "primary",
+        "compatible",
+        "domain_shared",
+        "general",
+    ]
+    assert all("Pending backend" not in item["question"] for item in results)
+    assert coverage["approved_shared"] == 2

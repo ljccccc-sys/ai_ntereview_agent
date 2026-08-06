@@ -5,6 +5,8 @@ import pytest
 from app.services.backoffice.question_bank_service import QuestionBankService
 from app.services.client.ai_service import AIService
 from app.services.client.interview_service import InterviewService
+from app.exceptions.http_exceptions import AIOutputError
+from app.core.config import settings
 
 
 @pytest.mark.asyncio
@@ -72,3 +74,83 @@ def test_deterministic_report_uses_real_average():
     ])
     assert "7.0/10" in report["summary"]
     assert report["hire_recommendation"] == "待定"
+
+
+@pytest.mark.asyncio
+async def test_layered_selection_blocks_more_than_one_ai_question(monkeypatch):
+    candidates = [
+        {
+            "id": 1,
+            "category": "technical",
+            "difficulty": "medium",
+            "question": "Technical question",
+        },
+        {
+            "id": 2,
+            "category": "project",
+            "difficulty": "medium",
+            "question": "Project question",
+        },
+    ]
+
+    async def fake_retrieve(**kwargs):
+        return candidates
+
+    monkeypatch.setattr(settings, "QUESTION_SCOPE_MODE", "layered")
+    monkeypatch.setattr(QuestionBankService, "retrieve_questions", fake_retrieve)
+
+    with pytest.raises(AIOutputError, match="AI 补题限制"):
+        await InterviewService._generate_questions_with_rag(
+            db=object(),
+            parsed_resume={"skills": ["Python"]},
+            position_tag="python_backend",
+            target_position="Python 后端开发工程师",
+            difficulty="medium",
+            total_questions=5,
+        )
+
+
+@pytest.mark.asyncio
+async def test_shadow_mode_records_layered_comparison_but_uses_legacy(monkeypatch):
+    calls = []
+
+    async def fake_retrieve(**kwargs):
+        calls.append(kwargs["scope_mode"])
+        return [
+            {
+                "id": 1,
+                "category": "technical",
+                "difficulty": "medium",
+                "question": "Question 1",
+                "selection_tier": "primary",
+            },
+            {
+                "id": 2,
+                "category": "technical",
+                "difficulty": "medium",
+                "question": "Question 2",
+                "selection_tier": "domain_shared" if kwargs["scope_mode"] == "layered" else "primary",
+            },
+        ]
+
+    async def invalid_selection(**kwargs):
+        raise ValueError("use deterministic candidates")
+
+    monkeypatch.setattr(settings, "QUESTION_SCOPE_MODE", "shadow")
+    monkeypatch.setattr(QuestionBankService, "retrieve_questions", fake_retrieve)
+    monkeypatch.setattr(AIService, "select_and_adapt_questions", invalid_selection)
+
+    questions, metadata = await InterviewService._generate_questions_with_rag(
+        db=object(),
+        parsed_resume={"skills": ["Python"]},
+        position_tag="python_backend",
+        target_position="Python 后端开发工程师",
+        difficulty="medium",
+        total_questions=2,
+        return_metadata=True,
+    )
+
+    assert calls == ["legacy", "layered"]
+    assert [item["bank_id"] for item in questions] == [1, 2]
+    assert metadata["effective_scope_mode"] == "legacy"
+    assert metadata["shadow"]["would_start"] is True

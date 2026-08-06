@@ -45,6 +45,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: alembic upgrade head
       - run: python -m app.scripts.evaluate_rag --validate-dataset
+      - run: python -m app.scripts.evaluate_rag --dataset evaluations/question_scope_cases.json --validate-dataset
       - run: pytest -q
       - run: docker compose -f docker-compose.yml config --quiet
       - run: docker compose -f docker-compose.yml -f docker-compose.dev.yml config --quiet

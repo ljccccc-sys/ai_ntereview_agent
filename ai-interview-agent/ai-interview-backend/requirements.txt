@@ -68,5 +68,6 @@ langchain-community==0.3.7
 langchain-text-splitters==0.3.2
 langchain-openai==0.2.14
 dashscope==1.20.7
+aiohttp==3.10.11
 pgvector==0.3.6
 psycopg[binary]==3.2.4

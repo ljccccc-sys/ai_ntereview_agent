@@ -1,6 +1,6 @@
 import logging
 import time
-from sqlalchemy import select, delete, update, func, or_
+from sqlalchemy import and_, select, delete, update, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.question_bank import QuestionApplicablePosition, QuestionBank
@@ -16,9 +16,11 @@ from app.services.common.retrieval import (
 from app.utils.text_normalizer import normalize_text
 from app.utils.union_find import UnionFind
 from app.services.common.question_scope import (
+    TIER_ORDER,
     infer_domain_tag,
     normalize_applicable_positions,
     normalize_scope_fields,
+    resolve_selection_tier,
 )
 
 logger = logging.getLogger(__name__)
@@ -261,7 +263,7 @@ class QuestionBankService:
         if category:
             stmt = stmt.where(QuestionBank.category == category)
         if position_tag:
-            stmt = stmt.where(QuestionBank.position_tag.contains(position_tag))
+            stmt = stmt.where(QuestionBank.position_tag == position_tag)
         if difficulty:
             stmt = stmt.where(QuestionBank.difficulty == difficulty)
         if is_active is not None:
@@ -566,13 +568,48 @@ class QuestionBankService:
         min_score: float = 0.7,
         mode: str | None = None,
         recent_question_ids: set[int] | None = None,
+        scope_mode: str = "legacy",
+        position_domain: str | None = None,
     ) -> list[dict]:
-        """Retrieve questions with strict metadata filters and optional hybrid ranking."""
+        """Retrieve questions with strict legacy or reviewed layered applicability."""
         started = time.perf_counter()
         mode = mode or settings.RAG_RETRIEVAL_MODE
+        if scope_mode not in {"legacy", "layered"}:
+            raise ValueError("scope_mode must be legacy or layered")
         candidate_limit = min(200, max(k, k * settings.RAG_CANDIDATE_FACTOR))
         conditions = [QuestionBank.is_active == True]
-        if position_tag:
+        compatible_ids: set[int] = set()
+        position_domain = position_domain or infer_domain_tag(position_tag)
+        if scope_mode == "layered":
+            if not position_tag:
+                raise ValueError("position_tag is required for layered retrieval")
+            compatible_ids = set((await db.execute(
+                select(QuestionApplicablePosition.question_id).where(
+                    QuestionApplicablePosition.position_tag == position_tag,
+                    QuestionApplicablePosition.applicability == "compatible",
+                )
+            )).scalars().all())
+            primary_condition = func.coalesce(
+                QuestionBank.primary_position_tag,
+                QuestionBank.position_tag,
+            ) == position_tag
+            reviewed_shared_conditions = [
+                and_(
+                    QuestionBank.scope == "domain_shared",
+                    QuestionBank.domain_tag == position_domain,
+                ),
+                QuestionBank.scope == "general",
+            ]
+            if compatible_ids:
+                reviewed_shared_conditions.insert(0, QuestionBank.id.in_(compatible_ids))
+            conditions.append(or_(
+                primary_condition,
+                and_(
+                    QuestionBank.review_status == "approved",
+                    or_(*reviewed_shared_conditions),
+                ),
+            ))
+        elif position_tag:
             conditions.append(QuestionBank.position_tag == position_tag)
         if difficulty:
             conditions.append(QuestionBank.difficulty == difficulty)
@@ -583,6 +620,10 @@ class QuestionBankService:
             QuestionBank.id,
             QuestionBank.category,
             QuestionBank.position_tag,
+            QuestionBank.scope,
+            QuestionBank.primary_position_tag,
+            QuestionBank.domain_tag,
+            QuestionBank.review_status,
             QuestionBank.difficulty,
             QuestionBank.question,
             QuestionBank.reference_answer,
@@ -626,7 +667,7 @@ class QuestionBankService:
         if mode == "vector":
             items = decorate_vector_results(
                 vector_rows,
-                k,
+                candidate_limit if scope_mode == "layered" else k,
                 recent_ids=recent_question_ids,
                 recent_penalty=settings.RAG_RECENT_PENALTY,
                 use_count_penalty=settings.RAG_USE_COUNT_PENALTY,
@@ -659,7 +700,7 @@ class QuestionBankService:
             items = reciprocal_rank_fusion(
                 vector_rows,
                 lexical_rows,
-                limit=k,
+                limit=candidate_limit if scope_mode == "layered" else k,
                 rrf_k=settings.RAG_RRF_K,
                 vector_weight=settings.RAG_VECTOR_WEIGHT,
                 lexical_weight=settings.RAG_LEXICAL_WEIGHT,
@@ -668,15 +709,54 @@ class QuestionBankService:
                 use_count_penalty=settings.RAG_USE_COUNT_PENALTY,
             )
 
+        for item in items:
+            tier = resolve_selection_tier(
+                item,
+                position_tag=position_tag or item.get("position_tag") or "",
+                position_domain=position_domain,
+                compatible_ids=compatible_ids,
+            ) if scope_mode == "layered" else "primary"
+            item["selection_tier"] = tier
+            item["scope"] = item.get("scope") or "position_specific"
+            item["primary_position_tag"] = (
+                item.get("primary_position_tag") or item.get("position_tag")
+            )
+            item["domain_tag"] = item.get("domain_tag") or "general"
+            item["review_status"] = item.get("review_status") or "pending"
+            if scope_mode == "layered":
+                item["match_reasons"] = [*item.get("match_reasons", []), f"scope:{tier}"]
+
+        if scope_mode == "layered":
+            items = sorted(
+                items,
+                key=lambda item: (
+                    TIER_ORDER[item["selection_tier"]],
+                    -float(item["final_score"]),
+                    int(item["id"]),
+                ),
+            )[:k]
+
         duration_ms = (time.perf_counter() - started) * 1000
-        metrics.increment("rag_retrieval_total", mode=mode, resource="question")
-        metrics.observe("rag_retrieval_duration_ms", duration_ms, mode=mode, resource="question")
+        metrics.increment(
+            "rag_retrieval_total",
+            mode=mode,
+            resource="question",
+            scope_mode=scope_mode,
+        )
+        metrics.observe(
+            "rag_retrieval_duration_ms",
+            duration_ms,
+            mode=mode,
+            resource="question",
+            scope_mode=scope_mode,
+        )
         logger.info(
             "rag_retrieval request_id=%s resource=question mode=%s position_tag=%s "
-            "difficulty=%s category=%s candidates=%s duration_ms=%.2f version=%s",
+            "scope_mode=%s difficulty=%s category=%s candidates=%s duration_ms=%.2f version=%s",
             get_request_id(),
             mode,
             position_tag,
+            scope_mode,
             difficulty,
             category,
             len(items),
@@ -684,6 +764,113 @@ class QuestionBankService:
             settings.RAG_RETRIEVAL_VERSION,
         )
         return items
+
+    @staticmethod
+    async def batch_review_scope(
+        db: AsyncSession,
+        question_ids: list[int],
+        review_status: str,
+    ) -> dict:
+        unique_ids = sorted(set(question_ids))
+        result = await db.execute(
+            update(QuestionBank)
+            .where(QuestionBank.id.in_(unique_ids))
+            .values(review_status=review_status)
+        )
+        await db.commit()
+        return {
+            "requested": len(unique_ids),
+            "updated": result.rowcount,
+            "review_status": review_status,
+        }
+
+    @staticmethod
+    async def get_scope_suggestions(
+        db: AsyncSession,
+        limit: int = 50,
+    ) -> list[dict]:
+        questions = (await db.execute(
+            select(QuestionBank)
+            .where(QuestionBank.review_status == "pending")
+            .order_by(QuestionBank.id)
+            .limit(limit)
+        )).scalars().all()
+        return [
+            {
+                "question_id": item.id,
+                "question": item.question,
+                "primary_position_tag": item.effective_primary_position_tag,
+                "suggested_scope": item.effective_scope,
+                "suggested_domain_tag": item.effective_domain_tag,
+                "suggested_applicable_positions": [
+                    relation.position_tag
+                    for relation in item.applicable_positions
+                    if relation.applicability == "compatible"
+                ],
+                "reason": "导入或规则生成的适用范围待人工确认",
+                "approved": False,
+            }
+            for item in questions
+        ]
+
+    @staticmethod
+    async def get_scope_coverage(db: AsyncSession) -> dict:
+        total = await db.scalar(select(func.count()).select_from(QuestionBank))
+        active = await db.scalar(
+            select(func.count()).select_from(QuestionBank).where(QuestionBank.is_active == True)
+        )
+        embedded = await db.scalar(
+            select(func.count()).select_from(QuestionBank).where(QuestionBank.embedding.is_not(None))
+        )
+        scope_rows = (await db.execute(
+            select(QuestionBank.scope, func.count())
+            .group_by(QuestionBank.scope)
+            .order_by(QuestionBank.scope)
+        )).all()
+        review_rows = (await db.execute(
+            select(QuestionBank.review_status, func.count())
+            .group_by(QuestionBank.review_status)
+            .order_by(QuestionBank.review_status)
+        )).all()
+        primary_tag_expression = func.coalesce(
+            QuestionBank.primary_position_tag,
+            QuestionBank.position_tag,
+        )
+        matrix_rows = (await db.execute(
+            select(
+                primary_tag_expression.label("position_tag"),
+                QuestionBank.category,
+                QuestionBank.difficulty,
+                func.count().label("count"),
+            )
+            .where(QuestionBank.is_active == True)
+            .group_by(
+                primary_tag_expression,
+                QuestionBank.category,
+                QuestionBank.difficulty,
+            )
+            .order_by(
+                primary_tag_expression,
+                QuestionBank.category,
+                QuestionBank.difficulty,
+            )
+        )).mappings().all()
+        approved_shared = await db.scalar(
+            select(func.count()).select_from(QuestionBank).where(
+                QuestionBank.review_status == "approved",
+                QuestionBank.scope.in_(["domain_shared", "general"]),
+                QuestionBank.is_active == True,
+            )
+        )
+        return {
+            "total": total or 0,
+            "active": active or 0,
+            "embedded": embedded or 0,
+            "approved_shared": approved_shared or 0,
+            "by_scope": {key or "position_specific": count for key, count in scope_rows},
+            "by_review_status": {key or "pending": count for key, count in review_rows},
+            "matrix": [dict(row) for row in matrix_rows],
+        }
 
     @staticmethod
     async def increment_use_count(db: AsyncSession, question_ids: list[int]) -> None:

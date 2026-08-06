@@ -1,0 +1,102 @@
+{
+  "generated_at": "2026-08-05T10:10:52.467914+00:00",
+  "scope_mode": "legacy",
+  "total": 236,
+  "active": 236,
+  "embedded": 236,
+  "approved_shared": 0,
+  "by_scope": {
+    "domain_shared": 112,
+    "general": 22,
+    "position_specific": 102
+  },
+  "by_review_status": {
+    "pending": 236
+  },
+  "matrix": [
+    {
+      "position_tag": "ai_application",
+      "category": "system_design",
+      "difficulty": "hard",
+      "count": 1
+    },
+    {
+      "position_tag": "ai_application",
+      "category": "technical",
+      "difficulty": "easy",
+      "count": 1
+    },
+    {
+      "position_tag": "ai_application",
+      "category": "technical",
+      "difficulty": "hard",
+      "count": 4
+    },
+    {
+      "position_tag": "ai_application",
+      "category": "technical",
+      "difficulty": "medium",
+      "count": 10
+    },
+    {
+      "position_tag": "java_backend",
+      "category": "project",
+      "difficulty": "medium",
+      "count": 1
+    },
+    {
+      "position_tag": "java_backend",
+      "category": "system_design",
+      "difficulty": "hard",
+      "count": 30
+    },
+    {
+      "position_tag": "java_backend",
+      "category": "technical",
+      "difficulty": "easy",
+      "count": 8
+    },
+    {
+      "position_tag": "java_backend",
+      "category": "technical",
+      "difficulty": "hard",
+      "count": 48
+    },
+    {
+      "position_tag": "java_backend",
+      "category": "technical",
+      "difficulty": "medium",
+      "count": 113
+    },
+    {
+      "position_tag": "python_backend",
+      "category": "project",
+      "difficulty": "medium",
+      "count": 1
+    },
+    {
+      "position_tag": "python_backend",
+      "category": "system_design",
+      "difficulty": "hard",
+      "count": 1
+    },
+    {
+      "position_tag": "python_backend",
+      "category": "technical",
+      "difficulty": "easy",
+      "count": 1
+    },
+    {
+      "position_tag": "python_backend",
+      "category": "technical",
+      "difficulty": "hard",
+      "count": 4
+    },
+    {
+      "position_tag": "python_backend",
+      "category": "technical",
+      "difficulty": "medium",
+      "count": 13
+    }
+  ]
+}

@@ -9,8 +9,10 @@ from app.models.question_bank import QuestionApplicablePosition, QuestionBank
 from app.schemas.backoffice.question_bank import QuestionBankCreate
 from app.services.common.question_scope import (
     infer_domain_tag,
+    max_ai_questions,
     normalize_applicable_positions,
     normalize_scope_fields,
+    resolve_selection_tier,
 )
 from app.services.backoffice.question_bank_service import QuestionBankService
 from scripts.generate_question_scope_suggestions import suggest_scope
@@ -157,4 +159,37 @@ def test_suggestion_generator_is_review_only_and_conservative():
 def test_rollout_switch_keeps_formal_selection_in_legacy_mode():
     assert settings.QUESTION_SCOPE_MODE == "legacy"
     assert settings.AI_QUESTION_FALLBACK_ENABLED is True
-    assert settings.AI_QUESTION_MAX_RATIO == 0.2
+    assert settings.AI_QUESTION_MAX_RATIO == 0.1
+
+
+def test_ai_question_limit_is_one_per_interview_and_can_be_disabled():
+    assert max_ai_questions(5, 0.1) == 1
+    assert max_ai_questions(10, 0.1) == 1
+    assert max_ai_questions(5, 0.0) == 0
+    assert max_ai_questions(5, 0.1, enabled=False) == 0
+
+
+def test_selection_tier_prefers_primary_then_reviewed_expansion():
+    base = {
+        "id": 10,
+        "position_tag": "java_backend",
+        "primary_position_tag": "java_backend",
+        "scope": "domain_shared",
+        "domain_tag": "backend",
+    }
+    assert resolve_selection_tier(
+        base,
+        position_tag="java_backend",
+        position_domain="backend",
+    ) == "primary"
+    assert resolve_selection_tier(
+        base,
+        position_tag="python_backend",
+        position_domain="backend",
+        compatible_ids={10},
+    ) == "compatible"
+    assert resolve_selection_tier(
+        base,
+        position_tag="python_backend",
+        position_domain="backend",
+    ) == "domain_shared"

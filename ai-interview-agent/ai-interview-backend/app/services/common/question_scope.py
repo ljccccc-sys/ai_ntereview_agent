@@ -1,3 +1,4 @@
+import math
 from collections.abc import Iterable, Mapping
 
 
@@ -7,6 +8,13 @@ GENERAL = "general"
 
 PRIMARY = "primary"
 COMPATIBLE = "compatible"
+
+TIER_ORDER = {
+    PRIMARY: 0,
+    COMPATIBLE: 1,
+    DOMAIN_SHARED: 2,
+    GENERAL: 3,
+}
 
 
 def infer_domain_tag(position_tag: str | None) -> str:
@@ -59,3 +67,28 @@ def normalize_applicable_positions(
         {"position_tag": tag, "applicability": applicability}
         for tag, applicability in sorted(by_position.items())
     ]
+
+
+def max_ai_questions(total_questions: int, ratio: float, enabled: bool = True) -> int:
+    """Allow at most one AI question for the supported 1-10 question interviews."""
+    if not enabled or total_questions <= 0 or ratio <= 0:
+        return 0
+    return min(1, total_questions, math.ceil(total_questions * min(1.0, ratio)))
+
+
+def resolve_selection_tier(
+    item: Mapping,
+    *,
+    position_tag: str,
+    position_domain: str,
+    compatible_ids: set[int] | None = None,
+) -> str:
+    """Return the highest-priority approved applicability tier for a candidate."""
+    primary_tag = item.get("primary_position_tag") or item.get("position_tag")
+    if primary_tag == position_tag:
+        return PRIMARY
+    if int(item["id"]) in (compatible_ids or set()):
+        return COMPATIBLE
+    if item.get("scope") == DOMAIN_SHARED and item.get("domain_tag") == position_domain:
+        return DOMAIN_SHARED
+    return GENERAL

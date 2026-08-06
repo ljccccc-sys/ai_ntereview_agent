@@ -101,6 +101,16 @@ def test_rag_dataset_has_locked_distribution_and_metrics():
     assert metrics["position_leakage_rate"] == 0.0
 
 
+def test_question_scope_dataset_has_java_and_locked_distribution():
+    dataset = Path(__file__).parents[1] / "evaluations" / "question_scope_cases.json"
+    _, cases = load_and_expand_dataset(dataset)
+    assert len(cases) == 50
+    assert sum(case["split"] == "tuning" for case in cases) == 30
+    assert sum(case["split"] == "acceptance" for case in cases) == 20
+    assert {case["position_tag"] for case in cases} == {"java_backend"}
+    assert all(case["position_domain"] == "backend" for case in cases)
+
+
 def test_blueprint_rejects_wrong_category_distribution():
     blueprint = InterviewBlueprint.build(3, "easy")
     with pytest.raises(ValueError, match="blueprint"):

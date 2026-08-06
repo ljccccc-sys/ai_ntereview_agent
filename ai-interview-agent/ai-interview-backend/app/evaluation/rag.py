@@ -24,6 +24,7 @@ def load_and_expand_dataset(path: str | Path) -> tuple[dict, list[dict]]:
                 "id": case_id,
                 "split": group["split"],
                 "position_tag": group["position_tag"],
+                "position_domain": group.get("position_domain"),
                 "query": query,
                 "expected_terms": group["expected_terms"],
                 "forbidden_position_tags": group.get("forbidden_position_tags") or [],

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from typing import Optional, List, Literal
 from datetime import datetime
 
@@ -74,6 +74,19 @@ class QuestionBankTestRetrieve(BaseModel):
     category: Optional[Literal["technical", "project", "system_design", "behavioral"]] = None
     min_score: float = Field(0.7, ge=0, le=1, description="最低相似度")
     mode: Optional[Literal["vector", "hybrid"]] = None
+    scope_mode: Optional[Literal["legacy", "shadow", "layered"]] = None
+    position_domain: Optional[QuestionDomain] = None
+
+    @model_validator(mode="after")
+    def validate_scope_target(self):
+        if self.scope_mode in {"shadow", "layered"} and not self.position_tag:
+            raise ValueError("position_tag is required for shadow or layered retrieval")
+        return self
+
+
+class QuestionScopeBatchReview(BaseModel):
+    question_ids: List[int] = Field(..., min_length=1, max_length=500)
+    review_status: Literal["approved", "rejected"]
 
 
 # ── 响应模型 ───────────────────────────────────────────────────────────
@@ -123,6 +136,11 @@ class QuestionBankRetrievedItem(BaseModel):
     final_score: float
     match_reasons: List[str] = Field(default_factory=list)
     retrieval_mode: Literal["vector", "hybrid"]
+    selection_tier: Literal["primary", "compatible", "domain_shared", "general"] = "primary"
+    scope: QuestionScope = "position_specific"
+    primary_position_tag: Optional[str] = None
+    domain_tag: QuestionDomain = "general"
+    review_status: QuestionReviewStatus = "pending"
 
 
 # ── 去重相关 ───────────────────────────────────────────────────────────

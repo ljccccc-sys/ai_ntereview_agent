@@ -1,6 +1,8 @@
 {
   "version": "rag-v1-20260804",
   "description": "20 topic groups x 5 query variants = 100 deterministic retrieval cases",
+  "expected_case_count": 100,
+  "expected_split_counts": {"tuning": 60, "acceptance": 40},
   "groups": [
     {"id":"py-async","split":"tuning","position_tag":"python_backend","expected_terms":["asyncio","协程","异步"],"forbidden_position_tags":["ai_application"],"queries":["Python asyncio 协程调度","异步 IO 和事件循环","async await 并发任务","协程与线程有什么区别","python_backend 高并发异步处理"]},
     {"id":"py-fastapi","split":"tuning","position_tag":"python_backend","expected_terms":["fastapi","依赖注入","asgi"],"forbidden_position_tags":["ai_application"],"queries":["FastAPI 依赖注入原理","ASGI Web 服务","FastAPI middleware 生命周期","Python API 参数校验","高性能后端接口设计"]},

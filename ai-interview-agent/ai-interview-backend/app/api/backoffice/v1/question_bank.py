@@ -20,6 +20,7 @@ from app.schemas.backoffice.question_bank import (
     QuestionBankRetrievedItem,
     QuestionBankCheckDuplicateRequest,
     QuestionBankDedupExecuteRequest,
+    QuestionScopeBatchReview,
 )
 from app.schemas.backoffice.question_feedback import (
     QuestionFeedbackReview,
@@ -150,6 +151,41 @@ async def get_question_stats(
     """题库统计（总数、按分类/难度分布、热门题）"""
     stats = await QuestionBankService.get_stats(db)
     return ApiResponse.success(stats)
+
+
+@router.get("/scope-coverage")
+async def get_scope_coverage(
+    db: AsyncSession = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+):
+    """Return the review summary and position/category/difficulty coverage matrix."""
+    return ApiResponse.success(await QuestionBankService.get_scope_coverage(db))
+
+
+@router.get("/scope-suggestions")
+async def get_scope_suggestions(
+    limit: int = Query(50, ge=1, le=200),
+    db: AsyncSession = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+):
+    """Preview pending scope metadata without approving or changing any question."""
+    items = await QuestionBankService.get_scope_suggestions(db, limit=limit)
+    return ApiResponse.success({"items": items, "count": len(items)})
+
+
+@router.patch("/scope-review/batch")
+async def batch_review_scope(
+    payload: QuestionScopeBatchReview,
+    db: AsyncSession = Depends(get_db),
+    current_admin: Admin = Depends(get_current_admin),
+):
+    """Approve or reject existing scope metadata for selected questions."""
+    result = await QuestionBankService.batch_review_scope(
+        db,
+        payload.question_ids,
+        payload.review_status,
+    )
+    return ApiResponse.success(result, message="审核状态已更新")
 
 
 # ── 去重端点 ──────────────────────────────────────────────────────────
@@ -400,20 +436,47 @@ async def test_retrieve_questions(
     current_admin: Admin = Depends(get_current_admin),
 ):
     """测试题库召回效果（输入岗位/技能，看返回的 Top N 题）"""
+    scope_mode = payload.scope_mode or settings.QUESTION_SCOPE_MODE
+    common = {
+        "query": payload.query,
+        "db": db,
+        "k": payload.k,
+        "position_tag": payload.position_tag,
+        "difficulty": payload.difficulty,
+        "category": payload.category,
+        "min_score": payload.min_score,
+        "mode": payload.mode,
+        "position_domain": payload.position_domain,
+    }
+    effective_scope_mode = "layered" if scope_mode == "layered" else "legacy"
     items = await QuestionBankService.retrieve_questions(
-        query=payload.query,
-        db=db,
-        k=payload.k,
-        position_tag=payload.position_tag,
-        difficulty=payload.difficulty,
-        category=payload.category,
-        min_score=payload.min_score,
-        mode=payload.mode,
+        **common,
+        scope_mode=effective_scope_mode,
     )
+    shadow = None
+    if scope_mode == "shadow":
+        shadow_items = await QuestionBankService.retrieve_questions(
+            **common,
+            scope_mode="layered",
+        )
+        formal_ids = [item["id"] for item in items]
+        shadow_ids = [item["id"] for item in shadow_items]
+        shadow = {
+            "count": len(shadow_items),
+            "result_ids": shadow_ids,
+            "overlap_count": len(set(formal_ids).intersection(shadow_ids)),
+            "tier_counts": {
+                tier: sum(item["selection_tier"] == tier for item in shadow_items)
+                for tier in ("primary", "compatible", "domain_shared", "general")
+            },
+            "items": shadow_items,
+        }
     return ApiResponse.success({
         "query": payload.query,
         "mode": payload.mode or settings.RAG_RETRIEVAL_MODE,
+        "scope_mode": scope_mode,
         "retrieval_version": settings.RAG_RETRIEVAL_VERSION,
         "count": len(items),
         "items": items,
+        "shadow": shadow,
     })
