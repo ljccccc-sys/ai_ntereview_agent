@@ -6,10 +6,13 @@ from openai import AsyncOpenAI
 from pydantic import BaseModel, ValidationError as PydanticValidationError
 from app.core.config import settings
 from app.schemas.client.ai_outputs import (
-    AnswerEvaluation,
+    AnswerEvaluationDraft,
     InterviewReportOutput,
     QuestionSet,
 )
+from app.evaluation.answer_scoring import build_evaluation_messages, finalize_evaluation
+from app.services.common.circuit_breaker import call_external_async
+from app.services.common.metrics import metrics
 
 logger = logging.getLogger(__name__)
 AIModel = TypeVar("AIModel", bound=BaseModel)
@@ -17,7 +20,8 @@ AIModel = TypeVar("AIModel", bound=BaseModel)
 # DeepSeek 使用 OpenAI 兼容 API
 client = AsyncOpenAI(
     api_key=settings.DEEPSEEK_API_KEY,
-    base_url=settings.DEEPSEEK_BASE_URL
+    base_url=settings.DEEPSEEK_BASE_URL,
+    timeout=settings.MODEL_REQUEST_TIMEOUT_SECONDS,
 )
 
 
@@ -28,12 +32,20 @@ class AIService:
     async def _chat(messages: list, temperature: float = 0.7) -> str:
         """基础对话补全调用"""
         try:
-            response = await client.chat.completions.create(
-                model=settings.DEEPSEEK_MODEL,
-                messages=messages,
-                temperature=temperature,
-                max_tokens=2000
+            response = await call_external_async(
+                "deepseek",
+                "chat",
+                lambda: client.chat.completions.create(
+                    model=settings.DEEPSEEK_MODEL,
+                    messages=messages,
+                    temperature=temperature,
+                    max_tokens=2000,
+                ),
             )
+            usage = getattr(response, "usage", None)
+            if usage:
+                metrics.increment("model_tokens_total", int(getattr(usage, "prompt_tokens", 0) or 0), provider="deepseek", kind="input")
+                metrics.increment("model_tokens_total", int(getattr(usage, "completion_tokens", 0) or 0), provider="deepseek", kind="output")
             return response.choices[0].message.content.strip()
         except Exception as e:
             logger.error(f"DeepSeek API 调用失败: {e}")
@@ -43,12 +55,16 @@ class AIService:
     async def _chat_stream(messages: list, temperature: float = 0.7):
         """流式对话补全调用，逐块返回文本"""
         try:
-            stream = await client.chat.completions.create(
-                model=settings.DEEPSEEK_MODEL,
-                messages=messages,
-                temperature=temperature,
-                max_tokens=2000,
-                stream=True
+            stream = await call_external_async(
+                "deepseek",
+                "chat_stream",
+                lambda: client.chat.completions.create(
+                    model=settings.DEEPSEEK_MODEL,
+                    messages=messages,
+                    temperature=temperature,
+                    max_tokens=2000,
+                    stream=True,
+                ),
             )
             async for chunk in stream:
                 if chunk.choices[0].delta.content:
@@ -156,6 +172,7 @@ class AIService:
                 selected_bank_ids.add(question.bank_id)
                 item["reference_answer"] = candidate.get("reference_answer")
                 item["key_points"] = candidate.get("key_points")
+                item["question_revision"] = int(candidate.get("revision") or 1)
             result.append(item)
 
         if required_bank_ids and not required_bank_ids.issubset(selected_bank_ids):
@@ -336,54 +353,25 @@ class AIService:
         next_question: Optional[str] = None,
         reference_answer: Optional[str] = None,
         key_points: Optional[list] = None,
+        category: Optional[str] = None,
     ) -> dict:
-        """评估候选人的回答，返回评分和反馈
-
-        支持传入题库中的 reference_answer / key_points 作为评分参考依据，
-        让 AI 评分有据可依、减少幻觉。
-        """
-        history_text = ""
-        for msg in chat_history[-6:]:  # 保留最近6条消息，控制 token 用量
-            role = "面试官" if msg["role"] == "interviewer" else "候选人"
-            history_text += f"{role}: {msg['content']}\n"
-
-        ref_block = ""
-        if reference_answer:
-            ref_block += f"\n【参考答案要点（评分依据，不要直接读给候选人）】：\n{reference_answer}\n"
-        if key_points:
-            ref_block += f"\n【关键采分点】：{json.dumps(key_points, ensure_ascii=False)}\n"
-
-        messages = [
-            {
-                "role": "system",
-                "content": (
-                    "你是一个资深技术面试官，正在评估候选人的回答。\n"
-                    + ("评分时请对照【参考答案要点】，候选人答中要点越多分越高。\n" if ref_block else "")
-                    + "请返回纯JSON格式（不要markdown代码块）：\n"
-                    '{"score": 7.5, "feedback": "简短反馈50字以内", '
-                    '"follow_up": false}\n'
-                    "评分标准：\n"
-                    "- 9-10: 回答非常出色，有深度有见解\n"
-                    "- 7-8: 回答良好，基本正确\n"
-                    "- 5-6: 回答一般，有明显不足\n"
-                    "- 3-4: 回答较差，理解有误\n"
-                    "- 1-2: 基本没有回答到点上"
-                )
-            },
-            {
-                "role": "user",
-                "content": (
-                    f"候选人背景：{json.dumps(resume_context, ensure_ascii=False)}\n"
-                    f"对话历史：\n{history_text}\n"
-                    f"当前问题：{question}\n"
-                    f"{ref_block}"
-                    f"候选人回答：{answer}\n"
-                    "请评估这个回答。"
-                )
-            }
-        ]
-        result = await AIService._structured_call(messages, AnswerEvaluation, temperature=0.5)
-        return result.model_dump()
+        """Judge answer semantics; the application computes the final score."""
+        # Single-question scoring is intentionally independent of resume and prior answers.
+        # This prevents background bias and makes content-addressed caching valid.
+        _ = resume_context, chat_history, next_question
+        messages = build_evaluation_messages(
+            question=question,
+            answer=answer,
+            reference_answer=reference_answer,
+            key_points=key_points,
+            category=category,
+        )
+        result = await AIService._structured_call(
+            messages,
+            AnswerEvaluationDraft,
+            temperature=0.0,
+        )
+        return finalize_evaluation(result)
 
     @staticmethod
     async def evaluate_answer_stream(
@@ -394,44 +382,19 @@ class AIService:
         reference_answer: Optional[str] = None,
         key_points: Optional[list] = None,
     ):
-        """流式版本：评估回答并逐块输出评语，最后输出 JSON 评分"""
-        history_text = ""
-        for msg in chat_history[-6:]:
-            role = "面试官" if msg["role"] == "interviewer" else "候选人"
-            history_text += f"{role}: {msg['content']}\n"
-
-        ref_block = ""
-        if reference_answer:
-            ref_block += f"\n【参考答案要点（评分依据）】：\n{reference_answer}\n"
-        if key_points:
-            ref_block += f"\n【关键采分点】：{json.dumps(key_points, ensure_ascii=False)}\n"
-
-        messages = [
-            {
-                "role": "system",
-                "content": (
-                    "你是一个资深技术面试官，正在评估候选人的回答。\n"
-                    + ("评分时请对照【参考答案要点】，候选人答中要点越多分越高。\n" if ref_block else "")
-                    + "请先用自然语言给出详细点评（100字左右），然后换行输出评分JSON。\n"
-                    "格式要求：\n"
-                    "先输出点评文字，然后另起一行输出：\n"
-                    '```json\n{"score": 7.5}\n```'
-                )
-            },
-            {
-                "role": "user",
-                "content": (
-                    f"候选人背景：{json.dumps(resume_context, ensure_ascii=False)}\n"
-                    f"对话历史：\n{history_text}\n"
-                    f"当前问题：{question}\n"
-                    f"{ref_block}"
-                    f"候选人回答：{answer}\n"
-                    "请评估这个回答。"
-                )
-            }
-        ]
-        async for chunk in AIService._chat_stream(messages, temperature=0.5):
-            yield chunk
+        """Compatibility stream for callers that still expect incremental text."""
+        result = await AIService.evaluate_answer(
+            question=question,
+            answer=answer,
+            resume_context=resume_context,
+            chat_history=chat_history,
+            reference_answer=reference_answer,
+            key_points=key_points,
+        )
+        feedback = result["feedback"]
+        for start in range(0, len(feedback), 48):
+            yield feedback[start:start + 48]
+        yield "\n" + json.dumps({"score": result["score"]}, ensure_ascii=False)
 
     # ── RAG 出题方法 ──────────────────────────────────────────────────
 

@@ -188,4 +188,6 @@ def create_app():
             http_code=status.HTTP_500_INTERNAL_SERVER_ERROR
         )
 
+    from app.core.observability import configure_observability
+    configure_observability(app=app, service_name="ai-interview-api")
     return app

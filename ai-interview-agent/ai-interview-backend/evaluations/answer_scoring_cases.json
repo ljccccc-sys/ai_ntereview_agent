@@ -1,0 +1,58 @@
+[
+  {
+    "name": "excellent",
+    "expected_min": 8.0,
+    "expected_max": 10.0,
+    "draft": {
+      "dimensions": {"correctness": 9, "completeness": 9, "relevance": 9, "clarity": 8},
+      "feedback": "覆盖核心机制和取舍。",
+      "covered_key_points": ["核心机制", "取舍"],
+      "missing_key_points": [],
+      "evidence": ["说明了机制和边界"],
+      "confidence": 0.95,
+      "follow_up": false
+    }
+  },
+  {
+    "name": "partial",
+    "expected_min": 5.0,
+    "expected_max": 7.0,
+    "draft": {
+      "dimensions": {"correctness": 6, "completeness": 5, "relevance": 8, "clarity": 7},
+      "feedback": "核心方向正确，但缺少关键细节。",
+      "covered_key_points": ["核心概念"],
+      "missing_key_points": ["边界条件"],
+      "evidence": ["只解释了基本定义"],
+      "confidence": 0.85,
+      "follow_up": true
+    }
+  },
+  {
+    "name": "wrong",
+    "expected_min": 0.0,
+    "expected_max": 4.0,
+    "draft": {
+      "dimensions": {"correctness": 1, "completeness": 8, "relevance": 8, "clarity": 9},
+      "feedback": "表达清晰，但核心事实错误。",
+      "covered_key_points": [],
+      "missing_key_points": ["正确机制"],
+      "evidence": ["把快照机制描述为实时日志"],
+      "confidence": 0.92,
+      "follow_up": false
+    }
+  },
+  {
+    "name": "off_topic",
+    "expected_min": 0.0,
+    "expected_max": 3.0,
+    "draft": {
+      "dimensions": {"correctness": 8, "completeness": 8, "relevance": 1, "clarity": 8},
+      "feedback": "内容清晰，但没有回答当前问题。",
+      "covered_key_points": [],
+      "missing_key_points": ["题目要求"],
+      "evidence": ["回答集中在无关主题"],
+      "confidence": 0.9,
+      "follow_up": false
+    }
+  }
+]

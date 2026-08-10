@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, UploadFile, File, Form
+from fastapi import APIRouter, Depends, UploadFile, File, Form, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.session import get_db
 from app.api.client.deps import get_current_user
@@ -19,7 +19,7 @@ async def upload_resume(
 ):
     """上传简历 PDF 并触发 AI 解析"""
     # 验证文件类型
-    if not file.filename.lower().endswith(".pdf"):
+    if not (file.filename or "").lower().endswith(".pdf"):
         raise ValidationError(message="仅支持 PDF 格式文件")
 
     # 验证文件大小（最大 10MB）
@@ -27,13 +27,24 @@ async def upload_resume(
     if len(content) > 10 * 1024 * 1024:
         raise ValidationError(message="文件大小不能超过 10MB")
 
-    result = await resume_service.upload_and_parse(
+    result = await resume_service.create_and_enqueue(
         db=db,
         user_id=current_user.id,
         file_content=content,
         file_name=file.filename,
         target_position=target_position
     )
+    return ApiResponse.success(data=result, http_code=status.HTTP_202_ACCEPTED)
+
+
+@router.get("/{resume_id}/status")
+async def get_resume_status(
+    resume_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return the durable parse-task state without the parsed resume payload."""
+    result = await resume_service.get_status(db, resume_id, current_user.id)
     return ApiResponse.success(data=result)
 
 

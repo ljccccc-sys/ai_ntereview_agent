@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text, ForeignKey
+from sqlalchemy import Column, DateTime, Integer, String, Text, ForeignKey
 from sqlalchemy.orm import relationship
 from .base import BaseModel
 
@@ -13,7 +13,14 @@ class Resume(BaseModel):
     parsed_content = Column(Text, nullable=True)  # AI 解析后的 JSON 结构化数据
     analysis = Column(Text, nullable=True)  # AI 分析 JSON（优劣势/建议）
     target_position = Column(String(255), nullable=True)
-    status = Column(String(20), default="pending")  # pending/parsing/completed/failed
+    status = Column(String(20), default="pending", nullable=False, index=True)
+    progress = Column(Integer, default=0, nullable=False)
+    stage = Column(String(50), default="pending", nullable=False)
+    error_message = Column(Text, nullable=True)
+    retry_count = Column(Integer, default=0, nullable=False)
+    celery_task_id = Column(String(255), nullable=True, unique=True)
+    started_at = Column(DateTime(timezone=True), nullable=True)
+    completed_at = Column(DateTime(timezone=True), nullable=True)
 
     # 关联关系
     user = relationship("User", backref="resumes")

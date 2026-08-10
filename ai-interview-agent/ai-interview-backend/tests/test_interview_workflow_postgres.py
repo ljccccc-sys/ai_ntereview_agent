@@ -13,6 +13,7 @@ from app.db.models import Base
 from app.exceptions.http_exceptions import AIOutputError, ConflictError
 from app.models.interview import Interview
 from app.models.interview_message import InterviewMessage
+from app.models.answer_evaluation_cache import AnswerEvaluationCache
 from app.models.question_bank import QuestionApplicablePosition, QuestionBank
 from app.models.resume import Resume
 from app.models.user import User
@@ -467,3 +468,96 @@ async def test_layered_retrieval_only_expands_reviewed_questions(
     ]
     assert all("Pending backend" not in item["question"] for item in results)
     assert coverage["approved_shared"] == 2
+
+
+@pytest.mark.asyncio
+async def test_identical_answer_reuses_versioned_evaluation_cache(postgres_sessions, monkeypatch):
+    calls = 0
+
+    async with postgres_sessions() as db:
+        user = User(email=f"cache-{uuid.uuid4()}@example.com", hashed_password="test")
+        db.add(user)
+        await db.flush()
+        resume = Resume(
+            user_id=user.id,
+            status="completed",
+            parsed_content=json.dumps({"skills": ["Redis"]}),
+        )
+        db.add(resume)
+        await db.flush()
+        interviews = []
+        question = {
+            "index": 0,
+            "question": "Redis persistence?",
+            "category": "technical",
+            "question_revision": 1,
+            "reference_answer": "RDB and AOF",
+            "key_points": ["RDB", "AOF"],
+        }
+        for _ in range(2):
+            interview = Interview(
+                user_id=user.id,
+                resume_id=resume.id,
+                position_tag="python_backend",
+                target_position="Python backend",
+                difficulty="medium",
+                total_questions=1,
+                current_question_index=0,
+                version=0,
+                status="in_progress",
+                questions_data=[question],
+            )
+            db.add(interview)
+            await db.flush()
+            db.add(InterviewMessage(
+                interview_id=interview.id,
+                role="interviewer",
+                content=question["question"],
+                question_index=0,
+            ))
+            interviews.append(interview.id)
+        await db.commit()
+        user_id = user.id
+
+    async def fake_evaluate(**_kwargs):
+        nonlocal calls
+        calls += 1
+        return {"score": 8.0, "feedback": "correct"}
+
+    async def fake_report(**_kwargs):
+        return {
+            "summary": "summary",
+            "strengths": ["strength"],
+            "weaknesses": [],
+            "suggestions": [],
+            "hire_recommendation": "pending",
+            "question_scores": [],
+        }
+
+    async def no_lock(_fingerprint):
+        return None
+
+    monkeypatch.setattr(AIService, "evaluate_answer", fake_evaluate)
+    monkeypatch.setattr(AIService, "generate_report", fake_report)
+    monkeypatch.setattr(InterviewService, "_acquire_evaluation_lock", no_lock)
+
+    results = []
+    for interview_id in interviews:
+        async with postgres_sessions() as db:
+            results.append(await InterviewService.submit_answer(
+                db=db,
+                user_id=user_id,
+                interview_id=interview_id,
+                question_index=0,
+                answer="RDB and AOF",
+                idempotency_key=str(uuid.uuid4()),
+            ))
+
+    async with postgres_sessions() as db:
+        cache_count = await db.scalar(select(func.count()).select_from(AnswerEvaluationCache))
+
+    assert calls == 1
+    assert cache_count == 1
+    assert results[0]["evaluation_source"] == "model"
+    assert results[1]["evaluation_source"] == "cache"
+    assert results[0]["score"] == results[1]["score"] == 8.0

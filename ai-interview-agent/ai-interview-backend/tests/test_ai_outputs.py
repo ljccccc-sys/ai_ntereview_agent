@@ -3,7 +3,7 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from app.schemas.client.ai_outputs import AnswerEvaluation, QuestionSet
+from app.schemas.client.ai_outputs import AnswerEvaluation, AnswerEvaluationDraft, QuestionSet
 from app.services.client.ai_service import AIService
 
 
@@ -75,3 +75,43 @@ async def test_bank_id_is_repaired_and_database_fields_are_restored(monkeypatch)
     assert result[0]["bank_id"] == 1
     assert result[0]["reference_answer"] == "Database answer"
     assert result[0]["key_points"] == ["event loop"]
+
+
+@pytest.mark.asyncio
+async def test_answer_evaluation_uses_zero_temperature_and_deterministic_total(monkeypatch):
+    captured = {}
+
+    async def fake_structured_call(messages, schema, temperature, **_kwargs):
+        captured["messages"] = messages
+        captured["schema"] = schema
+        captured["temperature"] = temperature
+        return AnswerEvaluationDraft.model_validate({
+            "dimensions": {
+                "correctness": 8,
+                "completeness": 7,
+                "relevance": 8,
+                "clarity": 7,
+            },
+            "feedback": "solid answer",
+            "covered_key_points": ["event loop"],
+            "missing_key_points": [],
+            "evidence": ["mentions the event loop"],
+            "confidence": 0.9,
+            "follow_up": False,
+        })
+
+    monkeypatch.setattr(AIService, "_structured_call", fake_structured_call)
+    result = await AIService.evaluate_answer(
+        question="What is asyncio?",
+        answer="It uses an event loop for cooperative concurrency.",
+        resume_context={"education": "must not affect scoring"},
+        chat_history=[{"role": "candidate", "content": "history"}],
+        reference_answer="Asyncio is an event-loop based concurrency framework.",
+        key_points=["event loop"],
+        category="technical",
+    )
+
+    assert captured["schema"] is AnswerEvaluationDraft
+    assert captured["temperature"] == 0.0
+    assert result["score"] == 7.5
+    assert "must not affect scoring" not in str(captured["messages"])

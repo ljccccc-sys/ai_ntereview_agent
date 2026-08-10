@@ -161,6 +161,7 @@ class QuestionBankService:
 
         applicable_positions_supplied = "applicable_positions" in data
         applicable_positions = data.pop("applicable_positions", None)
+        data.pop("revision", None)  # revision is controlled by the service
         old_position_tag = q.position_tag
         old_primary_position_tag = q.effective_primary_position_tag
         if (
@@ -173,13 +174,20 @@ class QuestionBankService:
                 data["domain_tag"] = infer_domain_tag(data["position_tag"])
 
         need_reembed = False
+        scoring_inputs_changed = False
         for field in ("question", "reference_answer"):
             if field in data and data[field] != getattr(q, field):
                 need_reembed = True
+                scoring_inputs_changed = True
+        if "key_points" in data and data["key_points"] != q.key_points:
+            scoring_inputs_changed = True
 
         for field, val in data.items():
             if hasattr(q, field):
                 setattr(q, field, val)
+
+        if scoring_inputs_changed:
+            q.revision = int(q.revision or 1) + 1
 
         if applicable_positions_supplied:
             await QuestionBankService._replace_applicable_positions(
@@ -625,6 +633,7 @@ class QuestionBankService:
             QuestionBank.domain_tag,
             QuestionBank.review_status,
             QuestionBank.difficulty,
+            QuestionBank.revision,
             QuestionBank.question,
             QuestionBank.reference_answer,
             QuestionBank.key_points,

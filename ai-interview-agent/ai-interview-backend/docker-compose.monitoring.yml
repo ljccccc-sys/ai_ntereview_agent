@@ -1,0 +1,17 @@
+# Enable application telemetry together with the base monitoring profile:
+# docker compose -f docker-compose.yml -f docker-compose.monitoring.yml --profile monitoring up -d
+services:
+  app:
+    environment:
+      - OTEL_ENABLED=true
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+
+  celery-worker:
+    environment:
+      - OTEL_ENABLED=true
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+
+  celery-beat:
+    environment:
+      - OTEL_ENABLED=true
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317

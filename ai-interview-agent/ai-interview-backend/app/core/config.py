@@ -36,6 +36,21 @@ class Settings(BaseSettings):
     CELERY_BROKER_URL: str = ""  # 在 __init__ 中设置
     CELERY_RESULT_BACKEND: str = ""  # 在 __init__ 中设置
 
+    # Observability
+    OTEL_ENABLED: bool = False
+    OTEL_EXPORTER_OTLP_ENDPOINT: str = "http://otel-collector:4317"
+    OTEL_EXPORTER_OTLP_INSECURE: bool = True
+    OTEL_TRACE_SAMPLE_RATIO: float = 0.1
+    OTEL_METRIC_EXPORT_INTERVAL_MS: int = 15000
+
+    # External model resilience
+    MODEL_REQUEST_TIMEOUT_SECONDS: float = 60.0
+    MODEL_RETRY_MAX_ATTEMPTS: int = 2
+    MODEL_RETRY_BASE_SECONDS: float = 0.5
+    MODEL_CIRCUIT_FAILURE_THRESHOLD: int = 5
+    MODEL_CIRCUIT_OPEN_SECONDS: int = 30
+    MODEL_CIRCUIT_HALF_OPEN_PROBE_SECONDS: int = 15
+
     # HTTP 代理配置 - 仅在测试环境使用
     USE_HTTP_PROXY: bool = False  # 默认不使用代理
     HTTP_PROXY: str = "http://127.0.0.1:7890"
@@ -80,6 +95,11 @@ class Settings(BaseSettings):
     DEEPSEEK_API_KEY: str = "your-deepseek-api-key"
     DEEPSEEK_BASE_URL: str = "https://api.deepseek.com"
     DEEPSEEK_MODEL: str = "deepseek-chat"
+
+    # Versioned answer evaluation and durable content-addressed cache
+    ANSWER_EVALUATION_CACHE_ENABLED: bool = True
+    ANSWER_EVALUATION_LOCK_TTL_SECONDS: int = 90
+    ANSWER_EVALUATION_LOCK_WAIT_SECONDS: int = 15
 
     # ============= RAG 知识库 / Embedding 配置 =============
     # 阿里云 DashScope（用于 Embedding 服务）

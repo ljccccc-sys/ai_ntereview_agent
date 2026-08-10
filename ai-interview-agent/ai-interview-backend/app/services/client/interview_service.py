@@ -2,10 +2,12 @@ import asyncio
 import json
 import logging
 import time
+import uuid
 from decimal import Decimal
 from typing import Dict, List
 
 from sqlalchemy import func, or_, select, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,6 +20,7 @@ from app.exceptions.http_exceptions import (
 )
 from app.models.interview import Interview
 from app.models.interview_message import InterviewMessage
+from app.models.answer_evaluation_cache import AnswerEvaluationCache
 from app.models.position_template import PositionTemplate
 from app.models.resume import Resume
 from app.services.backoffice.question_bank_service import QuestionBankService
@@ -30,8 +33,47 @@ from app.services.common.retrieval import (
     resolve_retrieval_mode,
     retrieval_rollout_bucket,
 )
+from app.evaluation.answer_scoring import (
+    PROMPT_VERSION,
+    RUBRIC_VERSION,
+    build_evaluation_fingerprint,
+)
+from app.services.common.redis import redis_client
 
 logger = logging.getLogger(__name__)
+
+
+def _legacy_evaluation_payload(evaluation: dict) -> dict:
+    """Keep mocked/legacy evaluators compatible with the versioned result shape."""
+    result = dict(evaluation)
+    score = float(result.get("score", 0))
+    result.setdefault(
+        "dimensions",
+        {
+            "correctness": score,
+            "completeness": score,
+            "relevance": score,
+            "clarity": score,
+        },
+    )
+    result.setdefault("covered_key_points", [])
+    result.setdefault("missing_key_points", [])
+    result.setdefault("evidence", [])
+    result.setdefault("confidence", 0.5)
+    result.setdefault("follow_up", False)
+    result.setdefault("rubric_version", RUBRIC_VERSION)
+    result.setdefault("prompt_version", PROMPT_VERSION)
+    return result
+
+
+def _safe_json_loads(value: str | None) -> dict | None:
+    if not value:
+        return None
+    try:
+        parsed = json.loads(value)
+    except (TypeError, json.JSONDecodeError):
+        return None
+    return parsed if isinstance(parsed, dict) else None
 
 
 def _build_retrieval_query(
@@ -247,6 +289,7 @@ class InterviewService:
                         "question": candidate["question"],
                         "category": candidate["category"],
                         "bank_id": candidate["id"],
+                        "question_revision": int(candidate.get("revision") or 1),
                         "reference_answer": candidate.get("reference_answer"),
                         "key_points": candidate.get("key_points"),
                         "source": "from_bank",
@@ -409,9 +452,13 @@ class InterviewService:
         next_question = None
         if not is_finished:
             next_question = interview.questions_data[question_index + 1]["question"]
+        evaluation_details = _safe_json_loads(message.evaluation_details)
         return {
             "score": float(message.score),
             "feedback": message.feedback or "",
+            "evaluation_details": evaluation_details,
+            "evaluation_version": message.evaluation_version,
+            "evaluation_source": message.evaluation_source,
             "question_index": question_index,
             "is_finished": is_finished,
             "next_question": next_question,
@@ -453,10 +500,12 @@ class InterviewService:
             if item.role == "interviewer" or is_valid_candidate:
                 history.append({"role": item.role, "content": item.content})
             if is_valid_candidate and item.question_index not in prior_answers:
+                details = _safe_json_loads(item.evaluation_details)
                 prior_answers[item.question_index] = {
                     "answer": item.content,
                     "score": float(item.score),
                     "feedback": item.feedback or "",
+                    "evaluation_details": details,
                 }
 
         await db.commit()
@@ -625,6 +674,106 @@ class InterviewService:
         await db.commit()
 
     @staticmethod
+    async def _get_cached_evaluation(db: AsyncSession, fingerprint: str) -> dict | None:
+        cached = await db.scalar(
+            select(AnswerEvaluationCache).where(
+                AnswerEvaluationCache.fingerprint == fingerprint,
+            )
+        )
+        if not cached:
+            return None
+        await db.execute(
+            update(AnswerEvaluationCache)
+            .where(AnswerEvaluationCache.fingerprint == fingerprint)
+            .values(hit_count=AnswerEvaluationCache.hit_count + 1)
+        )
+        await db.commit()
+        return {
+            **dict(cached.evaluation or {}),
+            "score": float(cached.score),
+            "evaluation_fingerprint": cached.fingerprint,
+            "evaluation_source": "cache",
+        }
+
+    @staticmethod
+    async def _store_evaluation_cache(
+        db: AsyncSession,
+        *,
+        fingerprint: str,
+        question_id: int | None,
+        question_revision: int,
+        evaluation: dict,
+    ) -> bool:
+        values = {
+            "fingerprint": fingerprint,
+            "question_id": question_id,
+            "question_revision": question_revision,
+            "rubric_version": evaluation.get("rubric_version", RUBRIC_VERSION),
+            "prompt_version": evaluation.get("prompt_version", PROMPT_VERSION),
+            "model_name": settings.DEEPSEEK_MODEL,
+            "score": evaluation["score"],
+            "evaluation": evaluation,
+            "hit_count": 0,
+        }
+        # Cache writes are committed independently because the interview workflow
+        # intentionally rolls back before its optimistic state transition.
+        stmt = (
+            pg_insert(AnswerEvaluationCache)
+            .values(**values)
+            .on_conflict_do_nothing(index_elements=[AnswerEvaluationCache.fingerprint])
+            .returning(AnswerEvaluationCache.fingerprint)
+        )
+        inserted = (await db.execute(stmt)).scalar_one_or_none() is not None
+        await db.commit()
+        return inserted
+
+    @staticmethod
+    async def _acquire_evaluation_lock(fingerprint: str) -> tuple[str, str] | bool | None:
+        token = str(uuid.uuid4())
+        key = f"answer-evaluation-lock:{fingerprint}"
+        try:
+            acquired = await redis_client.redis.set(
+                key,
+                token,
+                nx=True,
+                ex=settings.ANSWER_EVALUATION_LOCK_TTL_SECONDS,
+            )
+        except Exception:
+            logger.warning("Evaluation cache lock unavailable; continuing without lock")
+            return None
+        return (key, token) if acquired else False
+
+    @staticmethod
+    async def _release_evaluation_lock(lock: tuple[str, str] | bool | None) -> None:
+        if not isinstance(lock, tuple):
+            return
+        key, token = lock
+        try:
+            await redis_client.redis.eval(
+                "if redis.call('get', KEYS[1]) == ARGV[1] then "
+                "return redis.call('del', KEYS[1]) else return 0 end",
+                1,
+                key,
+                token,
+            )
+        except Exception:
+            logger.warning("Evaluation cache lock release failed", exc_info=True)
+
+    @staticmethod
+    async def _wait_for_cached_evaluation(
+        db: AsyncSession,
+        fingerprint: str,
+        attempts: int | None = None,
+    ) -> dict | None:
+        attempts = attempts or max(1, settings.ANSWER_EVALUATION_LOCK_WAIT_SECONDS * 4)
+        for _ in range(attempts):
+            cached = await InterviewService._get_cached_evaluation(db, fingerprint)
+            if cached:
+                return cached
+            await asyncio.sleep(0.25)
+        return None
+
+    @staticmethod
     async def _commit_evaluation(
         db: AsyncSession,
         submission: dict,
@@ -662,6 +811,17 @@ class InterviewService:
         message.score = Decimal(str(evaluation["score"]))
         message.feedback = evaluation["feedback"]
         message.evaluation_status = "succeeded"
+        message.evaluation_fingerprint = evaluation.get("evaluation_fingerprint")
+        message.evaluation_version = evaluation.get("rubric_version", RUBRIC_VERSION)
+        message.evaluation_source = evaluation.get("evaluation_source", "model")
+        message.evaluation_details = json.dumps(
+            {
+                key: value
+                for key, value in evaluation.items()
+                if key not in {"evaluation_fingerprint", "evaluation_source"}
+            },
+            ensure_ascii=False,
+        )
         await db.flush()
 
         next_question = None
@@ -709,6 +869,13 @@ class InterviewService:
         return {
             "score": float(evaluation["score"]),
             "feedback": evaluation["feedback"],
+            "evaluation_details": {
+                key: value
+                for key, value in evaluation.items()
+                if key not in {"evaluation_fingerprint", "evaluation_source"}
+            },
+            "evaluation_version": evaluation.get("rubric_version", RUBRIC_VERSION),
+            "evaluation_source": evaluation.get("evaluation_source", "model"),
             "question_index": question_index,
             "is_finished": is_finished,
             "next_question": next_question,
@@ -722,14 +889,70 @@ class InterviewService:
         question_index = submission["question_index"]
         question = submission["questions"][question_index]
         try:
-            evaluation = await AIService.evaluate_answer(
+            fingerprint = build_evaluation_fingerprint(
+                question_id=question.get("bank_id"),
+                question_revision=int(question.get("question_revision") or 1),
                 question=question["question"],
                 answer=submission["answer"],
-                resume_context=submission["parsed_resume"],
-                chat_history=submission["chat_history"],
                 reference_answer=question.get("reference_answer"),
                 key_points=question.get("key_points"),
+                category=question.get("category"),
+                model_name=settings.DEEPSEEK_MODEL,
             )
+            cache_enabled = settings.ANSWER_EVALUATION_CACHE_ENABLED
+            evaluation = (
+                await InterviewService._get_cached_evaluation(db, fingerprint)
+                if cache_enabled
+                else None
+            )
+            if cache_enabled:
+                metrics.increment(
+                    "answer_evaluation_cache_total",
+                    result="hit" if evaluation else "miss",
+                    rubric_version=RUBRIC_VERSION,
+                )
+            lock = None
+            if evaluation is None:
+                lock = (
+                    await InterviewService._acquire_evaluation_lock(fingerprint)
+                    if cache_enabled
+                    else None
+                )
+                if lock is False:
+                    # Another worker is evaluating this exact answer. Prefer its
+                    # validated result over making a second model call.
+                    evaluation = await InterviewService._wait_for_cached_evaluation(db, fingerprint)
+                    if evaluation is None:
+                        lock = await InterviewService._acquire_evaluation_lock(fingerprint)
+                if evaluation is None:
+                    try:
+                        evaluation = await AIService.evaluate_answer(
+                            question=question["question"],
+                            answer=submission["answer"],
+                            resume_context=submission["parsed_resume"],
+                            chat_history=submission["chat_history"],
+                            reference_answer=question.get("reference_answer"),
+                            key_points=question.get("key_points"),
+                            category=question.get("category"),
+                        )
+                        evaluation = _legacy_evaluation_payload(evaluation)
+                        inserted = True
+                        if cache_enabled:
+                            inserted = await InterviewService._store_evaluation_cache(
+                                db,
+                                fingerprint=fingerprint,
+                                question_id=question.get("bank_id"),
+                                question_revision=int(question.get("question_revision") or 1),
+                                evaluation=evaluation,
+                            )
+                        if not inserted:
+                            metrics.increment("answer_evaluation_cache_conflict_total")
+                            evaluation = await InterviewService._get_cached_evaluation(db, fingerprint) or evaluation
+                    finally:
+                        await InterviewService._release_evaluation_lock(lock)
+            evaluation = _legacy_evaluation_payload(evaluation)
+            evaluation["evaluation_fingerprint"] = fingerprint
+            evaluation.setdefault("evaluation_source", "model")
 
             report = None
             if question_index + 1 >= submission["total_questions"]:
@@ -741,6 +964,7 @@ class InterviewService:
                             "answer": submission["answer"],
                             "score": evaluation["score"],
                             "feedback": evaluation["feedback"],
+                            "evaluation_details": evaluation,
                         }
                     qa_data.append(
                         {
@@ -748,6 +972,7 @@ class InterviewService:
                             "answer": answer_data["answer"] if answer_data else "未回答",
                             "score": answer_data["score"] if answer_data else 0,
                             "feedback": answer_data["feedback"] if answer_data else "",
+                            "evaluation_details": answer_data.get("evaluation_details") if answer_data else None,
                         }
                     )
                 try:
@@ -764,6 +989,7 @@ class InterviewService:
                         "question": item["question"],
                         "score": item["score"],
                         "feedback": item["feedback"],
+                        "evaluation_details": item.get("evaluation_details"),
                     }
                     for item in qa_data
                 ]
@@ -903,6 +1129,9 @@ class InterviewService:
                     "score": float(message.score) if message.score is not None else None,
                     "feedback": message.feedback,
                     "evaluation_status": message.evaluation_status,
+                    "evaluation_version": message.evaluation_version,
+                    "evaluation_source": message.evaluation_source,
+                    "evaluation_details": _safe_json_loads(message.evaluation_details),
                     "created_at": message.created_at.isoformat() if message.created_at else None,
                 }
                 for message in messages

@@ -1,0 +1,67 @@
+{
+  "dataset_version": "answer-scoring-real-v1",
+  "thresholds": {
+    "min_call_success_rate": 0.95,
+    "min_stable_case_rate": 0.95,
+    "min_expected_range_run_rate": 0.9,
+    "min_ordering_pair_rate": 1.0,
+    "max_score_spread": 0.5
+  },
+  "metrics": {
+    "case_count": 1,
+    "attempted_runs": 1,
+    "successful_runs": 0,
+    "call_success_rate": 0.0,
+    "stable_cases": 0,
+    "stable_case_rate": 0.0,
+    "expected_range_run_rate": 0.0,
+    "comparable_ordering_pairs": 0,
+    "correctly_ordered_pairs": 0,
+    "ordering_pair_rate": 0.0,
+    "hard_cap_violations": 0
+  },
+  "quality_gates": {
+    "call_success": false,
+    "stability": false,
+    "expected_range": false,
+    "ordering": false,
+    "hard_caps": true
+  },
+  "passed": false,
+  "ordering_failures": [],
+  "cases": [
+    {
+      "case_id": "redis_excellent",
+      "question_group": "redis_cache_penetration",
+      "answer_level": "excellent",
+      "expected_rank": 4,
+      "expected_min": 8.0,
+      "expected_max": 10.0,
+      "hard_max": 10.0,
+      "attempted_runs": 1,
+      "successful_runs": 0,
+      "scores": [],
+      "mean_score": null,
+      "score_stdev": null,
+      "score_spread": null,
+      "in_range_count": 0,
+      "in_range_rate": 0.0,
+      "hard_cap_violations": 0,
+      "stable": false,
+      "runs": [
+        {
+          "run_index": 1,
+          "latency_ms": 182.0,
+          "error": "RuntimeError: curl API request failed (35): curl: (35) schannel: AcquireCredentialsHandle failed: SEC_E_NO_CREDENTIALS (0x8009030e) - 安全包中没有可用的凭证\r\n"
+        }
+      ]
+    }
+  ],
+  "generated_at": "2026-08-10T06:49:23.676417+00:00",
+  "rubric_version": "answer-rubric-v1",
+  "prompt_version": "answer-evaluator-v2",
+  "repeats": 1,
+  "concurrency": 1,
+  "model": "deepseek-chat",
+  "transport": "curl"
+}

@@ -219,7 +219,8 @@ onMounted(async () => {
     const data = await getMessages(interviewId)
     const msgList = Array.isArray(data) ? data : (data.items || [])
     messages.value = msgList.map(m => ({
-      role: m.role, content: m.content, score: m.score, feedback: m.feedback
+      role: m.role, content: m.content, score: m.score, feedback: m.feedback,
+      evaluation_details: m.evaluation_details,
     }))
     if (!Array.isArray(data)) {
       totalQuestions.value = Number(data.total_questions) || totalQuestions.value

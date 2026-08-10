@@ -1,0 +1,1292 @@
+{
+  "dataset_version": "rag-v1-20260804",
+  "case_count": 60,
+  "retrieval_modes": [
+    "hybrid"
+  ],
+  "scope_modes": [
+    "legacy"
+  ],
+  "retrieval_config": {
+    "candidate_factor": 4,
+    "rrf_k": 60,
+    "vector_weight": 1.0,
+    "lexical_weight": 0.25,
+    "lexical_min_score": 0.05
+  },
+  "modes": {
+    "hybrid": {
+      "retrieval_mode": "hybrid",
+      "scope_mode": "legacy",
+      "metrics": {
+        "cases": 60,
+        "recall_at_5": 0.8333,
+        "recall_at_10": 0.8833,
+        "mrr": 0.7415,
+        "position_leakage_rate": 0.0
+      },
+      "cases": [
+        {
+          "case_id": "py-async-1",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            6,
+            2,
+            17,
+            7,
+            14,
+            1,
+            20,
+            16,
+            4,
+            18
+          ]
+        },
+        {
+          "case_id": "py-async-2",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            6,
+            7,
+            17,
+            16,
+            2,
+            5,
+            14,
+            20,
+            15,
+            8
+          ]
+        },
+        {
+          "case_id": "py-async-3",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            6,
+            7,
+            16,
+            18,
+            17,
+            19,
+            2,
+            20,
+            8,
+            13
+          ]
+        },
+        {
+          "case_id": "py-async-4",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 0.3333333333333333,
+          "first_relevant_rank": 3,
+          "forbidden_hits": [],
+          "result_ids": [
+            2,
+            1,
+            6,
+            5,
+            19,
+            18,
+            20,
+            7,
+            12,
+            14
+          ]
+        },
+        {
+          "case_id": "py-async-5",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            6,
+            7,
+            2,
+            14,
+            16,
+            15,
+            11,
+            4,
+            3,
+            1
+          ]
+        },
+        {
+          "case_id": "py-fastapi-1",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            7,
+            13,
+            17,
+            20,
+            14,
+            19,
+            16,
+            15,
+            6,
+            12
+          ]
+        },
+        {
+          "case_id": "py-fastapi-2",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            7,
+            17,
+            13,
+            16,
+            6,
+            18,
+            20,
+            4,
+            9,
+            8
+          ]
+        },
+        {
+          "case_id": "py-fastapi-3",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            7,
+            17,
+            13,
+            14,
+            16,
+            6,
+            4,
+            15,
+            11,
+            12
+          ]
+        },
+        {
+          "case_id": "py-fastapi-4",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            14,
+            7,
+            17,
+            6,
+            13,
+            1,
+            16,
+            4,
+            11,
+            20
+          ]
+        },
+        {
+          "case_id": "py-fastapi-5",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 0.25,
+          "first_relevant_rank": 4,
+          "forbidden_hits": [],
+          "result_ids": [
+            15,
+            13,
+            20,
+            7,
+            14,
+            4,
+            11,
+            17,
+            16,
+            10
+          ]
+        },
+        {
+          "case_id": "py-gil-1",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            2,
+            1,
+            6,
+            3,
+            16,
+            4,
+            8,
+            13,
+            12,
+            7
+          ]
+        },
+        {
+          "case_id": "py-gil-2",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            2,
+            20,
+            14,
+            19,
+            16,
+            12,
+            9,
+            4,
+            18,
+            11
+          ]
+        },
+        {
+          "case_id": "py-gil-3",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            2,
+            16,
+            7,
+            17,
+            15,
+            20,
+            3,
+            6,
+            11,
+            18
+          ]
+        },
+        {
+          "case_id": "py-gil-4",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            2,
+            5,
+            12,
+            7,
+            10,
+            8,
+            20,
+            6,
+            11,
+            16
+          ]
+        },
+        {
+          "case_id": "py-gil-5",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 0.2,
+          "first_relevant_rank": 5,
+          "forbidden_hits": [],
+          "result_ids": [
+            6,
+            1,
+            19,
+            8,
+            2,
+            3,
+            7,
+            14,
+            16,
+            4
+          ]
+        },
+        {
+          "case_id": "py-redis-1",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            11,
+            10,
+            16,
+            13,
+            15,
+            20,
+            17,
+            7,
+            6,
+            18
+          ]
+        },
+        {
+          "case_id": "py-redis-2",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            11,
+            10,
+            7,
+            2,
+            16,
+            15,
+            12,
+            17,
+            14,
+            19
+          ]
+        },
+        {
+          "case_id": "py-redis-3",
+          "split": "tuning",
+          "hit_at_5": false,
+          "hit_at_10": true,
+          "reciprocal_rank": 0.16666666666666666,
+          "first_relevant_rank": 6,
+          "forbidden_hits": [],
+          "result_ids": [
+            12,
+            13,
+            18,
+            5,
+            19,
+            16,
+            2,
+            11,
+            6,
+            15
+          ]
+        },
+        {
+          "case_id": "py-redis-4",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            10,
+            11,
+            16,
+            9,
+            18,
+            1,
+            13,
+            8,
+            3,
+            19
+          ]
+        },
+        {
+          "case_id": "py-redis-5",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            11,
+            16,
+            6,
+            14,
+            7,
+            2,
+            3,
+            1,
+            4,
+            8
+          ]
+        },
+        {
+          "case_id": "py-db-1",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            18,
+            8,
+            11,
+            9,
+            10,
+            7,
+            1,
+            19,
+            16,
+            14
+          ]
+        },
+        {
+          "case_id": "py-db-2",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            9,
+            8,
+            18,
+            14,
+            17,
+            10,
+            1,
+            6,
+            7,
+            19
+          ]
+        },
+        {
+          "case_id": "py-db-3",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 0.3333333333333333,
+          "first_relevant_rank": 3,
+          "forbidden_hits": [],
+          "result_ids": [
+            6,
+            14,
+            19,
+            2,
+            8,
+            20,
+            18,
+            7,
+            16,
+            3
+          ]
+        },
+        {
+          "case_id": "py-db-4",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 0.5,
+          "first_relevant_rank": 2,
+          "forbidden_hits": [],
+          "result_ids": [
+            17,
+            9,
+            5,
+            7,
+            19,
+            11,
+            16,
+            10,
+            15,
+            14
+          ]
+        },
+        {
+          "case_id": "py-db-5",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            8,
+            18,
+            6,
+            19,
+            7,
+            16,
+            14,
+            11,
+            13,
+            15
+          ]
+        },
+        {
+          "case_id": "py-microservice-1",
+          "split": "tuning",
+          "hit_at_5": false,
+          "hit_at_10": true,
+          "reciprocal_rank": 0.16666666666666666,
+          "first_relevant_rank": 6,
+          "forbidden_hits": [],
+          "result_ids": [
+            12,
+            16,
+            18,
+            13,
+            6,
+            11,
+            1,
+            7,
+            4,
+            20
+          ]
+        },
+        {
+          "case_id": "py-microservice-2",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            17,
+            14,
+            4,
+            6,
+            16,
+            20,
+            13,
+            11,
+            15,
+            18
+          ]
+        },
+        {
+          "case_id": "py-microservice-3",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            17,
+            14,
+            11,
+            19,
+            6,
+            2,
+            16,
+            12,
+            20,
+            7
+          ]
+        },
+        {
+          "case_id": "py-microservice-4",
+          "split": "tuning",
+          "hit_at_5": false,
+          "hit_at_10": false,
+          "reciprocal_rank": 0.0,
+          "first_relevant_rank": null,
+          "forbidden_hits": [],
+          "result_ids": [
+            18,
+            19,
+            12,
+            13,
+            20,
+            16,
+            14,
+            6,
+            7,
+            10
+          ]
+        },
+        {
+          "case_id": "py-microservice-5",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 0.5,
+          "first_relevant_rank": 2,
+          "forbidden_hits": [],
+          "result_ids": [
+            15,
+            17,
+            7,
+            4,
+            20,
+            13,
+            14,
+            10,
+            9,
+            11
+          ]
+        },
+        {
+          "case_id": "ai-rag-1",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            21,
+            26,
+            36,
+            31,
+            38,
+            32,
+            30,
+            37,
+            24,
+            23
+          ]
+        },
+        {
+          "case_id": "ai-rag-2",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            21,
+            37,
+            26,
+            32,
+            40,
+            36,
+            38,
+            35,
+            33,
+            31
+          ]
+        },
+        {
+          "case_id": "ai-rag-3",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            33,
+            25,
+            34,
+            24,
+            37,
+            31,
+            26,
+            36,
+            21,
+            35
+          ]
+        },
+        {
+          "case_id": "ai-rag-4",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            21,
+            26,
+            36,
+            31,
+            33,
+            38,
+            40,
+            32,
+            27,
+            24
+          ]
+        },
+        {
+          "case_id": "ai-rag-5",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            36,
+            26,
+            21,
+            31,
+            30,
+            37,
+            38,
+            23,
+            24,
+            40
+          ]
+        },
+        {
+          "case_id": "ai-prompt-1",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            30,
+            38,
+            40,
+            35,
+            27,
+            31,
+            26,
+            34,
+            24,
+            37
+          ]
+        },
+        {
+          "case_id": "ai-prompt-2",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            36,
+            33,
+            30,
+            38,
+            26,
+            25,
+            35,
+            24,
+            37,
+            40
+          ]
+        },
+        {
+          "case_id": "ai-prompt-3",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            30,
+            40,
+            23,
+            36,
+            21,
+            27,
+            26,
+            37,
+            32,
+            24
+          ]
+        },
+        {
+          "case_id": "ai-prompt-4",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            23,
+            36,
+            26,
+            35,
+            25,
+            33,
+            30,
+            38,
+            37,
+            32
+          ]
+        },
+        {
+          "case_id": "ai-prompt-5",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            40,
+            35,
+            21,
+            27,
+            26,
+            24,
+            34,
+            30,
+            23,
+            38
+          ]
+        },
+        {
+          "case_id": "ai-embedding-1",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            24,
+            25,
+            34,
+            26,
+            31,
+            40,
+            33,
+            21,
+            36,
+            37
+          ]
+        },
+        {
+          "case_id": "ai-embedding-2",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            25,
+            26,
+            24,
+            33,
+            31,
+            36,
+            23,
+            21,
+            34,
+            37
+          ]
+        },
+        {
+          "case_id": "ai-embedding-3",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            24,
+            25,
+            23,
+            40,
+            37,
+            34,
+            26,
+            33,
+            36,
+            31
+          ]
+        },
+        {
+          "case_id": "ai-embedding-4",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            25,
+            26,
+            33,
+            24,
+            34,
+            35,
+            36,
+            23,
+            31,
+            40
+          ]
+        },
+        {
+          "case_id": "ai-embedding-5",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            25,
+            33,
+            24,
+            31,
+            23,
+            26,
+            34,
+            30,
+            36,
+            21
+          ]
+        },
+        {
+          "case_id": "ai-eval-1",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 0.2,
+          "first_relevant_rank": 5,
+          "forbidden_hits": [],
+          "result_ids": [
+            35,
+            21,
+            40,
+            27,
+            26,
+            34,
+            24,
+            31,
+            25,
+            23
+          ]
+        },
+        {
+          "case_id": "ai-eval-2",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            31,
+            21,
+            36,
+            30,
+            26,
+            32,
+            40,
+            24,
+            38,
+            23
+          ]
+        },
+        {
+          "case_id": "ai-eval-3",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            31,
+            26,
+            30,
+            34,
+            36,
+            21,
+            37,
+            35,
+            40,
+            32
+          ]
+        },
+        {
+          "case_id": "ai-eval-4",
+          "split": "tuning",
+          "hit_at_5": false,
+          "hit_at_10": true,
+          "reciprocal_rank": 0.14285714285714285,
+          "first_relevant_rank": 7,
+          "forbidden_hits": [],
+          "result_ids": [
+            27,
+            30,
+            35,
+            25,
+            40,
+            21,
+            31,
+            26,
+            36,
+            34
+          ]
+        },
+        {
+          "case_id": "ai-eval-5",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            31,
+            30,
+            21,
+            34,
+            27,
+            26,
+            40,
+            33,
+            38,
+            36
+          ]
+        },
+        {
+          "case_id": "ai-agent-1",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            27,
+            34,
+            35,
+            38,
+            40,
+            21,
+            30,
+            32,
+            37,
+            24
+          ]
+        },
+        {
+          "case_id": "ai-agent-2",
+          "split": "tuning",
+          "hit_at_5": false,
+          "hit_at_10": false,
+          "reciprocal_rank": 0.0,
+          "first_relevant_rank": null,
+          "forbidden_hits": [],
+          "result_ids": [
+            34,
+            40,
+            24,
+            30,
+            21,
+            31,
+            35,
+            36,
+            25,
+            32
+          ]
+        },
+        {
+          "case_id": "ai-agent-3",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 0.5,
+          "first_relevant_rank": 2,
+          "forbidden_hits": [],
+          "result_ids": [
+            34,
+            27,
+            40,
+            37,
+            30,
+            36,
+            35,
+            31,
+            38,
+            32
+          ]
+        },
+        {
+          "case_id": "ai-agent-4",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            27,
+            40,
+            35,
+            38,
+            21,
+            37,
+            32,
+            34,
+            36,
+            30
+          ]
+        },
+        {
+          "case_id": "ai-agent-5",
+          "split": "tuning",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 0.2,
+          "first_relevant_rank": 5,
+          "forbidden_hits": [],
+          "result_ids": [
+            37,
+            34,
+            35,
+            36,
+            38,
+            31,
+            40,
+            26,
+            30,
+            21
+          ]
+        },
+        {
+          "case_id": "ai-deploy-1",
+          "split": "tuning",
+          "hit_at_5": false,
+          "hit_at_10": false,
+          "reciprocal_rank": 0.0,
+          "first_relevant_rank": null,
+          "forbidden_hits": [],
+          "result_ids": [
+            40,
+            35,
+            21,
+            26,
+            27,
+            34,
+            24,
+            37,
+            38,
+            31
+          ]
+        },
+        {
+          "case_id": "ai-deploy-2",
+          "split": "tuning",
+          "hit_at_5": false,
+          "hit_at_10": false,
+          "reciprocal_rank": 0.0,
+          "first_relevant_rank": null,
+          "forbidden_hits": [],
+          "result_ids": [
+            40,
+            24,
+            26,
+            31,
+            25,
+            35,
+            34,
+            36,
+            21,
+            37
+          ]
+        },
+        {
+          "case_id": "ai-deploy-3",
+          "split": "tuning",
+          "hit_at_5": false,
+          "hit_at_10": false,
+          "reciprocal_rank": 0.0,
+          "first_relevant_rank": null,
+          "forbidden_hits": [],
+          "result_ids": [
+            21,
+            34,
+            36,
+            31,
+            38,
+            24,
+            40,
+            30,
+            26,
+            23
+          ]
+        },
+        {
+          "case_id": "ai-deploy-4",
+          "split": "tuning",
+          "hit_at_5": false,
+          "hit_at_10": false,
+          "reciprocal_rank": 0.0,
+          "first_relevant_rank": null,
+          "forbidden_hits": [],
+          "result_ids": [
+            40,
+            27,
+            35,
+            25,
+            21,
+            37,
+            38,
+            34,
+            26,
+            30
+          ]
+        },
+        {
+          "case_id": "ai-deploy-5",
+          "split": "tuning",
+          "hit_at_5": false,
+          "hit_at_10": false,
+          "reciprocal_rank": 0.0,
+          "first_relevant_rank": null,
+          "forbidden_hits": [],
+          "result_ids": [
+            24,
+            40,
+            26,
+            25,
+            31,
+            35,
+            30,
+            38,
+            36,
+            21
+          ]
+        }
+      ]
+    }
+  }
+}

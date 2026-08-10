@@ -61,6 +61,14 @@ wcwidth==0.2.13
 openai==1.82.0
 pdfplumber==0.11.6
 python-multipart==0.0.20
+opentelemetry-api==1.36.0
+opentelemetry-sdk==1.36.0
+opentelemetry-exporter-otlp-proto-grpc==1.36.0
+opentelemetry-instrumentation-fastapi==0.57b0
+opentelemetry-instrumentation-httpx==0.57b0
+opentelemetry-instrumentation-redis==0.57b0
+opentelemetry-instrumentation-sqlalchemy==0.57b0
+opentelemetry-instrumentation-celery==0.57b0
 
 # === RAG 知识库 + Agent 相关 ===
 langchain==0.3.7

@@ -29,6 +29,9 @@ class AnswerSubmit(BaseSchema):
 class AnswerResponse(BaseSchema):
     score: float
     feedback: str
+    evaluation_details: Optional[Dict[str, Any]] = None
+    evaluation_version: Optional[str] = None
+    evaluation_source: Optional[Literal["model", "cache"]] = None
     next_question: Optional[str] = None
     question_index: int
     is_finished: bool

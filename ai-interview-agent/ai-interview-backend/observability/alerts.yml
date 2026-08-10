@@ -1,0 +1,50 @@
+groups:
+  - name: ai-interview-production
+    rules:
+      - alert: HighHttp5xxRate
+        expr: |
+          sum(rate(ai_interview_http_requests_total{status=~"5.."}[5m]))
+          / clamp_min(sum(rate(ai_interview_http_requests_total[5m])), 0.001) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HTTP 5xx rate is above 5%"
+
+      - alert: HighHttpP95Latency
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(ai_interview_http_request_duration_ms_bucket[10m]))) > 5000
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "HTTP P95 latency is above 5 seconds"
+
+      - alert: HighResumeParseFailureRate
+        expr: |
+          sum(rate(ai_interview_resume_parse_jobs_total{status="failed"}[10m]))
+          / clamp_min(sum(rate(ai_interview_resume_parse_jobs_total[10m])), 0.001) > 0.10
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Resume parse failure rate is above 10%"
+
+      - alert: HighExternalModelErrorRate
+        expr: |
+          sum(rate(ai_interview_model_requests_total{outcome=~"error|transient_error"}[5m]))
+          / clamp_min(sum(rate(ai_interview_model_requests_total[5m])), 0.001) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "External model error rate is above 5%"
+
+      - alert: ExternalModelCircuitOpen
+        expr: ai_interview_model_circuit_open > 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "External model circuit breaker is open"

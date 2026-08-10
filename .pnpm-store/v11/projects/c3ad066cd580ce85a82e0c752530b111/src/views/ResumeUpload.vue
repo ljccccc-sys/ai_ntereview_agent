@@ -146,7 +146,7 @@
 <script setup>
 import { computed, ref, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { uploadResume, getResume } from '../api/resume'
+import { uploadResume, getResume, getResumeStatus } from '../api/resume'
 import { startInterview } from '../api/interview'
 
 const router = useRouter()
@@ -178,6 +178,7 @@ const analysis = ref(null)
 // 解析动画相关
 const progress = ref(0)
 const parsingTitle = ref('正在上传简历...')
+let pollingActive = true
 const currentTip = ref('')
 let tipTimer = null
 let progressTimer = null
@@ -241,6 +242,7 @@ function stopAnimations() {
 }
 
 onUnmounted(() => {
+  pollingActive = false
   stopAnimations()
   stopStartingAnimation()
 })
@@ -258,17 +260,27 @@ async function handleUpload() {
     // 切换到解析动画
     step.value = 'parsing'
     startTipRotation()
-    startProgressAnimation()
+    progress.value = 5
 
     const data = await uploadResume(file.value, targetPosition.value)
     resumeId.value = data.resume_id
 
     // 轮询等待解析完成
     let retries = 0
-    while (retries < 30) {
+    const stageTitles = {
+      queued: '任务已进入解析队列...',
+      extracting_text: '正在提取文本内容...',
+      parsing_resume: 'AI 正在解析简历...',
+      analyzing_resume: 'AI 正在分析简历质量...',
+      retrying: '外部服务暂时不可用，正在重试...'
+    }
+    while (retries < 150 && pollingActive) {
       await new Promise(r => setTimeout(r, 2000))
-      const detail = await getResume(resumeId.value)
-      if (detail.status === 'completed') {
+      const task = await getResumeStatus(resumeId.value)
+      progress.value = Math.max(progress.value, task.progress || 0)
+      parsingTitle.value = stageTitles[task.stage] || '正在解析简历...'
+      if (task.status === 'completed') {
+        const detail = await getResume(resumeId.value)
         parsedContent.value = detail.parsed_content
         analysis.value = detail.analysis
         // 完成动画
@@ -279,12 +291,13 @@ async function handleUpload() {
         step.value = 2
         return
       }
-      if (detail.status === 'failed') {
-        throw new Error('简历解析失败，请重试')
+      if (task.status === 'failed') {
+        throw new Error(task.error_message || '简历解析失败，请重试')
       }
       retries++
     }
-    throw new Error('解析超时，请重试')
+    if (!pollingActive) return
+    throw new Error('解析等待超时，请稍后在简历列表查看状态')
   } catch (e) {
     stopAnimations()
     error.value = e.message

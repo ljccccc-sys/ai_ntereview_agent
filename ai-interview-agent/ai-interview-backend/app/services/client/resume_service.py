@@ -1,13 +1,14 @@
 import json
 import logging
 import os
+import uuid
+from datetime import datetime, timezone
 from typing import Dict
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.models.resume import Resume
 from app.core.config import settings
-from app.services.client.ai_service import AIService
-from app.exceptions.http_exceptions import NotFoundError, ValidationError
+from app.exceptions.http_exceptions import NotFoundError, ServerError
 
 logger = logging.getLogger(__name__)
 
@@ -19,16 +20,16 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 class ResumeService:
 
     @staticmethod
-    async def upload_and_parse(
+    async def create_and_enqueue(
         db: AsyncSession,
         user_id: int,
         file_content: bytes,
         file_name: str,
         target_position: str
     ) -> Dict:
-        """上传简历文件并触发 AI 解析和分析"""
-        # 保存文件到本地
-        file_path = os.path.join(UPLOAD_DIR, f"{user_id}_{file_name}")
+        """Persist the upload and enqueue parsing without blocking the HTTP request."""
+        safe_file_name = f"{user_id}_{uuid.uuid4().hex}.pdf"
+        file_path = os.path.join(UPLOAD_DIR, safe_file_name)
         with open(file_path, "wb") as f:
             f.write(file_content)
 
@@ -38,44 +39,41 @@ class ResumeService:
             file_url=file_path,
             file_name=file_name,
             target_position=target_position,
-            status="parsing"
+            status="pending",
+            stage="pending",
+            progress=0,
         )
         db.add(resume)
         await db.commit()
         await db.refresh(resume)
 
-        # 从 PDF 中提取文本
         try:
-            resume_text = ResumeService._extract_pdf_text(file_path)
-            if not resume_text.strip():
-                raise ValidationError(message="无法从 PDF 中提取文本内容")
-        except Exception as e:
+            from app.schedule.jobs.resume_tasks import parse_resume_task
+
+            celery_task_id = uuid.uuid4().hex
+            resume.celery_task_id = celery_task_id
+            resume.status = "queued"
+            resume.stage = "queued"
+            resume.progress = 1
+            await db.commit()
+            parse_resume_task.apply_async(args=[resume.id], task_id=celery_task_id)
+        except Exception as exc:
+            logger.exception("Failed to enqueue resume parse job resume_id=%s", resume.id)
+            await db.rollback()
             resume.status = "failed"
+            resume.stage = "enqueue_failed"
+            resume.progress = 100
+            resume.error_message = "简历解析任务提交失败"
+            resume.completed_at = datetime.now(timezone.utc)
             await db.commit()
-            raise ValidationError(message=f"PDF 解析失败: {str(e)}")
-
-        # 调用 AI 解析简历
-        try:
-            parsed = await AIService.parse_resume(resume_text)
-            resume.parsed_content = json.dumps(parsed, ensure_ascii=False)
-
-            # 调用 AI 分析简历质量
-            analysis = await AIService.analyze_resume(parsed, target_position)
-            resume.analysis = json.dumps(analysis, ensure_ascii=False)
-
-            resume.status = "completed"
-            await db.commit()
-            await db.refresh(resume)
-        except Exception as e:
-            logger.error(f"AI 简历解析失败: {e}")
-            resume.status = "failed"
-            await db.commit()
-            raise
+            raise ServerError(message="简历解析任务提交失败") from exc
 
         return {
             "resume_id": resume.id,
+            "task_id": resume.id,
             "status": resume.status,
-            "message": "简历上传并解析成功"
+            "status_url": f"{settings.API_V1_STR}/resumes/{resume.id}/status",
+            "message": "简历已上传，正在异步解析",
         }
 
     @staticmethod
@@ -119,12 +117,42 @@ class ResumeService:
 
         return {
             "resume_id": resume.id,
+            "task_id": resume.id,
             "status": resume.status,
+            "progress": resume.progress,
+            "stage": resume.stage,
+            "retry_count": resume.retry_count,
+            "error_message": resume.error_message,
             "file_name": resume.file_name,
             "target_position": resume.target_position,
             "parsed_content": parsed_content,
             "analysis": analysis,
-            "created_at": resume.created_at.isoformat() if resume.created_at else None
+            "created_at": resume.created_at.isoformat() if resume.created_at else None,
+            "updated_at": resume.updated_at.isoformat() if resume.updated_at else None,
+            "started_at": resume.started_at.isoformat() if resume.started_at else None,
+            "completed_at": resume.completed_at.isoformat() if resume.completed_at else None,
+        }
+
+    @staticmethod
+    async def get_status(db: AsyncSession, resume_id: int, user_id: int) -> Dict:
+        query = select(Resume).where(Resume.id == resume_id, Resume.user_id == user_id)
+        result = await db.execute(query)
+        resume = result.scalar_one_or_none()
+        if not resume:
+            raise NotFoundError(message="简历不存在")
+
+        return {
+            "resume_id": resume.id,
+            "task_id": resume.id,
+            "status": resume.status,
+            "progress": resume.progress,
+            "stage": resume.stage,
+            "retry_count": resume.retry_count,
+            "error_message": resume.error_message,
+            "created_at": resume.created_at.isoformat() if resume.created_at else None,
+            "updated_at": resume.updated_at.isoformat() if resume.updated_at else None,
+            "started_at": resume.started_at.isoformat() if resume.started_at else None,
+            "completed_at": resume.completed_at.isoformat() if resume.completed_at else None,
         }
 
     @staticmethod
@@ -142,6 +170,8 @@ class ResumeService:
                 "file_name": r.file_name,
                 "target_position": r.target_position,
                 "status": r.status,
+                "progress": r.progress,
+                "stage": r.stage,
                 "created_at": r.created_at.isoformat() if r.created_at else None
             }
             for r in resumes

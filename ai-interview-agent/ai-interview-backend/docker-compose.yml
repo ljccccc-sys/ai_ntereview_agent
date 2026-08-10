@@ -146,10 +146,112 @@ services:
     profiles:
       - monitoring
 
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.107.0
+    container_name: ai-interview-otel-collector
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol-contrib/config.yml"]
+    volumes:
+      - ./observability/otel-collector.yml:/etc/otelcol-contrib/config.yml:ro
+    networks:
+      - app-network
+    depends_on:
+      - jaeger
+    profiles:
+      - monitoring
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: ai-interview-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION_TIME:-15d}
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      - app-network
+    depends_on:
+      - otel-collector
+      - alertmanager
+    profiles:
+      - monitoring
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.60
+    container_name: ai-interview-jaeger
+    restart: unless-stopped
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+      - SPAN_STORAGE_TYPE=badger
+      - BADGER_EPHEMERAL=false
+      - BADGER_DIRECTORY_VALUE=/badger/data
+      - BADGER_DIRECTORY_KEY=/badger/key
+    ports:
+      - "127.0.0.1:${JAEGER_UI_PORT:-16686}:16686"
+    volumes:
+      - jaeger-data:/badger
+    networks:
+      - app-network
+    profiles:
+      - monitoring
+
+  alertmanager-config:
+    image: alpine:3.20
+    container_name: ai-interview-alertmanager-config
+    environment:
+      - ALERTMANAGER_WEBHOOK_URL=${ALERTMANAGER_WEBHOOK_URL:-}
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        if [ -n "$$ALERTMANAGER_WEBHOOK_URL" ]; then
+          printf "route:\n  receiver: webhook\nreceivers:\n  - name: webhook\n    webhook_configs:\n      - url: '%s'\n        send_resolved: true\n" "$$ALERTMANAGER_WEBHOOK_URL" > /generated/alertmanager.yml
+        else
+          printf "route:\n  receiver: local-only\nreceivers:\n  - name: local-only\n" > /generated/alertmanager.yml
+        fi
+    volumes:
+      - alertmanager-config:/generated
+    profiles:
+      - monitoring
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: ai-interview-alertmanager
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    ports:
+      - "127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"
+    volumes:
+      - alertmanager-config:/etc/alertmanager:ro
+      - alertmanager-data:/alertmanager
+    networks:
+      - app-network
+    depends_on:
+      alertmanager-config:
+        condition: service_completed_successfully
+    profiles:
+      - monitoring
+
 volumes:
   postgres-data:
     driver: local
   redis-data:
+    driver: local
+  prometheus-data:
+    driver: local
+  jaeger-data:
+    driver: local
+  alertmanager-config:
+    driver: local
+  alertmanager-data:
     driver: local
 
 networks:

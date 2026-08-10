@@ -8,6 +8,7 @@ from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.services.common.metrics import metrics
+from app.core.observability import current_trace_id
 
 
 logger = logging.getLogger(__name__)
@@ -39,6 +40,9 @@ class RequestContextMiddleware:
             if message["type"] == "http.response.start":
                 status_code = message["status"]
                 MutableHeaders(scope=message)["X-Request-ID"] = request_id
+                trace_id = current_trace_id()
+                if trace_id:
+                    MutableHeaders(scope=message)["X-Trace-ID"] = trace_id
             await send(message)
 
         try:

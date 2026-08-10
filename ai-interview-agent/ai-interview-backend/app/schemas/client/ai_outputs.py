@@ -14,6 +14,7 @@ class GeneratedQuestion(StrictAIModel):
     bank_id: int | None = None
     reference_answer: str | None = None
     key_points: list[str] | None = None
+    question_revision: int = Field(default=1, ge=1)
     source: Literal["from_bank", "ai_fallback"] = "ai_fallback"
 
     @model_validator(mode="after")
@@ -50,13 +51,34 @@ class QuestionSet(StrictAIModel):
         return self
 
 
+class EvaluationDimensions(StrictAIModel):
+    correctness: float = Field(ge=0, le=10)
+    completeness: float = Field(ge=0, le=10)
+    relevance: float = Field(ge=0, le=10)
+    clarity: float = Field(ge=0, le=10)
+
+
+class AnswerEvaluationDraft(StrictAIModel):
+    dimensions: EvaluationDimensions
+    feedback: str = Field(min_length=1, max_length=1000)
+    covered_key_points: list[str] = Field(default_factory=list, max_length=20)
+    missing_key_points: list[str] = Field(default_factory=list, max_length=20)
+    evidence: list[str] = Field(default_factory=list, max_length=20)
+    confidence: float = Field(default=0.5, ge=0, le=1)
+    follow_up: bool = False
+
+
 class AnswerEvaluation(StrictAIModel):
     score: float = Field(ge=0, le=10)
     feedback: str = Field(min_length=1, max_length=1000)
+    dimensions: EvaluationDimensions | None = None
     covered_key_points: list[str] = Field(default_factory=list)
     missing_key_points: list[str] = Field(default_factory=list)
+    evidence: list[str] = Field(default_factory=list)
     confidence: float = Field(default=0.5, ge=0, le=1)
     follow_up: bool = False
+    rubric_version: str | None = None
+    prompt_version: str | None = None
 
 
 class ReportQuestionScore(StrictAIModel):

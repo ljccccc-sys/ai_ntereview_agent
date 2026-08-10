@@ -50,6 +50,7 @@ jobs:
       - run: docker compose -f docker-compose.yml config --quiet
       - run: docker compose -f docker-compose.yml -f docker-compose.dev.yml config --quiet
       - run: docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+      - run: docker compose -f docker-compose.yml -f docker-compose.monitoring.yml --profile monitoring config --quiet
 
   frontends:
     runs-on: ubuntu-latest

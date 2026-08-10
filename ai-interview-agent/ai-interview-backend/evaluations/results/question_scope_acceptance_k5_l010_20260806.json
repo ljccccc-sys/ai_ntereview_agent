@@ -1,0 +1,885 @@
+{
+  "dataset_version": "question-scope-v1-20260805",
+  "dataset": "/app/evaluations/question_scope_cases.json",
+  "split": "acceptance",
+  "scope_mode": "legacy",
+  "requested_candidate": "k5_l010",
+  "case_count": 20,
+  "embedding_requests": 20,
+  "baseline": {
+    "mode": "vector",
+    "metrics": {
+      "cases": 20,
+      "recall_at_5": 0.9,
+      "recall_at_10": 0.95,
+      "mrr": 0.8412,
+      "position_leakage_rate": 0.0
+    },
+    "cases": [
+      {
+        "case_id": "java-spring-1",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1,
+        "forbidden_hits": [],
+        "result_ids": [
+          206,
+          212,
+          218,
+          209,
+          207,
+          208,
+          154,
+          205,
+          138,
+          153
+        ]
+      },
+      {
+        "case_id": "java-spring-2",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1,
+        "forbidden_hits": [],
+        "result_ids": [
+          206,
+          218,
+          212,
+          208,
+          216,
+          207,
+          209,
+          214,
+          242,
+          174
+        ]
+      },
+      {
+        "case_id": "java-spring-3",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1,
+        "forbidden_hits": [],
+        "result_ids": [
+          209,
+          214,
+          212,
+          150,
+          115,
+          210,
+          215,
+          213,
+          116,
+          178
+        ]
+      },
+      {
+        "case_id": "java-spring-4",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1,
+        "forbidden_hits": [],
+        "result_ids": [
+          214,
+          206,
+          207,
+          212,
+          209,
+          208,
+          216,
+          218,
+          103,
+          215
+        ]
+      },
+      {
+        "case_id": "java-spring-5",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1,
+        "forbidden_hits": [],
+        "result_ids": [
+          216,
+          208,
+          156,
+          209,
+          214,
+          206,
+          211,
+          153,
+          218,
+          190
+        ]
+      },
+      {
+        "case_id": "java-mq-1",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1,
+        "forbidden_hits": [],
+        "result_ids": [
+          197,
+          198,
+          204,
+          199,
+          203,
+          191,
+          202,
+          225,
+          192,
+          196
+        ]
+      },
+      {
+        "case_id": "java-mq-2",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1,
+        "forbidden_hits": [],
+        "result_ids": [
+          198,
+          199,
+          258,
+          257,
+          203,
+          202,
+          196,
+          236,
+          134,
+          204
+        ]
+      },
+      {
+        "case_id": "java-mq-3",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.2,
+        "first_relevant_rank": 5,
+        "forbidden_hits": [],
+        "result_ids": [
+          295,
+          291,
+          222,
+          212,
+          205,
+          154,
+          191,
+          297,
+          126,
+          181
+        ]
+      },
+      {
+        "case_id": "java-mq-4",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1,
+        "forbidden_hits": [],
+        "result_ids": [
+          202,
+          198,
+          258,
+          199,
+          257,
+          203,
+          196,
+          197,
+          236,
+          176
+        ]
+      },
+      {
+        "case_id": "java-mq-5",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1,
+        "forbidden_hits": [],
+        "result_ids": [
+          199,
+          204,
+          203,
+          170,
+          258,
+          202,
+          241,
+          134,
+          154,
+          196
+        ]
+      },
+      {
+        "case_id": "java-microservice-1",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1,
+        "forbidden_hits": [],
+        "result_ids": [
+          244,
+          271,
+          195,
+          140,
+          112,
+          138,
+          146,
+          275,
+          147,
+          142
+        ]
+      },
+      {
+        "case_id": "java-microservice-2",
+        "split": "acceptance",
+        "hit_at_5": false,
+        "hit_at_10": false,
+        "reciprocal_rank": 0.0,
+        "first_relevant_rank": null,
+        "forbidden_hits": [],
+        "result_ids": [
+          208,
+          206,
+          212,
+          211,
+          209,
+          207,
+          213,
+          217,
+          216,
+          181
+        ]
+      },
+      {
+        "case_id": "java-microservice-3",
+        "split": "acceptance",
+        "hit_at_5": false,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.125,
+        "first_relevant_rank": 8,
+        "forbidden_hits": [],
+        "result_ids": [
+          252,
+          225,
+          251,
+          236,
+          122,
+          119,
+          120,
+          242,
+          105,
+          249
+        ]
+      },
+      {
+        "case_id": "java-microservice-4",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1,
+        "forbidden_hits": [],
+        "result_ids": [
+          265,
+          238,
+          125,
+          242,
+          128,
+          176,
+          139,
+          243,
+          235,
+          126
+        ]
+      },
+      {
+        "case_id": "java-microservice-5",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1,
+        "forbidden_hits": [],
+        "result_ids": [
+          242,
+          245,
+          243,
+          244,
+          246,
+          181,
+          189,
+          179,
+          241,
+          240
+        ]
+      },
+      {
+        "case_id": "java-network-1",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1,
+        "forbidden_hits": [],
+        "result_ids": [
+          221,
+          220,
+          219,
+          223,
+          230,
+          229,
+          227,
+          226,
+          172,
+          224
+        ]
+      },
+      {
+        "case_id": "java-network-2",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1,
+        "forbidden_hits": [],
+        "result_ids": [
+          224,
+          225,
+          223,
+          221,
+          231,
+          232,
+          226,
+          295,
+          236,
+          229
+        ]
+      },
+      {
+        "case_id": "java-network-3",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1,
+        "forbidden_hits": [],
+        "result_ids": [
+          229,
+          223,
+          120,
+          221,
+          225,
+          220,
+          227,
+          230,
+          224,
+          274
+        ]
+      },
+      {
+        "case_id": "java-network-4",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 0.5,
+        "first_relevant_rank": 2,
+        "forbidden_hits": [],
+        "result_ids": [
+          247,
+          225,
+          244,
+          176,
+          245,
+          202,
+          232,
+          249,
+          236,
+          228
+        ]
+      },
+      {
+        "case_id": "java-network-5",
+        "split": "acceptance",
+        "hit_at_5": true,
+        "hit_at_10": true,
+        "reciprocal_rank": 1.0,
+        "first_relevant_rank": 1,
+        "forbidden_hits": [],
+        "result_ids": [
+          222,
+          225,
+          261,
+          245,
+          228,
+          226,
+          227,
+          251,
+          249,
+          223
+        ]
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "name": "k5_l010",
+      "config": {
+        "candidate_factor": 4,
+        "rrf_k": 5,
+        "vector_weight": 1.0,
+        "lexical_weight": 0.1,
+        "lexical_min_score": 0.05
+      },
+      "metrics": {
+        "cases": 20,
+        "recall_at_5": 0.9,
+        "recall_at_10": 0.95,
+        "mrr": 0.8412,
+        "position_leakage_rate": 0.0
+      },
+      "changed_case_count": 12,
+      "passes_quality_gate": true,
+      "cases": [
+        {
+          "case_id": "java-spring-1",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            206,
+            212,
+            218,
+            209,
+            207,
+            208,
+            154,
+            205,
+            138,
+            213
+          ]
+        },
+        {
+          "case_id": "java-spring-2",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            206,
+            218,
+            212,
+            208,
+            216,
+            207,
+            209,
+            214,
+            242,
+            174
+          ]
+        },
+        {
+          "case_id": "java-spring-3",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            209,
+            214,
+            212,
+            150,
+            115,
+            210,
+            215,
+            213,
+            206,
+            116
+          ]
+        },
+        {
+          "case_id": "java-spring-4",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            214,
+            206,
+            207,
+            212,
+            209,
+            208,
+            216,
+            103,
+            218,
+            215
+          ]
+        },
+        {
+          "case_id": "java-spring-5",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            216,
+            208,
+            156,
+            209,
+            214,
+            206,
+            211,
+            153,
+            218,
+            207
+          ]
+        },
+        {
+          "case_id": "java-mq-1",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            197,
+            198,
+            204,
+            199,
+            203,
+            191,
+            202,
+            196,
+            192,
+            225
+          ]
+        },
+        {
+          "case_id": "java-mq-2",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            198,
+            199,
+            258,
+            257,
+            203,
+            202,
+            196,
+            236,
+            204,
+            134
+          ]
+        },
+        {
+          "case_id": "java-mq-3",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 0.2,
+          "first_relevant_rank": 5,
+          "forbidden_hits": [],
+          "result_ids": [
+            295,
+            291,
+            222,
+            212,
+            205,
+            191,
+            154,
+            297,
+            126,
+            181
+          ]
+        },
+        {
+          "case_id": "java-mq-4",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            202,
+            198,
+            258,
+            199,
+            257,
+            203,
+            196,
+            197,
+            236,
+            176
+          ]
+        },
+        {
+          "case_id": "java-mq-5",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            199,
+            204,
+            203,
+            170,
+            258,
+            202,
+            241,
+            134,
+            154,
+            196
+          ]
+        },
+        {
+          "case_id": "java-microservice-1",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            244,
+            271,
+            195,
+            140,
+            112,
+            138,
+            146,
+            275,
+            147,
+            142
+          ]
+        },
+        {
+          "case_id": "java-microservice-2",
+          "split": "acceptance",
+          "hit_at_5": false,
+          "hit_at_10": false,
+          "reciprocal_rank": 0.0,
+          "first_relevant_rank": null,
+          "forbidden_hits": [],
+          "result_ids": [
+            208,
+            206,
+            212,
+            211,
+            209,
+            207,
+            213,
+            217,
+            216,
+            181
+          ]
+        },
+        {
+          "case_id": "java-microservice-3",
+          "split": "acceptance",
+          "hit_at_5": false,
+          "hit_at_10": true,
+          "reciprocal_rank": 0.125,
+          "first_relevant_rank": 8,
+          "forbidden_hits": [],
+          "result_ids": [
+            252,
+            225,
+            251,
+            236,
+            122,
+            119,
+            120,
+            249,
+            242,
+            105
+          ]
+        },
+        {
+          "case_id": "java-microservice-4",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            265,
+            238,
+            242,
+            125,
+            128,
+            176,
+            139,
+            243,
+            249,
+            235
+          ]
+        },
+        {
+          "case_id": "java-microservice-5",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            242,
+            245,
+            243,
+            244,
+            246,
+            181,
+            189,
+            241,
+            240,
+            179
+          ]
+        },
+        {
+          "case_id": "java-network-1",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            221,
+            220,
+            219,
+            223,
+            230,
+            229,
+            227,
+            226,
+            172,
+            222
+          ]
+        },
+        {
+          "case_id": "java-network-2",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            224,
+            225,
+            223,
+            221,
+            231,
+            232,
+            226,
+            295,
+            236,
+            229
+          ]
+        },
+        {
+          "case_id": "java-network-3",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            229,
+            223,
+            120,
+            221,
+            220,
+            225,
+            227,
+            230,
+            224,
+            274
+          ]
+        },
+        {
+          "case_id": "java-network-4",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 0.5,
+          "first_relevant_rank": 2,
+          "forbidden_hits": [],
+          "result_ids": [
+            247,
+            225,
+            244,
+            176,
+            245,
+            202,
+            232,
+            249,
+            236,
+            228
+          ]
+        },
+        {
+          "case_id": "java-network-5",
+          "split": "acceptance",
+          "hit_at_5": true,
+          "hit_at_10": true,
+          "reciprocal_rank": 1.0,
+          "first_relevant_rank": 1,
+          "forbidden_hits": [],
+          "result_ids": [
+            222,
+            225,
+            261,
+            245,
+            228,
+            226,
+            227,
+            251,
+            249,
+            223
+          ]
+        }
+      ]
+    }
+  ],
+  "selected_candidate": "k5_l010"
+}

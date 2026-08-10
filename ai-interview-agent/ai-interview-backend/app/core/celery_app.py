@@ -1,5 +1,6 @@
 import os
 from celery import Celery
+from celery.signals import worker_process_init
 from app.core.config import settings
 
 # 配置 Celery
@@ -12,6 +13,7 @@ celery_app = Celery(
         'app.schedule.jobs.demo',
         'app.schedule.jobs.email_tasks',
         'app.schedule.jobs.knowledge_tasks',  # 知识库 RAG 任务
+        'app.schedule.jobs.resume_tasks',
     ]
 )
 
@@ -42,7 +44,15 @@ celery_app.conf.update(
     accept_content=['json'],
     result_serializer='json',
     task_track_started=True,
+    task_acks_late=True,
+    task_reject_on_worker_lost=True,
     worker_concurrency=os.cpu_count(),
     task_time_limit=30 * 60,  # 30 minutes time limit
     task_soft_time_limit=15 * 60,  # 15 minutes soft time limit
 )
+
+
+@worker_process_init.connect
+def configure_worker_observability(**_kwargs):
+    from app.core.observability import configure_observability
+    configure_observability(service_name="ai-interview-worker")

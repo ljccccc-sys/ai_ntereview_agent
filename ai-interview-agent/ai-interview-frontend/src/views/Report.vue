@@ -61,6 +61,15 @@
           <div class="q-bar">
             <div class="q-bar-fill" :style="{ width: (q.score * 10) + '%', background: q.score >= 7 ? '#10b981' : q.score >= 5 ? '#f59e0b' : '#ef4444' }"></div>
           </div>
+          <div v-if="q.evaluation_details?.dimensions" class="dimension-grid">
+            <div v-for="(value, key) in q.evaluation_details.dimensions" :key="key" class="dimension-item">
+              <span>{{ dimensionLabels[key] || key }}</span>
+              <strong>{{ value }}/10</strong>
+            </div>
+          </div>
+          <p v-if="q.evaluation_details?.missing_key_points?.length" class="missing-points">
+            待补充：{{ q.evaluation_details.missing_key_points.join('、') }}
+          </p>
         </div>
       </div>
 
@@ -92,6 +101,12 @@ const interviewId = route.params.id
 const data = ref(null)
 const report = ref(null)
 const loading = ref(true)
+const dimensionLabels = {
+  correctness: '正确性',
+  completeness: '完整性',
+  relevance: '相关性',
+  clarity: '表达清晰度',
+}
 
 onMounted(async () => {
   try {
@@ -204,5 +219,30 @@ ul li::before {
   height: 100%;
   border-radius: 3px;
   transition: width 0.5s ease;
+}
+.dimension-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.dimension-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  background: #f9fafb;
+  border-radius: 5px;
+  color: #6b7280;
+  font-size: 12px;
+}
+.dimension-item strong { color: #374151; }
+.missing-points {
+  margin: 8px 0 0;
+  color: #b45309;
+  font-size: 12px;
+}
+@media (max-width: 560px) {
+  .dimension-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>

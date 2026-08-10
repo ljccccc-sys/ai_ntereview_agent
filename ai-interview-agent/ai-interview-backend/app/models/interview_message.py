@@ -30,6 +30,10 @@ class InterviewMessage(BaseModel):
     evaluation_status = Column(String(20), nullable=True)  # evaluating/succeeded/failed
     score = Column(DECIMAL(3, 1), nullable=True)
     feedback = Column(Text, nullable=True)
+    evaluation_fingerprint = Column(String(64), nullable=True, index=True)
+    evaluation_version = Column(String(50), nullable=True)
+    evaluation_source = Column(String(20), nullable=True)  # model / cache
+    evaluation_details = Column(Text, nullable=True)  # JSON for database portability
 
     # 关联关系
     interview = relationship("Interview", back_populates="messages")

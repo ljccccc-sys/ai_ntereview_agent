@@ -44,6 +44,7 @@ class QuestionBank(BaseModel):
     domain_tag = Column(String(30), nullable=False, default="general", index=True)
     review_status = Column(String(20), nullable=False, default="pending", index=True)
     difficulty = Column(String(20), nullable=False, index=True)      # easy / medium / hard
+    revision = Column(Integer, nullable=False, default=1)
     question = Column(Text, nullable=False)
     reference_answer = Column(Text, nullable=True)
     key_points = Column(JSONB, nullable=True)   # ["要点1", "要点2"]

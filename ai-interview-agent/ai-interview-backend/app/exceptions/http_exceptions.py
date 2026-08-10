@@ -62,6 +62,14 @@ class AIOutputError(APIException):
         super().__init__(code=1008, message=message, status_code=502, data=data, language=language)
 
 
+class ExternalModelUnavailable(APIException):
+    """An external model provider is temporarily unavailable or circuit-open."""
+    def __init__(self, provider: str, message: str = "外部模型服务暂时不可用", data: Any = None):
+        payload = {"provider": provider, **(data or {})}
+        super().__init__(code=1009, message=message, status_code=503, data=payload)
+        self.provider = provider
+
+
 class ForeignKeyViolationError(APIException):
     """外键约束冲突"""
     def __init__(

@@ -9,10 +9,11 @@ from .knowledge import KnowledgeDocument, KnowledgeChunk
 from .question_bank import QuestionApplicablePosition, QuestionBank
 from .position_template import PositionTemplate
 from .question_feedback import QuestionFeedback
+from .answer_evaluation_cache import AnswerEvaluationCache
 
 __all__ = [
     "User", "Token", "Admin", "WaitingList",
     "Resume", "Interview", "InterviewMessage",
     "KnowledgeDocument", "KnowledgeChunk", "QuestionBank", "QuestionApplicablePosition",
-    "PositionTemplate", "QuestionFeedback",
+    "PositionTemplate", "QuestionFeedback", "AnswerEvaluationCache",
 ]
