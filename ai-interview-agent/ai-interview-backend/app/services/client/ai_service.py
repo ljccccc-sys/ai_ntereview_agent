@@ -16,6 +16,7 @@ from app.services.common.metrics import metrics
 
 logger = logging.getLogger(__name__)
 AIModel = TypeVar("AIModel", bound=BaseModel)
+AI_FALLBACK_GENERATION_PROMPT_VERSION = "ai-fallback-generator-v1"
 
 # DeepSeek 使用 OpenAI 兼容 API
 client = AsyncOpenAI(
@@ -170,6 +171,9 @@ class AIService:
                 if question.bank_id in selected_bank_ids:
                     raise ValueError(f"bank_id {question.bank_id} was selected more than once")
                 selected_bank_ids.add(question.bank_id)
+                # The model may rank bank questions, but the final wording remains
+                # the reviewed text stored in the question bank.
+                item["question"] = candidate["question"]
                 item["reference_answer"] = candidate.get("reference_answer")
                 item["key_points"] = candidate.get("key_points")
                 item["question_revision"] = int(candidate.get("revision") or 1)
@@ -317,10 +321,12 @@ class AIService:
                     f"{blueprint_hint}"
                     "请根据候选人背景生成面试题。要求：\n"
                     "1. 结合候选人的项目经验和技术栈提问\n"
-                    "2. 第一题是自我介绍\n"
-                    "3. 覆盖技术深度、项目经验、基础知识\n"
+                    "2. 严格满足服务端题型蓝图，不额外添加自我介绍题\n"
+                    "3. 为每道题提供可独立评分的reference_answer和key_points\n"
                     "4. 返回纯JSON数组格式（不要markdown代码块）\n"
-                    '格式：[{"index": 0, "question": "题目内容", "category": "分类"}]\n'
+                    '格式：[{"index": 0, "question": "题目内容", "category": "分类", '
+                    '"bank_id": null, "reference_answer": "参考答案", "key_points": ["采分点"], '
+                    '"source": "ai_fallback"}]\n'
                     "分类包括：self-intro, project, technical, coding, system-design"
                 )
             },
@@ -354,6 +360,7 @@ class AIService:
         reference_answer: Optional[str] = None,
         key_points: Optional[list] = None,
         category: Optional[str] = None,
+        question_source: str = "from_bank",
     ) -> dict:
         """Judge answer semantics; the application computes the final score."""
         # Single-question scoring is intentionally independent of resume and prior answers.
@@ -365,13 +372,14 @@ class AIService:
             reference_answer=reference_answer,
             key_points=key_points,
             category=category,
+            question_source=question_source,
         )
         result = await AIService._structured_call(
             messages,
             AnswerEvaluationDraft,
             temperature=0.0,
         )
-        return finalize_evaluation(result)
+        return finalize_evaluation(result, question_source=question_source)
 
     @staticmethod
     async def evaluate_answer_stream(
@@ -409,7 +417,7 @@ class AIService:
     ) -> list:
         """
         题库召回充分时调用：从候选题中挑 N 题，按难度递进排序，
-        必要时基于候选人项目经验微调措辞（不改变题目本质）。
+        题面必须使用题库原文，不允许模型改写。
         每条返回保留 bank_id 和 reference_answer，标记 source=from_bank。
         """
         is_intern = any(kw in target_position for kw in ["实习", "intern", "Intern"])
@@ -430,16 +438,14 @@ class AIService:
                     f"我会提供 {len(candidates)} 道候选题（来自题库，按相似度排序）。\n"
                     f"你的任务：从中挑选 {target_n} 道作为最终面试题。\n"
                     "要求：\n"
-                    "1. 第 1 题固定为自我介绍（如候选题里没有合适的，可以微调"
-                    "   一道相关题作为开场）\n"
+                    "1. 严格满足服务端题型蓝图；仅当蓝图包含behavioral时才选择自我介绍或行为题\n"
                     "2. 优先选与候选人简历项目/技能高度相关的题\n"
                     "3. 难度由浅入深排序\n"
-                    "4. 可以微调措辞（如把 '介绍下你的高并发经验' 改成 '在你简历"
-                    "   里那个订单系统项目，是怎么应对秒杀场景的'），但不要改变题目本质\n"
+                    "4. 题面必须逐字使用题库中的 question，不得改写或补充\n"
                     "5. **必须保留每道题原始的 id 字段，作为 bank_id 返回**\n"
                     "6. 返回纯 JSON 数组（不要 markdown 代码块）：\n"
                     f"{blueprint_hint}"
-                    '[{"index": 0, "question": "题面（可微调）", '
+                    '[{"index": 0, "question": "题库原始题面", '
                     '"category": "self-intro/project/technical/coding/system-design", '
                     '"bank_id": <候选题的id>, '
                     '"reference_answer": <对应候选题的reference_answer>, '
@@ -505,19 +511,20 @@ class AIService:
                 "content": (
                     f"你是资深技术面试官，正在为【{target_position}】{intern_hint}岗位准备面试题。\n"
                     f"难度：{difficulty}\n\n"
-                    f"已有 {seed_count} 道题来自题库（必须全部保留，可微调措辞），\n"
+                    f"已有 {seed_count} 道题来自题库（必须原文保留，不得改写），\n"
                     f"现在需要你再补 {fallback_count} 道高质量题，凑齐共 {target_n} 道。\n\n"
                     "要求：\n"
-                    "1. 第 1 题固定为自我介绍\n"
+                    "1. 严格满足服务端题型蓝图；仅当蓝图包含behavioral时才生成自我介绍或行为题\n"
                     "2. 题库题保留 bank_id 和 reference_answer 字段，source 标为 'from_bank'\n"
-                    "3. 新生成的题 bank_id 留空（null），reference_answer 由你写一段标准答案要点，"
+                    "3. 新生成的题 bank_id 留空（null），提供非空reference_answer和key_points，"
                     "   source 标为 'ai_fallback'\n"
                     "4. 整体难度递进（易→难）\n"
                     "5. 风格与题库题保持一致，避免太开放或与简历无关\n"
                     "6. 返回纯 JSON 数组（不要 markdown 代码块）：\n"
                     f"{blueprint_hint}"
                     '[{"index": 0, "question": "...", "category": "self-intro/project/technical/coding/system-design", '
-                    '"bank_id": null, "reference_answer": "...", "source": "ai_fallback"}, ...]'
+                    '"bank_id": null, "reference_answer": "...", "key_points": ["..."], '
+                    '"source": "ai_fallback"}, ...]'
                 )
             },
             {

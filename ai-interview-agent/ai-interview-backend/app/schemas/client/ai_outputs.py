@@ -23,6 +23,10 @@ class GeneratedQuestion(StrictAIModel):
             raise ValueError("from_bank questions require bank_id")
         if self.source == "ai_fallback" and self.bank_id is not None:
             raise ValueError("ai_fallback questions cannot have bank_id")
+        if self.source == "ai_fallback" and not (self.reference_answer or "").strip():
+            raise ValueError("ai_fallback questions require reference_answer")
+        if self.source == "ai_fallback" and not self.key_points:
+            raise ValueError("ai_fallback questions require key_points")
         return self
 
 

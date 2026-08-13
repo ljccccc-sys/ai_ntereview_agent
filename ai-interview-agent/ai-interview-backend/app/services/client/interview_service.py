@@ -3,6 +3,7 @@ import json
 import logging
 import time
 import uuid
+from collections import Counter
 from decimal import Decimal
 from typing import Dict, List
 
@@ -24,7 +25,7 @@ from app.models.answer_evaluation_cache import AnswerEvaluationCache
 from app.models.position_template import PositionTemplate
 from app.models.resume import Resume
 from app.services.backoffice.question_bank_service import QuestionBankService
-from app.services.client.ai_service import AIService
+from app.services.client.ai_service import AIService, AI_FALLBACK_GENERATION_PROMPT_VERSION
 from app.services.client.interview_blueprint import InterviewBlueprint
 from app.services.common.metrics import metrics
 from app.services.common.question_scope import infer_domain_tag, max_ai_questions
@@ -37,13 +38,15 @@ from app.evaluation.answer_scoring import (
     PROMPT_VERSION,
     RUBRIC_VERSION,
     build_evaluation_fingerprint,
+    scoring_versions,
 )
 from app.services.common.redis import redis_client
+from app.utils.text_normalizer import normalize_text
 
 logger = logging.getLogger(__name__)
 
 
-def _legacy_evaluation_payload(evaluation: dict) -> dict:
+def _legacy_evaluation_payload(evaluation: dict, question_source: str = "from_bank") -> dict:
     """Keep mocked/legacy evaluators compatible with the versioned result shape."""
     result = dict(evaluation)
     score = float(result.get("score", 0))
@@ -61,8 +64,13 @@ def _legacy_evaluation_payload(evaluation: dict) -> dict:
     result.setdefault("evidence", [])
     result.setdefault("confidence", 0.5)
     result.setdefault("follow_up", False)
-    result.setdefault("rubric_version", RUBRIC_VERSION)
-    result.setdefault("prompt_version", PROMPT_VERSION)
+    rubric_version, prompt_version = scoring_versions(question_source)
+    result.setdefault("rubric_version", rubric_version)
+    result.setdefault("prompt_version", prompt_version)
+    result.setdefault(
+        "scoring_profile",
+        "ai_fallback" if question_source == "ai_fallback" else "question_bank",
+    )
     return result
 
 
@@ -89,12 +97,94 @@ def _build_retrieval_query(
         top_skills = str(skills)[:200]
     template_keywords = []
     if template:
+        template_keywords.extend(template.core_skills or [])
+        template_keywords.extend(template.nice_to_have_skills or [])
         template_keywords.extend(template.recommended_query_keywords or [])
         template_keywords.extend(template.focus_topics or [])
     return " ".join(
         part for part in [target_position, top_skills, " ".join(map(str, template_keywords[:12]))]
         if part
     ).strip()
+
+
+def _merge_candidates(primary: list[dict], fallback: list[dict]) -> list[dict]:
+    """Keep position-specific ranking first and append unique general candidates."""
+    result: list[dict] = []
+    seen_ids: set[int] = set()
+    seen_texts: set[str] = set()
+    for candidate in [*primary, *fallback]:
+        candidate_id = int(candidate["id"])
+        normalized = normalize_text(candidate.get("question") or "")
+        if candidate_id in seen_ids or not normalized or normalized in seen_texts:
+            continue
+        result.append(candidate)
+        seen_ids.add(candidate_id)
+        seen_texts.add(normalized)
+    return result
+
+
+def _missing_blueprint_categories(
+    blueprint: InterviewBlueprint,
+    selected: list[dict],
+) -> list[str]:
+    remaining = Counter(blueprint.category_counts)
+    remaining.subtract(item.get("category") for item in selected)
+    return [category for category, count in remaining.items() if count > 0]
+
+
+GENERAL_CATEGORY_QUERY_HINTS = {
+    "behavioral": "self introduction teamwork communication conflict learning career motivation",
+    "project": "project architecture implementation challenge tradeoff debugging delivery",
+    "technical": (
+        "common engineering fundamentals database SQL MySQL Redis cache network API "
+        "concurrency message queue Kafka"
+    ),
+    "system_design": (
+        "system design scalability availability database cache queue consistency "
+        "rate limiting observability"
+    ),
+}
+
+
+def _resume_generation_signals(parsed_resume: dict) -> list[str]:
+    skills = parsed_resume.get("skills") or []
+    if not isinstance(skills, list):
+        skills = [skills]
+    return [str(skill).strip()[:100] for skill in skills[:8] if str(skill).strip()]
+
+
+def _attach_ai_generation_basis(
+    questions: list[dict],
+    *,
+    parsed_resume: dict,
+    target_position: str,
+    difficulty: str,
+    blueprint: InterviewBlueprint,
+    seed_questions: list[dict],
+) -> list[dict]:
+    seed_bank_ids = [int(item["id"]) for item in seed_questions]
+    fallback_count = sum(item.get("source") == "ai_fallback" for item in questions)
+    common_basis = {
+        "schema_version": 1,
+        "strategy": "seeded_blueprint_gap" if seed_bank_ids else "full_blueprint_fallback",
+        "prompt_version": AI_FALLBACK_GENERATION_PROMPT_VERSION,
+        "model": settings.DEEPSEEK_MODEL,
+        "target_position": target_position,
+        "difficulty": difficulty,
+        "blueprint": blueprint.as_dict(),
+        "requested_fallback_count": fallback_count,
+        "seed_bank_ids": seed_bank_ids,
+        "resume_skill_signals": _resume_generation_signals(parsed_resume),
+    }
+    for question in questions:
+        if question.get("source") == "ai_fallback":
+            question["generation_basis"] = {
+                **common_basis,
+                "generated_category": question.get("category"),
+            }
+        else:
+            question.pop("generation_basis", None)
+    return questions
 
 
 class InterviewService:
@@ -176,6 +266,39 @@ class InterviewService:
             scope_mode=effective_scope_mode,
             position_domain=position_domain,
         )
+        primary_candidate_count = len(candidates)
+        primary_selected = blueprint.select_candidates(candidates)
+        general_candidates: list[dict] = []
+        if (
+            settings.GENERAL_QUESTION_FALLBACK_ENABLED
+            and len(primary_selected) < total_questions
+        ):
+            for category in _missing_blueprint_categories(blueprint, primary_selected):
+                general_query = f"{query} {GENERAL_CATEGORY_QUERY_HINTS[category]}"
+                general_candidates.extend(
+                    await QuestionBankService.retrieve_questions(
+                        query=general_query,
+                        db=db,
+                        k=recall_k,
+                        position_tag=None,
+                        difficulty=None,
+                        category=category,
+                        min_score=settings.GENERAL_QUESTION_MIN_SCORE,
+                        mode=mode,
+                        recent_question_ids=recent_ids,
+                        scope_mode="legacy",
+                        position_domain=position_domain,
+                    )
+                )
+            primary_ids = {int(item["id"]) for item in candidates}
+            for item in general_candidates:
+                if int(item["id"]) not in primary_ids:
+                    item["selection_tier"] = "general_fallback"
+                    item["match_reasons"] = [
+                        *item.get("match_reasons", []),
+                        "general_question_fallback",
+                    ]
+            candidates = _merge_candidates(candidates, general_candidates)
         retrieval_duration_ms = round(
             (time.perf_counter() - retrieval_started) * 1000,
             3,
@@ -231,6 +354,13 @@ class InterviewService:
             "position_domain": position_domain,
             "blueprint": blueprint.as_dict(),
             "candidate_count": len(candidates),
+            "primary_candidate_count": primary_candidate_count,
+            "general_fallback_candidate_count": len(general_candidates),
+            "general_fallback_selected_ids": [
+                item["id"]
+                for item in selected
+                if item.get("selection_tier") == "general_fallback"
+            ],
             "selected_bank_ids": [item["id"] for item in selected],
             "recent_penalized_ids": sorted(recent_ids.intersection({item["id"] for item in candidates})),
             "tier_counts": {
@@ -258,7 +388,7 @@ class InterviewService:
             scope_mode=scope_mode,
         )
         missing_slots = total_questions - len(selected)
-        if effective_scope_mode == "layered" and missing_slots > ai_question_limit:
+        if missing_slots > ai_question_limit:
             metrics.increment(
                 "rag_blueprint_blocked_total",
                 position_tag=position_tag,
@@ -322,11 +452,19 @@ class InterviewService:
 
         questions = blueprint.normalize_questions(questions)
         blueprint.validate_questions(questions)
+        questions = _attach_ai_generation_basis(
+            questions,
+            parsed_resume=parsed_resume,
+            target_position=target_position,
+            difficulty=difficulty,
+            blueprint=blueprint,
+            seed_questions=selected,
+        )
         ai_question_count = sum(
             not question.get("bank_id") or question.get("source") != "from_bank"
             for question in questions
         )
-        if effective_scope_mode == "layered" and ai_question_count > ai_question_limit:
+        if ai_question_count > ai_question_limit:
             raise AIOutputError(
                 message=(
                     f"AI 补题数量 {ai_question_count} 超过本场限制 {ai_question_limit}"
@@ -889,6 +1027,7 @@ class InterviewService:
         question_index = submission["question_index"]
         question = submission["questions"][question_index]
         try:
+            rubric_version, prompt_version = scoring_versions(question.get("source"))
             fingerprint = build_evaluation_fingerprint(
                 question_id=question.get("bank_id"),
                 question_revision=int(question.get("question_revision") or 1),
@@ -897,6 +1036,9 @@ class InterviewService:
                 reference_answer=question.get("reference_answer"),
                 key_points=question.get("key_points"),
                 category=question.get("category"),
+                question_source=question.get("source", "from_bank"),
+                rubric_version=rubric_version,
+                prompt_version=prompt_version,
                 model_name=settings.DEEPSEEK_MODEL,
             )
             cache_enabled = settings.ANSWER_EVALUATION_CACHE_ENABLED
@@ -909,7 +1051,7 @@ class InterviewService:
                 metrics.increment(
                     "answer_evaluation_cache_total",
                     result="hit" if evaluation else "miss",
-                    rubric_version=RUBRIC_VERSION,
+                    rubric_version=rubric_version,
                 )
             lock = None
             if evaluation is None:
@@ -934,8 +1076,12 @@ class InterviewService:
                             reference_answer=question.get("reference_answer"),
                             key_points=question.get("key_points"),
                             category=question.get("category"),
+                            question_source=question.get("source", "from_bank"),
                         )
-                        evaluation = _legacy_evaluation_payload(evaluation)
+                        evaluation = _legacy_evaluation_payload(
+                            evaluation,
+                            question.get("source", "from_bank"),
+                        )
                         inserted = True
                         if cache_enabled:
                             inserted = await InterviewService._store_evaluation_cache(
@@ -950,7 +1096,10 @@ class InterviewService:
                             evaluation = await InterviewService._get_cached_evaluation(db, fingerprint) or evaluation
                     finally:
                         await InterviewService._release_evaluation_lock(lock)
-            evaluation = _legacy_evaluation_payload(evaluation)
+            evaluation = _legacy_evaluation_payload(
+                evaluation,
+                question.get("source", "from_bank"),
+            )
             evaluation["evaluation_fingerprint"] = fingerprint
             evaluation.setdefault("evaluation_source", "model")
 

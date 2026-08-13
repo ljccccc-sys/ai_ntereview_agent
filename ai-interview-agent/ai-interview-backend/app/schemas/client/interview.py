@@ -4,6 +4,9 @@ from pydantic import Field
 from ..base import BaseSchema
 
 
+ANSWER_MAX_LENGTH = 20_000
+
+
 class InterviewStart(BaseSchema):
     resume_id: int
     position_tag: str = Field(default="python_backend", min_length=1, max_length=100, pattern=r"^[a-z0-9_]+$")
@@ -22,7 +25,7 @@ class InterviewStartResponse(BaseSchema):
 
 class AnswerSubmit(BaseSchema):
     question_index: int = Field(..., ge=0)
-    answer: str = Field(..., min_length=1, max_length=5000)
+    answer: str = Field(..., min_length=1, max_length=ANSWER_MAX_LENGTH)
     idempotency_key: UUID
 
 

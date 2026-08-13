@@ -21,6 +21,18 @@ import asyncio
 
 logger = logging.getLogger(__name__)
 
+
+def _sanitize_validation_errors(errors: list[dict]) -> list[dict]:
+    """Remove submitted values from validation diagnostics and responses."""
+    return [
+        {
+            key: value
+            for key, value in error.items()
+            if key not in {"input", "url"}
+        }
+        for error in errors
+    ]
+
 # 根据环境设置CORS来源
 ALLOWED_ORIGINS = ["*"] if settings.ENV == "development" or settings.ENV == "preview" else [
     "*"  # TODO: 替换为生产环境域名
@@ -169,13 +181,14 @@ def create_app():
 
     @app.exception_handler(RequestValidationError)
     async def validation_exception_handler(request: Request, exc: RequestValidationError):
-        logger.warning(f"Validation Error: {exc.errors()}",
+        errors = _sanitize_validation_errors(exc.errors())
+        logger.warning(f"Validation Error: {errors}",
                     extra={"request": f"{request.method} {request.url}"})
         return ApiResponse.failed(
             message="参数验证错误",
             body_code=1001,
             http_code=status.HTTP_400_BAD_REQUEST,
-            data=exc.errors()
+            data=errors
         )
 
     @app.exception_handler(Exception)

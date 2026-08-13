@@ -52,6 +52,7 @@ services:
     volumes:
       - ./app:/app/app
       - ./logs:/app/logs
+      - ./uploads:/app/uploads
     networks:
       - app-network
 

@@ -1,5 +1,5 @@
 from typing import Optional, List, Literal
-from pydantic import EmailStr, field_validator, Field
+from pydantic import EmailStr, field_validator, Field, model_validator
 from ..base import BaseSchema
 import re
 
@@ -154,8 +154,8 @@ class ResetPassword(BaseSchema):
 
         return v
 
-    @field_validator('confirm_password')
-    def validate_confirm_password(cls, v, values):
-        if 'new_password' in values and v != values['new_password']:
+    @model_validator(mode='after')
+    def validate_confirm_password(self):
+        if self.confirm_password != self.new_password:
             raise ValueError('确认密码与新密码不一致')
-        return v
+        return self

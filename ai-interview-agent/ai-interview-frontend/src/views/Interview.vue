@@ -100,7 +100,10 @@
 
     <!-- 输入区域 -->
     <div class="input-area" v-if="!preparing && !finished">
-      <textarea v-model="answer" placeholder="输入你的回答..." @keydown.enter.exact.prevent="handleSubmit" @keydown.shift.enter.exact="null" :disabled="thinking" rows="3"></textarea>
+      <div class="answer-input-wrap">
+        <textarea v-model="answer" :maxlength="ANSWER_MAX_LENGTH" placeholder="输入你的回答..." @keydown.enter.exact.prevent="handleSubmit" @keydown.shift.enter.exact="null" :disabled="thinking" rows="3"></textarea>
+        <span class="answer-count" :class="{ warning: answer.length > ANSWER_MAX_LENGTH * 0.9 }">{{ answer.length }} / {{ ANSWER_MAX_LENGTH }}</span>
+      </div>
       <button class="btn-report" @click="openCurrentFeedback">质疑此题</button>
       <button class="btn-primary" @click="handleSubmit" :disabled="!answer.trim() || thinking">
         {{ thinking ? '评估中...' : '发送 (Enter)' }}
@@ -151,6 +154,8 @@ import { ref, reactive, computed, onMounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { submitAnswerStream, getMessages, submitQuestionFeedback } from '../api/interview'
+
+const ANSWER_MAX_LENGTH = 20000
 
 const route = useRoute()
 const authStore = useAuthStore()
@@ -250,6 +255,11 @@ onMounted(async () => {
 async function handleSubmit() {
   if (!answer.value.trim() || thinking.value) return
   const myAnswer = answer.value.trim()
+  if (myAnswer.length > ANSWER_MAX_LENGTH) {
+    messages.value.push({ role: 'interviewer', content: `回答最多 ${ANSWER_MAX_LENGTH} 个字符，请适当精简后重试。` })
+    scrollToBottom()
+    return
+  }
   let submission = pendingSubmission.value
   if (submission && submission.question_index === currentIndex.value) {
     if (submission.answer !== myAnswer) {
@@ -398,7 +408,10 @@ async function submitFeedback() {
 
 /* 输入 */
 .input-area { padding: 16px 20px; background: white; border-top: 1px solid #e5e7eb; display: flex; gap: 12px; align-items: flex-end; }
-.input-area textarea { flex: 1; resize: none; font-family: inherit; }
+.answer-input-wrap { flex: 1; min-width: 0; position: relative; }
+.input-area textarea { width: 100%; resize: none; font-family: inherit; padding-bottom: 24px; }
+.answer-count { position: absolute; right: 10px; bottom: 7px; color: #6b7280; font-size: 12px; line-height: 1; }
+.answer-count.warning { color: #b45309; font-weight: 600; }
 .input-area.finished { justify-content: center; align-items: center; padding: 24px; gap: 16px; }
 .input-area.finished p { font-size: 18px; font-weight: 600; }
 

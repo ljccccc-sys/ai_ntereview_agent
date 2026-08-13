@@ -27,6 +27,26 @@ def test_question_set_rejects_wrong_count_and_duplicates():
         QuestionSet.model_validate(duplicate, context={"expected_count": 2})
 
 
+def test_ai_fallback_requires_scoring_basis_and_rejects_model_provenance():
+    fallback = {
+        "index": 0,
+        "question": "Design a rate limiter",
+        "category": "system-design",
+        "bank_id": None,
+        "source": "ai_fallback",
+    }
+    with pytest.raises(ValidationError):
+        QuestionSet.model_validate([fallback])
+
+    with pytest.raises(ValidationError):
+        QuestionSet.model_validate([{
+            **fallback,
+            "reference_answer": "Use token bucket or leaky bucket.",
+            "key_points": ["algorithm", "distributed state"],
+            "generation_basis": {"model": "untrusted"},
+        }])
+
+
 def test_answer_evaluation_enforces_score_range():
     with pytest.raises(ValidationError):
         AnswerEvaluation.model_validate({"score": 11, "feedback": "invalid"})

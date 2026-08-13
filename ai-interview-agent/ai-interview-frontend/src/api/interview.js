@@ -1,5 +1,22 @@
 import api from './request'
 
+const ANSWER_MAX_LENGTH = 20000
+
+function formatValidationError(error) {
+  const details = Array.isArray(error?.data) ? error.data : error?.detail
+  if (!Array.isArray(details)) return null
+
+  const issue = details[0]
+  const field = Array.isArray(issue?.loc) ? issue.loc.at(-1) : null
+  if (field === 'answer' && issue?.type === 'string_too_long') {
+    return `回答最多 ${ANSWER_MAX_LENGTH} 个字符，请适当精简后重试`
+  }
+  if (field === 'answer' && issue?.type === 'string_too_short') {
+    return '回答不能为空'
+  }
+  return issue?.msg || issue?.message || null
+}
+
 export function startInterview(data) {
   return api.post('/interviews/start', data)
 }
@@ -23,7 +40,7 @@ export async function submitAnswerStream(interviewId, payload, onChunk, onDone) 
     let message = `请求失败 (${response.status})`
     try {
       const error = await response.json()
-      message = error.message || error.detail || message
+      message = formatValidationError(error) || error.message || error.detail || message
     } catch (_) {
       // Keep the HTTP status message when the response is not JSON.
     }

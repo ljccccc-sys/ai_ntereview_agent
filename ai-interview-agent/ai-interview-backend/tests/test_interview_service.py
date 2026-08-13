@@ -8,6 +8,7 @@ from app.services.client import interview_service as interview_service_module
 from app.services.client.interview_service import InterviewService
 from app.exceptions.http_exceptions import AIOutputError
 from app.core.config import settings
+from app.schemas.client.ai_outputs import QuestionSet
 
 
 @pytest.mark.asyncio
@@ -45,6 +46,201 @@ async def test_rag_uses_machine_tag_and_deterministic_fallback(monkeypatch):
     assert calls[0]["position_tag"] == "python_backend"
     assert [item["bank_id"] for item in result] == [1, 2]
     assert all(item["source"] == "from_bank" for item in result)
+
+
+def test_bank_question_text_cannot_be_rewritten_by_model():
+    question_set = QuestionSet.model_validate([
+        {
+            "index": 0,
+            "question": "Model-generated rewrite that is not in the bank",
+            "category": "technical",
+            "bank_id": 7,
+            "source": "from_bank",
+        }
+    ])
+
+    questions = AIService._validated_questions(
+        question_set,
+        candidates=[
+            {
+                "id": 7,
+                "question": "Exact question stored in the bank",
+                "reference_answer": "Bank answer",
+                "key_points": ["Bank point"],
+            }
+        ],
+    )
+
+    assert questions[0]["question"] == "Exact question stored in the bank"
+    assert questions[0]["reference_answer"] == "Bank answer"
+
+
+@pytest.mark.asyncio
+async def test_legacy_selection_blocks_ai_questions_when_fallback_is_disabled(monkeypatch):
+    async def fake_retrieve(**kwargs):
+        return [
+            {
+                "id": 1,
+                "category": "technical",
+                "difficulty": "medium",
+                "question": "Only bank question",
+            }
+        ]
+
+    monkeypatch.setattr(settings, "QUESTION_SCOPE_MODE", "legacy")
+    monkeypatch.setattr(settings, "AI_QUESTION_FALLBACK_ENABLED", False)
+    monkeypatch.setattr(QuestionBankService, "retrieve_questions", fake_retrieve)
+
+    with pytest.raises(AIOutputError, match="最多 0 道 AI 补题限制"):
+        await InterviewService._generate_questions_with_rag(
+            db=object(),
+            parsed_resume={"skills": ["Python"]},
+            position_tag="python_backend",
+            target_position="Python 后端开发工程师",
+            difficulty="medium",
+            total_questions=2,
+        )
+
+
+@pytest.mark.asyncio
+async def test_position_shortage_uses_general_bank_questions_before_ai_fallback(monkeypatch):
+    calls = []
+    position_questions = [
+        {
+            "id": 1,
+            "category": "behavioral",
+            "difficulty": "easy",
+            "question": "Introduce your AI application experience",
+        },
+        {
+            "id": 2,
+            "category": "project",
+            "difficulty": "medium",
+            "question": "Describe an AI project you delivered",
+        },
+        {
+            "id": 3,
+            "category": "technical",
+            "difficulty": "medium",
+            "question": "Explain RAG retrieval",
+        },
+        {
+            "id": 4,
+            "category": "system_design",
+            "difficulty": "medium",
+            "question": "Design an AI application service",
+        },
+    ]
+    general_questions = [
+        {
+            "id": 5,
+            "category": "technical",
+            "difficulty": "medium",
+            "question": "How does Redis cache expiration work?",
+            "reference_answer": "TTL and expiration policies.",
+            "key_points": ["TTL", "expiration"],
+        },
+        {
+            "id": 6,
+            "category": "technical",
+            "difficulty": "hard",
+            "question": "How do MySQL indexes improve query performance?",
+            "reference_answer": "Indexes reduce scanned rows.",
+            "key_points": ["B+ tree", "query plan"],
+        },
+    ]
+
+    async def fake_retrieve(**kwargs):
+        calls.append(kwargs)
+        return position_questions if kwargs["position_tag"] else general_questions
+
+    async def invalid_selection(**kwargs):
+        raise ValueError("use deterministic candidates")
+
+    monkeypatch.setattr(settings, "GENERAL_QUESTION_FALLBACK_ENABLED", True)
+    monkeypatch.setattr(settings, "AI_QUESTION_FALLBACK_ENABLED", False)
+    monkeypatch.setattr(QuestionBankService, "retrieve_questions", fake_retrieve)
+    monkeypatch.setattr(AIService, "select_and_adapt_questions", invalid_selection)
+
+    questions, metadata = await InterviewService._generate_questions_with_rag(
+        db=object(),
+        parsed_resume={"skills": ["Python", "FastAPI"]},
+        position_tag="ai_application",
+        target_position="AI application developer",
+        difficulty="medium",
+        total_questions=5,
+        return_metadata=True,
+    )
+
+    assert len(calls) == 2
+    assert calls[0]["position_tag"] == "ai_application"
+    assert calls[1]["position_tag"] is None
+    assert calls[1]["category"] == "technical"
+    assert "Redis" in calls[1]["query"]
+    assert [item["bank_id"] for item in questions] == [1, 2, 3, 6, 4]
+    assert metadata["general_fallback_selected_ids"] == [6]
+    assert metadata["ai_question_count"] == 0
+
+
+@pytest.mark.asyncio
+async def test_enabled_fallback_is_marked_and_persists_server_generation_basis(monkeypatch):
+    seed = {
+        "id": 1,
+        "category": "technical",
+        "difficulty": "medium",
+        "question": "Explain transactions",
+        "reference_answer": "Atomic units of work.",
+        "key_points": ["atomicity"],
+    }
+
+    async def fake_retrieve(**_kwargs):
+        return [seed]
+
+    async def fake_generate_with_seeds(**_kwargs):
+        return [
+            {
+                "index": 0,
+                "question": seed["question"],
+                "category": "technical",
+                "bank_id": 1,
+                "reference_answer": seed["reference_answer"],
+                "key_points": seed["key_points"],
+                "source": "from_bank",
+            },
+            {
+                "index": 1,
+                "question": "Explain idempotency",
+                "category": "technical",
+                "bank_id": None,
+                "reference_answer": "Repeated requests have the same effect.",
+                "key_points": ["idempotency key", "deduplication"],
+                "source": "ai_fallback",
+            },
+        ]
+
+    monkeypatch.setattr(settings, "AI_QUESTION_FALLBACK_ENABLED", True)
+    monkeypatch.setattr(settings, "AI_QUESTION_MAX_RATIO", 0.1)
+    monkeypatch.setattr(QuestionBankService, "retrieve_questions", fake_retrieve)
+    monkeypatch.setattr(AIService, "generate_with_seeds", fake_generate_with_seeds)
+
+    questions, metadata = await InterviewService._generate_questions_with_rag(
+        db=object(),
+        parsed_resume={"skills": ["Python", "PostgreSQL"], "private": "not persisted"},
+        position_tag="python_backend",
+        target_position="Python 后端开发工程师",
+        difficulty="medium",
+        total_questions=2,
+        return_metadata=True,
+    )
+
+    assert questions[0]["source"] == "from_bank"
+    assert "generation_basis" not in questions[0]
+    assert questions[1]["source"] == "ai_fallback"
+    assert questions[1]["generation_basis"]["strategy"] == "seeded_blueprint_gap"
+    assert questions[1]["generation_basis"]["seed_bank_ids"] == [1]
+    assert questions[1]["generation_basis"]["resume_skill_signals"] == ["Python", "PostgreSQL"]
+    assert "private" not in questions[1]["generation_basis"]
+    assert metadata["ai_question_count"] == 1
 
 
 @pytest.mark.asyncio

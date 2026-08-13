@@ -137,6 +137,8 @@ class Settings(BaseSettings):
 
     # Layered question selection is introduced behind a legacy-safe switch.
     QUESTION_SCOPE_MODE: Literal["legacy", "shadow", "layered"] = "legacy"
+    GENERAL_QUESTION_FALLBACK_ENABLED: bool = True
+    GENERAL_QUESTION_MIN_SCORE: float = 0.45
     AI_QUESTION_FALLBACK_ENABLED: bool = True
     AI_QUESTION_MAX_RATIO: float = 0.1
 

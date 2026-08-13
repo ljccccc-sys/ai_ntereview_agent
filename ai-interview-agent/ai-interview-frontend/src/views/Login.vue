@@ -9,10 +9,14 @@
           <input v-model="email" type="email" placeholder="请输入邮箱" required />
         </div>
         <div class="form-group">
-          <label>密码</label>
+          <div class="password-label">
+            <label>密码</label>
+            <router-link to="/forgot-password">忘记密码？</router-link>
+          </div>
           <input v-model="password" type="password" placeholder="请输入密码" required />
         </div>
         <p v-if="error" class="error">{{ error }}</p>
+        <p v-if="resetSucceeded" class="success">密码重置成功，请使用新密码登录</p>
         <button type="submit" class="btn-glow" :disabled="loading">
           {{ loading ? '登录中...' : '登录' }}
         </button>
@@ -24,17 +28,20 @@
 
 <script setup>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { login } from '../api/auth'
 import { getProfile } from '../api/user'
 
 const router = useRouter()
+const route = useRoute()
 const authStore = useAuthStore()
 const email = ref('')
 const password = ref('')
 const error = ref('')
 const loading = ref(false)
+const resetSucceeded = computed(() => route.query.reset === 'success')
 
 async function handleLogin() {
   error.value = ''
@@ -93,6 +100,17 @@ async function handleLogin() {
   font-weight: 500;
   color: #374151;
 }
+.password-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.password-label a {
+  margin-bottom: 6px;
+  color: #4f46e5;
+  font-size: 13px;
+  text-decoration: none;
+}
 .form-group input {
   width: 100%;
   padding: 11px 14px;
@@ -110,6 +128,11 @@ async function handleLogin() {
 }
 .error {
   color: #ef4444;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.success {
+  color: #047857;
   font-size: 13px;
   margin-bottom: 12px;
 }
